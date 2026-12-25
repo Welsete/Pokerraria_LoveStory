@@ -315,7 +315,8 @@ public static class BattleAI
         // Showdown ids are lowercase names without spaces, e.g. "thunderwave", "hiddenpowerfire60"
         if (showdownID.StartsWith("hiddenpower"))
             showdownID = "hiddenpower";
-        return Enum.TryParse(showdownID, true, out id) && id != MoveID.None;
+        id = BattleManager.MoveOf(showdownID);
+        return id != MoveID.None;
     }
 
     #endregion

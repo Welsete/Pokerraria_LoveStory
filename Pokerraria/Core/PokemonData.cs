@@ -105,6 +105,25 @@ public class PokemonData
 
     public ref Item HeldItem => ref _heldItem;
 
+    // What it held before something in a battle took it away for a while
+    private Item _itemTaken;
+
+    /// <summary>
+    ///     Its held item is about to change hands in a battle: what it holds now is given back when it ends.
+    /// </summary>
+    internal void RememberItem() => _itemTaken ??= _heldItem.Clone();
+
+    /// <summary>
+    ///     The battle is over: it holds again what was knocked off, stolen or swapped in it. What it ate or used up is gone.
+    /// </summary>
+    internal void GiveItemBack()
+    {
+        if (_itemTaken == null)
+            return;
+        _heldItem = _itemTaken;
+        _itemTaken = null;
+    }
+
     /// <summary>
     ///     The name of the player who first caught this Pokémon (its original trainer), or null if unknown.
     /// </summary>
@@ -650,7 +669,7 @@ public class PokemonData
             $"{IVs.PackedString()}|" +
             $"{shiny}|" +
             $"{Level}|" +
-            $"{Happiness},{Ball},{hiddenPowerType},{gmax},{dmaxLevel},{teratype}";
+            $"{Happiness},{hiddenPowerType},{Ball},{gmax},{dmaxLevel},{teratype}";
     }
 
     public SimplePackedPokemon GetNetPacked(int? partyIndex = null)
@@ -818,8 +837,10 @@ public class PokemonData
         if (!string.IsNullOrEmpty(Variant))
             tag["variant"] = Variant;
 
-        if (!_heldItem.IsAir)
-            tag["item"] = new ItemDefinition(_heldItem.type);
+        // Saved in the middle of a battle: its own, not what it was left with there
+        var heldItem = _itemTaken ?? _heldItem;
+        if (!heldItem.IsAir)
+            tag["item"] = new ItemDefinition(heldItem.type);
 
         if (_metDate.HasValue)
             tag["met"] = _metDate.Value.ToBinary();

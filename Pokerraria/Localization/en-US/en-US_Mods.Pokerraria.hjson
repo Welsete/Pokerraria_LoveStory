@@ -111,10 +111,14 @@ Battle: {
 			Hail: "{0} is buffeted by the hail!"
 			LeechSeed: "{0}'s health is sapped by Leech Seed!"
 			LifeOrb: "{0} lost some of its HP!"
+			HeldItem: "{0} restored a little HP using its {1}!"
 		}
 		HitCount: "Hit {0} time(s)!"
 		Endured: "{0} endured the hit!"
 		EnduredSash: "{0} hung on using its Focus Sash!"
+		MovedFirst: "{0} can act faster than normal, thanks to its {1}!"
+		LostItem: "{0} lost its {1}!"
+		GotItem: "{0} obtained {1}!"
 		Missed: "{0}'s attack missed!"
 		Failed: But it failed!
 		StatRose: "{0}'s {1} rose!"
@@ -987,14 +991,14 @@ GUI: {
 			MovesFromFoe: "On: the animations go from the foe to your Pokémon."
 			Move: "Click plays it now in the battle. Right click teaches it in the first slot."
 		}
-		NoBrockGym: This world has no Brock's Gym. Create a new world or use "Build Brock's Gym here".
-		NoMistyGym: "This world has no Misty's Gym. Create a new world or use \"Build Misty's Gym here\"."
+		NoBrockGym: This world has no Brock's Gym. Create a new world or use the "Build it here" button.
+		NoMistyGym: "This world has no Misty's Gym. Create a new world or use the \"Build it here\" button."
 		MistyGymBuilt: Misty's Gym was built where you were standing.
 		SingleplayerOnly: This only works in singleplayer.
 		BrockGymBuilt: Brock's Gym was built around you.
 		BrockGymRebuilt: "Brock's hall was renewed. The dungeon and the chest are as they were."
 		BrockGymNotRebuilt: "It couldn't be renewed: you're in a battle, there isn't enough world around it or there's a chest in the way."
-		NoPokemonCenter: This world has no Pokémon Center. Create a new world or use "Build Pokémon Center here".
+		NoPokemonCenter: This world has no Pokémon Center. Create a new world or use the "Build it here" button.
 		PokemonCenterBuilt: The Pokémon Center was built where you were standing.
 		NoCrackedFloor: "There is no closed cracked floor in this world. New worlds have it, or build Brock's Gym here again."
 		ChargeTurn: "(charging turn)"

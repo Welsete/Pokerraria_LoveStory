@@ -3,6 +3,7 @@ using Pokerraria.Content.NPCs;
 using Pokerraria.Content.NPCs.Trainers;
 using Pokerraria.Content.Projectiles;
 using Pokerraria.Core.Loaders;
+using Terraria.DataStructures;
 
 namespace Pokerraria.Core.Battling;
 
@@ -33,6 +34,7 @@ public sealed class BattleGround : ModPlayer
     // Whoever isn't the player, and what has to be given back to them
     private static NPC _foe;
     private static Vector2 _foeWas;
+    private static bool _foeSwam;
     private static (bool Floats, bool Passes) _foeBefore;
     private static int _back; // Ticks left of the way back
     private static Vector2 _backFrom, _backTo;
@@ -101,6 +103,7 @@ public sealed class BattleGround : ModPlayer
         player.RemoveAllGrapplingHooks();
         if (player.mount.Active)
             player.mount.Dismount(player);
+        player.gravDir = 1f;
         player.Bottom = PlayerFeet;
         player.velocity = Vector2.Zero;
         player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
@@ -111,6 +114,7 @@ public sealed class BattleGround : ModPlayer
         {
             _foe = npc;
             _foeWas = npc.Bottom;
+            _foeSwam = npc.wet;
             _foeBefore = (npc.noGravity, npc.noTileCollide);
             _back = 0;
             Hold(npc);
@@ -121,22 +125,24 @@ public sealed class BattleGround : ModPlayer
         TerramonPlayer.LocalPlayer.ActivePetProjectile?.TakePlace(OwnFeet);
     }
 
-    // The tile someone stands on (or would fall on) and how high it is
+    // The tile someone stands on (or would fall on) and how high they'd be. Whoever swims stays where they are, instead of going
+    // down to the bottom of the sea
     private static (Point Tile, float Level)? Under(Player player)
     {
         int middle = (int)(player.Center.X / 16f), left = (int)((player.position.X + 2f) / 16f), right = (int)((player.position.X + player.width - 2f) / 16f);
         var from = (int)((player.Bottom.Y - 2f) / 16f);
+        var here = MathF.Round(player.Bottom.Y / 2f) * 2f;
         for (var y = from; y < from + 60; y++)
         {
             foreach (var x in (ReadOnlySpan<int>)[middle, left, right])
             {
                 if (WorldGen.InWorld(x, y, 10) && Holds(x, y))
-                    return (new Point(x, y), y * 16f + (Main.tile[x, y].IsHalfBlock ? 8f : 0f));
+                    return (new Point(x, y), player.wet && y > from + 3 ? here : y * 16f + (Main.tile[x, y].IsHalfBlock ? 8f : 0f));
             }
         }
 
         // Over nothing: right where they are
-        return (new Point(middle, from), MathF.Round(player.Bottom.Y / 2f) * 2f);
+        return (new Point(middle, from), here);
     }
 
     private static bool Holds(int x, int y)
@@ -175,7 +181,7 @@ public sealed class BattleGround : ModPlayer
             return;
         }
 
-        (_backFrom, _backTo, _back) = (_foe.Bottom, Ground(_foe.Bottom) ?? _foeWas, WayBack);
+        (_backFrom, _backTo, _back) = (_foe.Bottom, (_foeSwam ? null : Ground(_foe.Bottom)) ?? _foeWas, WayBack);
     }
 
     // The nearest place to stand around there, or null if there's none
@@ -281,6 +287,20 @@ public sealed class BattleGround : ModPlayer
             return;
         Player.immune = Player.immuneNoBlink = true;
         Player.immuneTime = Math.Max(Player.immuneTime, 4);
+        // Held in place, they couldn't come up for air
+        Player.breath = Player.breathMax;
+    }
+
+    // Lava, spikes and bosses don't care about the moment after a hit
+    public override bool ImmuneTo(PlayerDeathReason damageSource, int cooldownCounter, bool dodgeable) => Fighting;
+
+    // Nor does what poisons or burns them
+    public override void UpdateBadLifeRegen()
+    {
+        if (!Fighting)
+            return;
+        Player.lifeRegen = Math.Max(0, Player.lifeRegen);
+        Player.lifeRegenCount = Math.Max(0, Player.lifeRegenCount);
     }
 
     public override void SetControls()

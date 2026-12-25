@@ -159,6 +159,11 @@ public sealed class TestBattleUI : SmartUIState
         _opened = false;
     }
 
+    /// <summary>
+    ///     Gone at once, without its way out.
+    /// </summary>
+    internal static void Forget() => (_opened, _leaving) = (false, 0);
+
     private static void Turn(Menu to)
     {
         _menu = to;

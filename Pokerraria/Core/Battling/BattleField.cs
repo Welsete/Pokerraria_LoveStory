@@ -251,6 +251,9 @@ public sealed class BattleField
                 break;
             case BattleActionID.PokemonItem:
                 mon = ref GetMon(r);
+                // Only for this battle
+                if (a.Flags[1])
+                    mon.Data?.RememberItem();
                 if (a.Flags[0]) // is reveal
                     mon.HeldItem = r.ReadUInt16();
                 else

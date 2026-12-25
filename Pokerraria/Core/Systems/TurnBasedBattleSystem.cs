@@ -5,6 +5,7 @@ using Showdown.NET;
 using Showdown.NET.Definitions;
 using Showdown.NET.Protocol;
 using Showdown.NET.Simulator;
+using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Core.Battling;
 using Terraria.ModLoader.UI;
 
@@ -90,6 +91,29 @@ public sealed class TurnBasedBattleSystem : ModSystem
     {
         ShowdownHost.Unload();
         _showdownArchiveStream?.Dispose();
+    }
+
+    // Before the player is saved
+    public override void PreSaveAndQuit() => LeaveBattle();
+
+    // Also when the connection is lost, which happens on another thread
+    public override void OnWorldUnload() => Main.QueueMainThreadAction(LeaveBattle);
+
+    /// <summary>
+    ///     A battle doesn't outlive the world it's fought in: what already happened in it counts, and nothing of it is left
+    ///     for the next world.
+    /// </summary>
+    private static void LeaveBattle()
+    {
+        if (!Main.dedServ)
+        {
+            BattlePlayback.FlushAll();
+            if (BattleClient.LocalClient is { } client && (client.Foe != null || client.State != ClientBattleState.None))
+                client.BattleStopped();
+            BattleUI.Forget();
+        }
+
+        BattleManager.Instance?.Forget();
     }
 }
 

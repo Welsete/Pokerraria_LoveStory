@@ -110,11 +110,15 @@ Battle: {
 			Sandstorm: "{0} foi atingido pela tempestade de areia!"
 			Hail: "{0} foi atingido pelo granizo!"
 			LeechSeed: "A Leech Seed drenou a energia de {0}!"
-			LifeOrb: "{0} perdeu PS por causa da Life Orb!"
+			LifeOrb: "{0} perdeu PS por causa do Orbe da Vida!"
+			HeldItem: "{0} recuperou um pouco de PS com {1}!"
 		}
 		HitCount: "Acertou {0} vez(es)!"
 		Endured: "{0} aguentou o golpe!"
-		EnduredSash: "{0} aguentou o golpe com a Faixa de Foco!"
+		EnduredSash: "{0} aguentou o golpe com a Faixa do Foco!"
+		MovedFirst: "{0} agiu primeiro com {1}!"
+		LostItem: "{0} perdeu {1}!"
+		GotItem: "{0} ficou com {1}!"
 		Missed: "O ataque de {0} errou!"
 		Failed: Mas falhou!
 		StatRose: "{1} de {0} aumentou!"
@@ -987,16 +991,16 @@ GUI: {
 			MovesFromFoe: "Ligado: as animações saem do inimigo para o seu Pokémon."
 			Move: "Clique toca agora na luta. Botão direito ensina no 1º espaço do seu Pokémon."
 		}
-		NoBrockGym: Este mundo não tem Ginásio do Brock. Crie um mundo novo ou use "Construir Ginásio do Brock aqui".
-		NoMistyGym: "Este mundo não tem Ginásio da Misty. Crie um mundo novo ou use \"Construir Ginásio da Misty aqui\"."
+		NoBrockGym: Este mundo não tem Ginásio do Brock. Crie um mundo novo ou use o botão "Construir aqui".
+		NoMistyGym: "Este mundo não tem Ginásio da Misty. Crie um mundo novo ou use o botão \"Construir aqui\"."
 		MistyGymBuilt: O Ginásio da Misty foi construído onde você estava.
 		SingleplayerOnly: Isso só funciona no modo de um jogador.
 		BrockGymBuilt: O Ginásio do Brock foi construído ao seu redor.
 		BrockGymRebuilt: "O salão do Brock foi reformado. A masmorra e o baú continuam como estavam."
 		BrockGymNotRebuilt: "Não deu para reformar: você está numa luta, falta mundo em volta ou tem um baú no caminho."
-		NoPokemonCenter: Este mundo não tem Centro Pokémon. Crie um mundo novo ou use "Construir Centro Pokémon aqui".
+		NoPokemonCenter: Este mundo não tem Centro Pokémon. Crie um mundo novo ou use o botão "Construir aqui".
 		PokemonCenterBuilt: O Centro Pokémon foi construído onde você estava.
-		NoCrackedFloor: "Não há chão rachado fechado neste mundo. Ele existe em mundos novos, ou depois de \"Construir Ginásio do Brock aqui\"."
+		NoCrackedFloor: "Não há chão rachado fechado neste mundo. Ele existe em mundos novos, ou depois de construir o Ginásio do Brock de novo."
 		ChargeTurn: "(turno de carga)"
 		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
 		SkyRiftOff: "Rachadura no céu desligada."

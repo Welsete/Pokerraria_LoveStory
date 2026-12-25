@@ -43,10 +43,9 @@ public sealed class BattleUI : SmartUIState
 
     public static void ApplyStartEffects()
     {
+        // One that never got to its end
         if (_effectsActive)
-            throw new InvalidOperationException(
-                "ApplyStartEffects() was called twice without first calling ApplyEndEffects().");
-
+            ApplyEndEffects();
         _effectsActive = true;
 
         _ticks = 0;
@@ -66,9 +65,7 @@ public sealed class BattleUI : SmartUIState
     public static void ApplyEndEffects()
     {
         if (!_effectsActive)
-            throw new InvalidOperationException(
-                "ApplyEndEffects() was called before ApplyStartEffects().");
-
+            return;
         _effectsActive = false;
 
         // Over before the opening was: it clears right away
@@ -80,6 +77,16 @@ public sealed class BattleUI : SmartUIState
         var partySidebar = PartyDisplay.Sidebar;
         if (!partySidebar.IsToggled && _oldSidebarToggleState)
             partySidebar.SetToggleState(true);
+    }
+
+    /// <summary>
+    ///     The world is closing: nothing of a battle stays on the screen.
+    /// </summary>
+    internal static void Forget()
+    {
+        ApplyEndEffects();
+        _ticks = Opening.End;
+        TestBattleUI.Forget();
     }
 
     #region Opening

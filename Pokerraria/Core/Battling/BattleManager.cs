@@ -240,6 +240,16 @@ public sealed class BattleManager
     }
     
     /// <summary>
+    ///     Drops every battle and challenge without telling anyone: the world they're in is closing.
+    /// </summary>
+    internal void Forget()
+    {
+        foreach (var battle in _activeBattles.Values.Distinct().ToArray())
+            battle.Stop();
+        _activeBattles.Clear();
+    }
+
+    /// <summary>
     ///     Ends the battle or pending challenge a provider is part of, e.g. because the player left the game.
     /// </summary>
     public void ProviderLeft(IBattleProvider provider)
@@ -300,8 +310,9 @@ public sealed class BattleManager
                 {
                     w.Write(new SimpleMon(move.Pokemon));
                     var anim = mvD.Animation ?? move.Move;
-                    if (!Enum.TryParse(anim.Replace(" ", string.Empty), out MoveID animID))
-                        Mod.Logger.Error($"{anim} not recognized as a move in MoveID");
+                    var animID = MoveOf(anim);
+                    if (animID == MoveID.None)
+                        LogUnknownOnce("move", anim);
                     w.Write((ushort)animID);
                 }
                 break;
@@ -560,14 +571,17 @@ public sealed class BattleManager
             case ItemElement it:
                 // my brain is too bad to know what exactly i should do here but ik you can save
                 // some writes here
-                Write(BattleActionID.PokemonItem, true); // is reveal
+                // What it had before comes back once the battle is over, unless it only shows what it already holds or got
+                // its own back
+                Write(BattleActionID.PokemonItem, true, BetweenPlayers(source) || SourceOf(it) is not (null or "ability: Frisk" or "move: Recycle" or "ability: Harvest" or "ability: Pickup")); // is reveal
                 {
                     w.Write(new SimpleMon(it.Pokemon));
                     w.Write(ParseItem(it.Item));
                 }
                 break;
             case EndItemElement it:
-                Write(BattleActionID.PokemonItem, false);
+                // Eaten or used up, it's gone for good. If someone took it (Knock Off, Trick...), it comes back
+                Write(BattleActionID.PokemonItem, false, BetweenPlayers(source) || SourceOf(it) is not (null or "stealeat"));
                 {
                     w.Write(new SimpleMon(it.Pokemon));
                 }
@@ -641,6 +655,28 @@ public sealed class BattleManager
         var colon = rawName.IndexOf(": ", StringComparison.Ordinal);
         var name = colon >= 0 ? rawName[(colon + 2)..] : rawName;
         return new string(name.Where(char.IsLetterOrDigit).ToArray());
+    }
+
+    /// <summary>
+    ///     What caused something in a battle, out of its "[from] ..." tag, or null.
+    /// </summary>
+    internal static string SourceOf(ProtocolElement element)
+        => element.Tags?.FirstOrDefault(tag => tag.StartsWith("[from]"))?["[from]".Length..].Trim();
+
+    // In those nobody loses anything
+    private static bool BetweenPlayers(BattleInstance source) => source.ClientA?.Provider is TerramonPlayer && source.ClientB?.Provider is TerramonPlayer;
+
+    /// <summary>
+    ///     The move Showdown calls by this name or id, whatever it has between its letters: "Double-Edge", "Will-O-Wisp",
+    ///     "Roar of Time", "razorleaf"...
+    /// </summary>
+    internal static MoveID MoveOf(string rawName)
+    {
+        var name = SanitizeEffect(rawName);
+        // Its name was changed in the later games
+        if (name.Equals("ViseGrip", StringComparison.OrdinalIgnoreCase))
+            return MoveID.ViceGrip;
+        return name.Length > 0 && !char.IsDigit(name[0]) && Enum.TryParse(name, true, out MoveID move) ? move : MoveID.None;
     }
 
     private static T ParseOrNone<T>(string rawName) where T : struct, Enum

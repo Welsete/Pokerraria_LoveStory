@@ -169,6 +169,8 @@ public static class BattleLog
             case HealElement heal:
             {
                 var gained = -TrackHP(source, heal.Pokemon, heal.HP);
+                if (gained > 0 && BattleManager.SourceOf(heal) is { } healer && healer.StartsWith("item: "))
+                    Send("From.HeldItem", Good, Mon(source, heal.Pokemon), ItemName(healer["item: ".Length..]));
                 if (gained > 0)
                     Send("Healed", LogColor, Mon(source, heal.Pokemon), Highlight(gained, HealHex),
                         HPLeft(source, heal.Pokemon));
@@ -201,8 +203,18 @@ public static class BattleLog
             case ActivateElement activate when activate.Effect?.ToString() is "move: Endure" or "Endure":
                 Send("Endured", Notable, Mon(source, activate.Pokemon));
                 break;
-            case EndItemElement { Item: "Focus Sash" } sash:
+            case ActivateElement activate when activate.Effect?.ToString() is "item: Quick Claw":
+                Send("MovedFirst", Notable, Mon(source, activate.Pokemon), ItemName("Quick Claw"));
+                break;
+            case EndItemElement { Item: "Focus Sash" } sash when BattleManager.SourceOf(sash) == null:
                 Send("EnduredSash", Notable, Mon(source, sash.Pokemon));
+                break;
+            // Someone else took it, or gave it
+            case EndItemElement lost when BattleManager.SourceOf(lost) != null && !IsSilent(lost):
+                Send("LostItem", Bad, Mon(source, lost.Pokemon), ItemName(lost.Item));
+                break;
+            case ItemElement got when BattleManager.SourceOf(got) is not (null or "ability: Frisk") && !IsSilent(got):
+                Send("GotItem", LogColor, Mon(source, got.Pokemon), ItemName(got.Item));
                 break;
             case MissElement miss:
                 Send("Missed", Muted, Mon(source, miss.Source));
@@ -362,7 +374,7 @@ public static class BattleLog
     // A move's name, translated by each client in its own language
     private static LogArg Move(string showdownMove)
     {
-        var key = Enum.TryParse(showdownMove.Replace(" ", string.Empty), out MoveID move)
+        var key = BattleManager.MoveOf(showdownMove) is var move and not MoveID.None
             ? $"Mods.Pokerraria.Moves.{move}.DisplayName"
             : null;
         return key != null && Language.Exists(key)
@@ -370,13 +382,22 @@ public static class BattleLog
             : LogArg.Literal(showdownMove, MoveHex);
     }
 
+    private static bool IsSilent(ProtocolElement element) => element.Tags?.Contains("[silent]") == true;
+
+    // A held item's name, translated by each client in its own language
+    private static LogArg ItemName(string showdownItem)
+    {
+        var key = $"Mods.Pokerraria.Items.{new string(showdownItem.Where(char.IsLetterOrDigit).ToArray())}.DisplayName";
+        return Language.Exists(key) ? LogArg.Key(key, MoveHex) : LogArg.Literal(showdownItem, MoveHex);
+    }
+
     /// <summary>
     ///     What a status move does, so players know why nothing got hit. Null for moves that deal damage.
     /// </summary>
     private static object StatusMoveEffect(string showdownMove)
     {
-        if (!Enum.TryParse(showdownMove.Replace(" ", string.Empty).Replace("-", string.Empty), out MoveID move) ||
-            Pokerraria.DatabaseV2.GetMove(move) is not { Category: MoveCategory.Status })
+        var move = BattleManager.MoveOf(showdownMove);
+        if (move == MoveID.None || Pokerraria.DatabaseV2.GetMove(move) is not { Category: MoveCategory.Status })
             return null;
         var key = $"Mods.Pokerraria.Moves.{move}.FlavorText";
         return Language.Exists(key) ? LogArg.Key(key) : null;

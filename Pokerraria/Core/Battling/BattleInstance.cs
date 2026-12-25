@@ -248,6 +248,10 @@ public sealed class BattleInstance
             return;
 
         Stream = new BattleStream();
+        // Before anything else: the teams come right after, and one that got there first would end the battle
+        var start = ProtocolCodec.EncodeStartCommand(FormatID.Gen9CustomGame);
+        Console.WriteLine(start);
+        Stream.Write(start);
         Task.Run(RunAsync);
     }
 
@@ -290,9 +294,6 @@ public sealed class BattleInstance
     {
         try
         {
-            var start = ProtocolCodec.EncodeStartCommand(FormatID.Gen9CustomGame);
-            Console.WriteLine(start);
-            Stream.Write(start);
             var mgr = BattleManager.Instance;
 
             // I would love to write directly to a packet on multiplayer
@@ -414,6 +415,9 @@ public sealed class BattleInstance
             if (parts.Length >= 5 && parts[1] is "-boost" or "-unboost" or "-setboost" &&
                 parts[3] is "accuracy" or "evasion")
                 lines[i] = $"|-message|{StageNote}{parts[1]};{parts[2]};{parts[3]};{parts[4]}";
+            // Heart Swap doesn't say which stats it swaps, because it's all of them
+            else if (parts.Length >= 4 && parts[1] is "-swapboost" && (parts.Length == 4 || parts[4].StartsWith('[')))
+                lines[i] = string.Join('|', [..parts[..4], "atk, def, spa, spd, spe", ..parts[4..]]);
         }
 
         output = string.Join('\n', lines);

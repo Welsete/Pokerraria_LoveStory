@@ -1,4 +1,5 @@
 ﻿using Showdown.NET.Definitions;
+using Pokerraria.Content.Items;
 using Pokerraria.ID;
 
 namespace Pokerraria.Core.Battling.BattlePackets;
@@ -250,7 +251,8 @@ public readonly record struct SimplePackedPokemon
         var schema = Pokerraria.DatabaseV2.GetPokemon(Species);
         var nickname = Nickname ?? schema.Identifier;
         var speciesName = nickname == schema.Identifier ? null : schema.Identifier;
-        var heldItem = HasItem ? ItemID.Search.GetName(Item) : null;
+        // Showdown knows held items by name (the class names match), and gives them their effects
+        var heldItem = HasItem && ItemLoader.GetItem(Item) is HeldItem held ? held.Name : null;
         var shiny = IsShiny ? "S" : null;
         string hiddenPowerType = null;
         string gmax = null;
@@ -269,7 +271,7 @@ public readonly record struct SimplePackedPokemon
             $"{IVs.PackedString()}|" +
             $"{shiny}|" +
             $"{Level}|" +
-            $"{Happiness},{Ball},{hiddenPowerType},{gmax},{dmaxLevel},{teratype}";
+            $"{Happiness},{hiddenPowerType},{Ball},{gmax},{dmaxLevel},{teratype}";
     }
 
     public static SimplePackedPokemon[] Team(PokemonData[] team, bool nicknamesArePartySlots = true)
