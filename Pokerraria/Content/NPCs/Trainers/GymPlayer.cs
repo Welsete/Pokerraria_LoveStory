@@ -86,6 +86,8 @@ public class GymPlayer : ModPlayer
         CancelScheduledSpawn();
     }
 
+    public override void OnEnterWorld() => TrainerNPC.ForgetTalks();
+
     public override void PostUpdate()
     {
         if (Player.whoAmI != Main.myPlayer || _pendingSpawnType == 0)

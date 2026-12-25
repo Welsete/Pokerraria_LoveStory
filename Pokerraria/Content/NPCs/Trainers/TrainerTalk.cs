@@ -28,6 +28,11 @@ public abstract partial class TrainerNPC
         return gyms.HasWonHere(Name) ? Known.After : gyms.Badges.Contains(Name) ? Known.Stranger : gyms.HasLostHere(Name) ? Known.Again : Known.Before;
     }
 
+    /// <summary>
+    ///     Nobody asked anything yet: another player came into a world.
+    /// </summary>
+    internal static void ForgetTalks() => Asked.Clear();
+
     private bool Says(string key) => Language.Exists(this.GetLocalizationKey(key));
 
     public override string GetChat()

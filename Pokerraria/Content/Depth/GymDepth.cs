@@ -267,11 +267,20 @@ public sealed class GymDepth : ModSystem
         // On the grid of the world's own pixels, so nothing trembles as the camera moves
         const int pixel = Diorama.Pixel;
         _middle = new Vector2(MathF.Round(middle.X / pixel), MathF.Round(middle.Y / pixel)) * pixel;
-        int w = (int)MathF.Ceiling(seen.X / pixel / 2f) * 2, h = (int)MathF.Ceiling(seen.Y / pixel / 2f) * 2;
+        int w = Fit(seen.X / pixel, _diorama.Picture?.Width ?? 0), h = Fit(seen.Y / pixel, _diorama.Picture?.Height ?? 0);
         _diorama.Begin(Eye.Straight((_middle - Origin) / _hall.Scale, new Vector2(w, h) * pixel / _hall.Scale), w, h);
         _hall.Draw(_diorama, Cast);
         Main.instance.GraphicsDevice.SetRenderTarget(null);
         _painted = true;
+    }
+
+    // How many pixels to paint of what's seen. In steps, and as many as the last time while they're enough: the camera gets
+    // closer little by little, and each other size is a whole new picture
+    private static int Fit(float seen, int had)
+    {
+        const int step = 64;
+        var need = (int)MathF.Ceiling(seen / step) * step;
+        return had >= seen && had <= need + step && had % 2 == 0 ? had : need;
     }
 
     private static Rectangle Inside
