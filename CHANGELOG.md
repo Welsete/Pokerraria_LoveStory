@@ -4,6 +4,8 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 
 ## Next
 
+- The prologue is now an animated film: whoever writes the first page, the night the sky cracks over the cabin in the snow, the page that leaves, and where it ends up. It has its own music, with the melody of the LoveStory. It plays when the first page of the diary is read, and can be watched again in the journal (J). Story scenes are smooth and wide now, with the subtitles under the picture.
+
 ## 0.6.1
 
 Fixes, after going over all of 0.6.0 again. Worlds and characters keep working.

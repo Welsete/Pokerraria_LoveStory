@@ -17,8 +17,9 @@ namespace Pokerraria.Content.LoveStory;
 ///     game's own library reads) with its subtitles in <c>&lt;id&gt;.txt</c>: lines of "start end key", in seconds, whose
 ///     texts are <c>LoveStory.Cutscenes.&lt;id&gt;.&lt;key&gt;</c>. The id is the diary page that brings it.
 ///     <para>
-///         The films are small (like 320x180) and drawn bigger here in sharp pixels, so they look like the game and weigh
-///         little. See docs/CINEMATICAS.md for how to make one.
+///         Drawn films (made in Blender) are smooth and wider than the screen, so their subtitles go in the black bar under
+///         them. Small ones (like 320x180) are pixel art, drawn bigger here in sharp pixels. See docs/CINEMATICAS.md for how
+///         to make one.
 ///     </para>
 ///     A film plays for the local player only. In singleplayer the game waits for it; in multiplayer the player can't
 ///     move or be hurt meanwhile. Holding Space, Enter, Esc or the mouse button skips it.
@@ -32,6 +33,9 @@ public sealed class Cutscenes : ModSystem
     private const float HoldToSkip = 0.6f;
     private const float HintTime = 2.5f;
     private const float FadeOut = 0.5f;
+
+    // Films with less lines than this are pixel art
+    private const int SmoothFrom = 360;
 
     // A film that never says it's over (it shouldn't happen) is closed after this long, so nobody gets stuck
     private const float Longest = 90f;
@@ -278,13 +282,19 @@ public sealed class Cutscenes : ModSystem
             _elapsed = Longest; // Over at the next update
         }
 
-        spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+        spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+            picture is { Height: >= SmoothFrom } ? SamplerState.LinearClamp : SamplerState.PointClamp,
             DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Matrix.Identity);
 
         spriteBatch.Draw(white, screen, Color.Black);
+        var place = screen;
         if (picture != null)
-            spriteBatch.Draw(picture, Fit(picture.Width, picture.Height), Color.White);
-        DrawSubtitles(spriteBatch);
+        {
+            place = Fit(picture.Width, picture.Height);
+            spriteBatch.Draw(picture, place, Color.White);
+        }
+
+        DrawSubtitles(spriteBatch, Main.screenHeight - place.Bottom);
         DrawSkip(spriteBatch, white);
     }
 
@@ -303,7 +313,8 @@ public sealed class Cutscenes : ModSystem
         return new Rectangle((Main.screenWidth - w) / 2, (Main.screenHeight - h) / 2, w, h);
     }
 
-    private static void DrawSubtitles(SpriteBatch spriteBatch)
+    /// <param name="bar">How tall the black bar under the film is.</param>
+    private static void DrawSubtitles(SpriteBatch spriteBatch, int bar)
     {
         // The film's own clock, so they stay together even when the game runs slow
         var now = (float)_player.PlayPosition.TotalSeconds;
@@ -314,9 +325,11 @@ public sealed class Cutscenes : ModSystem
             var shown = MathHelper.Clamp(Math.Min(now - line.From, line.To - now) / 0.35f, 0f, 1f);
             var font = FontAssets.DeathText.Value;
             var scale = 0.7f * Math.Max(1f, Main.screenHeight / 1080f); // The big font is twice the size of the normal one
-            var text = font.CreateWrappedText(line.Text, Main.screenWidth * 0.7f / scale);
-            var y = Main.screenHeight * 0.86f;
-            foreach (var row in text.Split('\n'))
+            var rows = font.CreateWrappedText(line.Text, Main.screenWidth * 0.7f / scale).Split('\n');
+            // In the middle of the bar when they fit in it, and over the film otherwise
+            var tall = rows.Sum(row => font.MeasureString(row).Y * scale * 0.8f);
+            var y = tall < bar ? Main.screenHeight - (bar + tall) / 2f : Main.screenHeight * 0.86f;
+            foreach (var row in rows)
             {
                 var size = font.MeasureString(row) * scale;
                 Utils.DrawBorderStringFourWay(spriteBatch, font, row, (Main.screenWidth - size.X) / 2f, y,

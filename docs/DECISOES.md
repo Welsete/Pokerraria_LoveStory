@@ -83,6 +83,7 @@ Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no test
 ### Cenas da história (2026-12-24)
 
 - 2026-12-24 · Ideia do Welsete: fazer as cenas da história no Blender, com cara de animação. Entre o visual liso e o pixel art, ele escolheu o liso.
+- 2026-12-25 · O Welsete aprovou a mão nova do vulto e mandou animar o Prólogo inteiro nesse visual.
 
 ### Lista de testes do Brock e da Pokédex (2026-12-24)
 

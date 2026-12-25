@@ -94,7 +94,8 @@ Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
 - [ ] Aurora: NPC rival com sprite, dois encontros com batalha (?) onde, quando e com que time [npcs-e-sprites + roteirista-lovestory]
 - [x] Masmorra curta do Brock (4 salas, alavancas: só uma abre, as outras soltam pedras; baú com a página) [construtor-mundo]
 - [ ] Masmorra curta da Misty (comportas que mudam o nível da água) [construtor-mundo]
-- [ ] Cinemáticas do capítulo: versão final do Prólogo e "Aquela risada" (Brock); as da Aurora depois do visual dela
+- [x] Cinemática do Prólogo, animada no Blender, com música própria (ver `docs/CINEMATICAS.md`)
+- [ ] Cinemática "Aquela risada" (página do Brock); as da Aurora depois do visual dela
 - [ ] Gancho no fim do capítulo (?) qual [roteirista-lovestory]
 - [ ] Textos pt-BR e en-US: páginas, falas da Aurora, entradas do diário [roteirista-lovestory]
 

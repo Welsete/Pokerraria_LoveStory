@@ -2,6 +2,8 @@
 
 Corta em 16:9, reduz para pixel art de poucas cores, acerta o volume e grava no formato que o jogo lê.
 Uso: python3 tools/lovestory/convert_film.py video.mp4 <página> [--de 0] [--ate 12] [--altura 180] [--cores 96] [--previa previa.mp4]
+Com --liso (as cenas feitas no Blender) nada disso muda: a imagem fica lisa e na proporção dela, e o som, como veio:
+     python3 tools/lovestory/convert_film.py filme.mkv <página> --liso [--som som.wav] [--altura 640] [--qualidade 8]
 A página é a do diário que traz a cena: Prologue, Brock ou Misty. As legendas ficam em Pokerraria/Assets/Cutscenes/<página>.txt.
 Precisa de ffmpeg com libtheora e libvorbis. Detalhes em docs/CINEMATICAS.md.
 """
@@ -15,10 +17,14 @@ p.add_argument("video")
 p.add_argument("pagina")
 p.add_argument("--de", type=float, default=0)
 p.add_argument("--ate", type=float, default=15)
-p.add_argument("--altura", type=int, default=180, help="180 combina com o jogo; 270 mostra mais detalhe")
+p.add_argument("--altura", type=int, help="180 combina com o jogo; 270 mostra mais detalhe. Lisa: 640")
 p.add_argument("--cores", type=int, default=96)
 p.add_argument("--previa", help="grava também um MP4 grande, para ver fora do jogo")
+p.add_argument("--liso", action="store_true", help="desenho liso, sem virar pixel art")
+p.add_argument("--som", help="som num arquivo separado")
+p.add_argument("--qualidade", type=int, default=8, help="da imagem lisa, de 0 a 10")
 o = p.parse_args()
+o.altura = o.altura or (640 if o.liso else 180)
 
 out = f"Pokerraria/Assets/Cutscenes/{o.pagina}.ogv"
 os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -34,6 +40,14 @@ def has_sound(path):
                        capture_output=True, text=True)
     return bool(r.stdout.strip())
 
+
+if o.liso:
+    sound = ["-t", o.ate - o.de, "-i", o.som] if o.som else []
+    run("-ss", o.de, "-t", o.ate - o.de, "-i", o.video, *sound, "-map", "0:v", "-map", "1:a" if o.som else "0:a?", "-vf",
+        f"fps=24,scale=-2:{h}:flags=lanczos", "-c:v", "libtheora", "-pix_fmt", "yuv420p", "-q:v", o.qualidade, "-g", 250, "-c:a", "libvorbis",
+        "-ar", 44100, "-ac", 2, "-q:a", 6, out)
+    print(f"{out}: {os.path.getsize(out) / 1e6:.1f} MB")
+    raise SystemExit
 
 with tempfile.TemporaryDirectory() as tmp:
     small, pal, pixels = f"{tmp}/small.mkv", f"{tmp}/pal.png", f"{tmp}/pixels.mkv"
