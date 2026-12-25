@@ -90,7 +90,7 @@ que muda para quem joga. Toda mudança visível vai para a seção `## Next` do 
 ## Regras do projeto
 
 - Não quebre mundos salvos: estruturas novas também precisam de um jeito de serem construídas em mundos antigos
-  (aba League do painel F8).
+  (aba Ginásios ou Mundo do painel F8).
 - Textos de jogo em pt-BR e en-US sempre juntos.
 - Decisões de estilo, nomes e humor são do Welsete. Na dúvida, pergunte (ou rode o grill-me do mod).
 - A Misty fica **parada** no Ginásio (a caminhada foi deixada de lado). Os frames de andar continuam no sprite.

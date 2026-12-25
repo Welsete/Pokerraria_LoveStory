@@ -8,7 +8,7 @@
 
 <a href="https://github.com/Welsete/Pokerraria_LoveStory/releases/latest/download/Pokerraria.tmod"><img src="https://img.shields.io/badge/Baixar-Pokerraria.tmod-e3b54a?style=for-the-badge&logo=github&logoColor=white" alt="Baixar Pokerraria.tmod"></a>
 <a href="https://github.com/Welsete/Pokerraria_LoveStory/releases/latest/download/TmonRuntimes.tmod"><img src="https://img.shields.io/badge/Baixar-TmonRuntimes.tmod-e3b54a?style=for-the-badge&logo=github&logoColor=white" alt="Baixar TmonRuntimes.tmod"></a>
-<img src="https://img.shields.io/badge/Vers%C3%A3o-0.6.0-8a4fd8?style=for-the-badge" alt="Versão 0.6.0">
+<img src="https://img.shields.io/badge/Vers%C3%A3o-0.6.1-8a4fd8?style=for-the-badge" alt="Versão 0.6.1">
 <img src="https://img.shields.io/badge/tModLoader-1.4.4-2b3a7a?style=for-the-badge" alt="tModLoader 1.4.4">
 <img src="https://img.shields.io/badge/Pok%C3%A9mon-151%20%2B%20Lucario-b8323a?style=for-the-badge" alt="151 Pokémon">
 <img src="https://img.shields.io/badge/Idiomas-PT--BR%20%7C%20EN-3f7a35?style=for-the-badge" alt="PT-BR e EN">
@@ -73,7 +73,7 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 - **As regras de verdade:** tipos, habilidades, naturezas, IVs e EVs, golpes críticos, condições de status, mudanças de atributos, clima (chuva, sol, tempestade de areia, neve), terrenos e telas, tudo mostrado na batalha.
 - **No ritmo dos jogos:** texto escrito letra por letra, barras de HP que descem, "É super efetivo!" depois do golpe. Clique para acelerar, ou aperte <kbd>L</kbd> para ver o **histórico** da luta inteira.
 - **Um palco para cada luta:** o dia vira uma noite de aurora, a câmera chega mais perto, e uma quadra larga feita do chão do bioma se abre debaixo dos seus Pokémon. Treinadores e Líderes têm **música original**, que acompanha a luta.
-- **Golpes que dão gosto de ver:** mais de 160 têm animação desenhada só para eles, uns 100 sacodem o lugar inteiro com feixes, tornados, raios e explosões, e todos os outros têm um efeito pelo tipo. Chegam mais a cada versão.
+- **Golpes que dão gosto de ver:** mais de 370 têm animação desenhada só para eles, uns 100 sacodem o lugar inteiro com feixes, tornados, raios e explosões, e todos os outros têm um efeito pelo tipo. Chegam mais a cada versão.
 - **Treinadores espertos** que pensam em vantagem de tipo, STAB, golpes de preparo e de cura, e trocam de Pokémon quando vale a pena.
 - **Mochila na batalha:** Poções, Reanimar e Poké Bolas no seu turno.
 - **22 itens para segurar** desenhados para o mod: Leftovers, Oran e Sitrus Berry, itens de tipo, Focus Sash, Life Orb, King's Rock, Shell Bell e mais.
@@ -225,7 +225,7 @@ Já pronto:
 - [x] Limite de nível pelas insígnias, Centro Pokémon com a Enfermeira Joy, zona segura ao redor da base
 - [x] Sprites do Mystery Dungeon, retratos, tela de Resumo e Pokédex com filtros
 - [x] Professor Carvalho e a jornada inicial
-- [x] Animações desenhadas para mais de 160 golpes
+- [x] Animações desenhadas para mais de 370 golpes
 - [x] Lutas com palco, tela e música próprios
 - [x] Ginásio do Brock vivo: salão em 3D, cenas e teclas na hora certa
 - [x] Mundo vivo: vento, vaga-lumes, bandos no céu e cardumes na água

@@ -27,7 +27,7 @@ listas em `VFX.md`; depois de mexer em golpes rode `python3 tools/vfx/vfx_md.py`
    `Beam A B` para raios. Escala final pequena: o efeito não deve ficar maior que uns 2 Pokémon.
 4. Rode o script e confira o resultado: monte um contact sheet com os frames e olhe. Fundo magenta precisa sumir
    inteiro (sem franja rosa), os frames não podem cortar o efeito na borda.
-5. Teste no jogo pelo painel F8, aba Moves. Atualize o CHANGELOG (`## Next`) com os golpes novos.
+5. Teste no jogo pelo painel F8, aba Golpes. Atualize o CHANGELOG (`## Next`) com os golpes novos.
 
 ## Recorte
 O `convert.py` recorta o fundo com o keyer "soft matte" do agent-sprite-forge (`.claude/skills/generate2dsprite`):

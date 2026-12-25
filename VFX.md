@@ -33,7 +33,7 @@ coloque o nome em `BASICOS` com o molde, rode `python3 tools/vfx/basicos.py "Nom
 
 **Gerador:** o prompt pronto de cada golpe está em `art/vfx/prompts/<tipo>.md`. O Welsete gera no
 Gemini, a imagem vai para `vfx_spritesheets/` e o Claude recorta (`tools/vfx/convert.py`), anima e testa no painel
-F8, aba Moves. Fantasma, Psíquico, Venenoso, Sombrio e Fada são gerados com **fundo verde `#00FF00`**.
+F8, aba Golpes. Fantasma, Psíquico, Venenoso, Sombrio e Fada são gerados com **fundo verde `#00FF00`**.
 
 Quando um golpe do gerador fica pronto, a animação dele substitui a versão de código (tire o nome de `BASICOS`).
 

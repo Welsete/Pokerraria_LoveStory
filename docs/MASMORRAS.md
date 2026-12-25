@@ -74,6 +74,9 @@ oceano nem para o mundo.
 
 ## Estado
 
+- Brock, na 0.6.0 (2026-12-24): o baú só abre para quem venceu o Brock naquele mundo, e dá um item de cada
+  (`BrockDungeon.FillLoot`). O corredor das pedras ganhou um chão rachado que só um Pokémon que cava, ou muito forte, abre:
+  embaixo tem um porão com outro baú (`BrockDungeonCellar`). É opcional, e só existe em mundos novos.
 - **Brock: encerrado (2026-11-04).** Entrada nova (colina com fóssil e túnel de mina, `BrockDigSite.cs`), masmorra de
   10 salas que reseta quando fica vazia, dardos por tempo, baú generoso que abre uma vez por jogador, lugares só no
   mapa depois de encontrados (`Discoveries.cs`).
@@ -93,6 +96,6 @@ oceano nem para o mundo.
   salão das alavancas com 24 de altura (pedras caem do escuro); fosso de espinhos com pilares; corredor alto com pedras
   escondidas; fosso de lava com pilares de 1 bloco; baú. Morcegos nascem mais lá dentro. O portão não abria porque o
   Terraria não aciona atuador embaixo de bloco protegido; `ProtectedActuators` libera isso.
-- Brock (versão 1): (`Content/WorldGeneration/BrockDungeon.cs`), em mundos novos ou com "Construir Ginásio do Brock aqui"
-  no painel F8. Botão "TP masmorra do Brock" para testar. Em mundos antigos a página aparece ao entrar no salão.
+- Brock (versão 1): (`Content/WorldGeneration/BrockDungeon.cs`), em mundos novos ou com "Construir aqui" no painel F8
+  (aba Ginásios). Botão "Ir à masmorra" para testar. Em mundos antigos a página aparece ao entrar no salão.
 - Misty: falta. Até lá, a página da Misty aparece ao entrar no Ginásio dela.

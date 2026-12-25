@@ -66,6 +66,21 @@ Publicada em 2026-12-25 (seção `## 0.6.0` do CHANGELOG).
       jogar: o que aparecer vai para a 0.6.1 [qa-release]
 - [x] Fechar a versão: build.txt, CHANGELOG, README, tag `v0.6.0` [qa-release]
 
+## 0.6.1 · Correções da 0.6.0
+
+Revisão completa da 0.6.0 em 2026-12-25 (código, textos, mundos, personagens antigos e peso). Seção `## 0.6.1` do CHANGELOG.
+
+- [x] Luta na água não leva mais para o fundo nem afoga; lava, espinhos, veneno e fogo não machucam durante a luta
+      [programador-batalha]
+- [x] Sair para o menu no meio da luta não trava mais as próximas [programador-batalha]
+- [x] Luta que acabava sozinha no começo ("encerrada à força"), e sempre com Hidden Power [programador-batalha]
+- [x] Os 22 itens segurados funcionam nas lutas (nunca tinham funcionado); o que um golpe tira volta no fim da luta
+      [programador-batalha]
+- [x] Golpes com hífen ou apóstrofo no nome mostram a animação [animador-vfx]
+- [x] Brock conta tudo desde o começo para cada personagem [npcs-e-sprites]
+- [x] Textos do painel F8 com o nome certo dos botões, e os documentos em dia
+- [ ] Teste do Welsete: os blocos do Ginásio, a conversa do Brock, a Pokédex e a quadra maior [qa-release]
+
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
 Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).

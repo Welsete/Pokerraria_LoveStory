@@ -8,7 +8,7 @@
 
 <a href="https://github.com/Welsete/Pokerraria_LoveStory/releases/latest/download/Pokerraria.tmod"><img src="https://img.shields.io/badge/Download-Pokerraria.tmod-e3b54a?style=for-the-badge&logo=github&logoColor=white" alt="Download Pokerraria.tmod"></a>
 <a href="https://github.com/Welsete/Pokerraria_LoveStory/releases/latest/download/TmonRuntimes.tmod"><img src="https://img.shields.io/badge/Download-TmonRuntimes.tmod-e3b54a?style=for-the-badge&logo=github&logoColor=white" alt="Download TmonRuntimes.tmod"></a>
-<img src="https://img.shields.io/badge/Version-0.6.0-8a4fd8?style=for-the-badge" alt="Version 0.6.0">
+<img src="https://img.shields.io/badge/Version-0.6.1-8a4fd8?style=for-the-badge" alt="Version 0.6.1">
 <img src="https://img.shields.io/badge/tModLoader-1.4.4-2b3a7a?style=for-the-badge" alt="tModLoader 1.4.4">
 <img src="https://img.shields.io/badge/Pok%C3%A9mon-151%20%2B%20Lucario-b8323a?style=for-the-badge" alt="151 Pokémon">
 <img src="https://img.shields.io/badge/Languages-PT--BR%20%7C%20EN-3f7a35?style=for-the-badge" alt="PT-BR and EN">
@@ -73,7 +73,7 @@ There is a story waiting for you along the road to the League, told through what
 - **The real rules:** types, abilities, natures, IVs and EVs, critical hits, status conditions, stat changes, weather (rain, sun, sandstorm, snow), terrains and screens, all shown around the battle.
 - **Paced like the games:** text written letter by letter, HP bars that drain, "It's super effective!" after the hit. Click to speed it up, or press <kbd>L</kbd> for the **battle history** of the whole fight.
 - **A stage for every battle:** the day turns into a night of aurora, the camera comes closer, and a wide court made of the ground of the biome opens under your Pokémon. Trainers and Gym Leaders have **original music**, which follows the battle.
-- **Moves worth watching:** more than 160 have their own drawn animation, about 100 shake the whole place with beams, tornadoes, lightning and explosions, and every other move gets an effect by type. More arrive with each version.
+- **Moves worth watching:** more than 370 have their own drawn animation, about 100 shake the whole place with beams, tornadoes, lightning and explosions, and every other move gets an effect by type. More arrive with each version.
 - **Smart trainers** that play type matchups, STAB, setup and healing moves, and switch out when it pays off.
 - **Bag in battle:** Potions, Revives and Poké Balls on your turn.
 - **22 held items** drawn for the mod: Leftovers, Oran and Sitrus Berries, type boosters, Focus Sash, Life Orb, King's Rock, Shell Bell and more.
@@ -225,7 +225,7 @@ Done so far:
 - [x] Level cap by badges, Pokémon Center with Nurse Joy, safe zone around your base
 - [x] Mystery Dungeon sprites, portraits, Summary screen and Pokédex with filters
 - [x] Professor Oak and the starter journey
-- [x] Drawn animations for more than 160 moves
+- [x] Drawn animations for more than 370 moves
 - [x] Battles with a stage, a screen and music of their own
 - [x] Brock's Gym alive: a 3D hall, scenes and keys at the right time
 - [x] A living world: wind, fireflies, flocks in the sky and schools in the water

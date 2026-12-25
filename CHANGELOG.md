@@ -4,6 +4,19 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 
 ## Next
 
+## 0.6.1
+
+Fixes, after going over all of 0.6.0 again. Worlds and characters keep working.
+
+- A battle that started in deep water took you down to the bottom while your air kept running out, and you could drown in the middle of it. Now you fight right where you're swimming, on a court made of what lies at the bottom, and nothing hurts you during a battle: water, lava, spikes, poison or fire.
+- Leaving to the menu in the middle of a battle left it stuck, and no other battle could start until the game was closed.
+- Now and then a battle ended by itself right as it began ("battle was forcibly ended"), and Hidden Power always ended it.
+- Held items work in battle. None of the 22 did anything until now, since the day they were added. Leftovers and Shell Bell heal, type boosters hit harder, Quick Claw, King's Rock and Life Orb do what they say, and berries and the Focus Sash are used up when they act. What a move takes or swaps in a battle (Knock Off, Thief, Trick...) is back when it ends.
+- About 30 moves with a hyphen or an apostrophe in their names never showed their animation: Double-Edge, Will-O-Wisp, U-turn, Mud-Slap, Self-Destruct, Soft-Boiled, X-Scissor and others. Now they do. Heart Swap swaps the stat changes seen on the screen too.
+- Brock starts his stories from the beginning for each of your characters, instead of skipping what he had told another one.
+- The camera in Brock's Gym moves more lightly in battles.
+- Test panel (F8): "End stuck battle" works with no battle going on, and the messages about missing buildings name the right button.
+
 ## 0.6.0
 
 Best in a **new world**: the new hall of Brock's Gym and the cellar of its dungeon are built when the world is made. Worlds and characters from 0.5.0 keep working.
@@ -26,7 +39,7 @@ Best in a **new world**: the new hall of Brock's Gym and the cellar of its dunge
 ### Brock's Gym
 
 - Brock's Gym is alive. Behind the arena there's a whole hall carved inside the mountain, with real depth: columns, stands and sunbeams move past each other as you walk, the fires light up one by one when you come in, and a crowd of Rock and Ground Pokémon jumps at every blow. New worlds get a bigger hall; in old ones the scenery fits the hall that's there, and the new one can be built from the test panel (F8). New setting: 3D Gym Scenery.
-- The rock around Brock's Gym holds the skeleton of a giant beast that goes all the way around the hall: you come in through its mouth, between two fires, past an old mural that can be read. New worlds have it. In old ones it can be built around the hall that's there from the test panel (F8, Gyms, Rebuild the hall): the dungeon, the chest and the way in stay as they are. In new worlds the gym is also closer to where you start.
+- The rock around Brock's Gym holds the skeleton of a giant beast that goes all the way around the hall: you come in through its mouth, between two fires, past an old mural that can be read. New worlds have it. In old ones it can be built around the hall that's there from the test panel (F8, Gyms, Renew the hall): the dungeon, the chest and the way in stay as they are. In new worlds the gym is also closer to where you start.
 - The battle against Brock is told like a film. He shows you the arena, and when Geodude falls the mountain wakes up: the gate blows up and Onix comes out of the dark, runs around the hall and lands in front of you. Winning has its own ending, with the badge. Hold jump to skip. New setting: Gym Scenes.
 - Pressing the right key in time changes that battle: jump when Onix comes from below the ground, break the rocks it rains on you and send the biggest one back, and don't stop pushing when both meet head on. Doing well hurts Onix and cracks its armor. New setting: Keys in Time (Normal, Easy, Automatic).
 - Missing a key hurts for real: from a third to more than half of your Pokémon's HP, enough to knock it out, and being caught from below also costs the turn. On Easy it costs half of that and never knocks it out. If Onix wins the last one, your Pokémon brings a pillar down too.

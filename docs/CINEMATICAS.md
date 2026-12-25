@@ -22,7 +22,8 @@ pular (segurar Espaço, Enter, Esc ou o clique), desligar em Configurações, Ce
    originais: nada de Pokémon nas cinemáticas.
 2. Rode, na raiz do repo:
    `python3 tools/lovestory/convert_film.py video.mp4 Brock --de 0 --ate 12 --previa previa.mp4`
-3. Escreva as legendas no `.txt` e nos dois idiomas, compile e teste com o F8 (aba Liga, "Testar cena") ou lendo a página.
+3. Escreva as legendas no `.txt` e nos dois idiomas, compile e teste com o F8 (aba História, "Ver a primeira
+   cena") ou lendo a página.
 
 ## Estado
 
@@ -61,7 +62,7 @@ e um roteiro. Por isso mostram o Pokémon que o jogador está usando, pesam quas
 - Música: `Tune` diz o que a cena quer que se ouça (silêncio, a peça seguinte do líder, a da vitória). As peças do Brock
   têm entradas com o tamanho exato da cena: do portão estourando até o rugido são 380 tiques.
 - `Calm` (Movimento Reduzido) tira tremor, giro e ondas. Toda cena precisa funcionar com ele ligado.
-- Para ver no jogo sem lutar: F8, aba Liga, "Ver cena do Brock". Cada clique mostra a próxima.
+- Para ver no jogo sem lutar: F8, aba Ginásios, "Cenas do Brock". Cada cena tem o seu botão.
 
 | Cena | Quando |
 | --- | --- |
