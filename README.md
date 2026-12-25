@@ -51,12 +51,12 @@ New to the mod? This is the whole loop, from your first world to the Champion.
 
 Pokerraria is called *LoveStory* for a reason. Kanto and Terraria were never meant to share a world, and someone knew you would come long before you did.
 
-There is a story waiting for you along the road to the League, told through what you find on your journey. We won't say more here: it's best discovered in game. **The first chapters are being written now** and will arrive in the next versions.
+There is a story waiting for you along the road to the League, told through what you find on your journey. We won't say more here: it's best discovered in game. **The first pages are already out there**, and the rest of the first chapter arrives in the next versions.
 
 ## ⚔️ Real Pokémon battles
 
 <div align="center">
-<img src=".github/assets/screens/battle-menu.png" width="900" alt="A battle against a wild Bulbasaur: Fight, Bag, Pokémon and Run">
+<img src=".github/assets/screens/battle-menu.png" width="900" alt="Charizard against a wild Venusaur, on a court under the aurora: Fight, Bag, Pokémon and Run">
 </div>
 
 <table>
@@ -72,7 +72,8 @@ There is a story waiting for you along the road to the League, told through what
 
 - **The real rules:** types, abilities, natures, IVs and EVs, critical hits, status conditions, stat changes, weather (rain, sun, sandstorm, snow), terrains and screens, all shown around the battle.
 - **Paced like the games:** text written letter by letter, HP bars that drain, "It's super effective!" after the hit. Click to speed it up, or press <kbd>L</kbd> for the **battle history** of the whole fight.
-- **Drawn move animations** for Fire Blast, Ember, Flamethrower, Solar Beam, Ice Beam, Aurora Beam, Blizzard, Sheer Cold, Bullet Punch, Ice Punch, Ice Fang, Ice Shard, Icicle Spear, Icicle Crash, Icy Wind, Powder Snow, Freeze-Dry, Haze, Blaze Kick, Eruption, Fire Fang, Fire Punch, Fire Spin, Flame Charge, Flame Wheel, Flare Blitz, Heat Crash, Heat Wave, Incinerate, Inferno, Lava Plume, Overheat, Sunny Day, Mist and Snowscape. Beams travel from one Pokémon to the other and multi-hit moves play every hit. Every other move gets an effect by type, and more drawn animations arrive with each version.
+- **A stage for every battle:** the day turns into a night of aurora, the camera comes closer, and a wide court made of the ground of the biome opens under your Pokémon. Trainers and Gym Leaders have **original music**, which follows the battle.
+- **Moves worth watching:** more than 160 have their own drawn animation, about 100 shake the whole place with beams, tornadoes, lightning and explosions, and every other move gets an effect by type. More arrive with each version.
 - **Smart trainers** that play type matchups, STAB, setup and healing moves, and switch out when it pays off.
 - **Bag in battle:** Potions, Revives and Poké Balls on your turn.
 - **22 held items** drawn for the mod: Leftovers, Oran and Sitrus Berries, type boosters, Focus Sash, Life Orb, King's Rock, Shell Bell and more.
@@ -82,12 +83,25 @@ There is a story waiting for you along the road to the League, told through what
 
 <table>
 <tr>
-<td width="50%"><img src=".github/assets/screens/gym-brock.png" alt="Brock's Gym, hidden in a cave near spawn"></td>
-<td width="50%"><img src=".github/assets/screens/battle-brock.png" alt="Battling Brock's Geodude inside his Gym"></td>
+<td width="50%"><img src=".github/assets/screens/gym-brock.png" alt="Brock's Gym: a hall with real depth behind the arena, and the skull of a giant beast at the entrance"></td>
+<td width="50%"><img src=".github/assets/screens/battle-brock.png" alt="Battling Brock's Onix inside his Gym, with a crowd of Rock Pokémon"></td>
 </tr>
 <tr>
 <td align="center"><sub>Brock's Gym waits in a cave close to spawn.</sub></td>
 <td align="center"><sub>Gym Leaders fight with full teams and real strategies.</sub></td>
+</tr>
+</table>
+
+**Brock's Gym is a show of its own:** a hall carved inside the mountain, with real depth behind the arena, scenes told like a film, and keys to press at the right time when Onix comes for you. The other Gyms will get their own ideas in the next versions.
+
+<table>
+<tr>
+<td width="50%"><img src=".github/assets/screens/gym-onix.png" alt="Onix, the guardian of the mountain, lands in the arena"></td>
+<td width="50%"><img src=".github/assets/screens/gym-keys.png" alt="Jump! Press the key when the ring closes on it"></td>
+</tr>
+<tr>
+<td align="center"><sub>When Geodude falls, the mountain wakes up.</sub></td>
+<td align="center"><sub>Press the key at the right time, or pay for it.</sub></td>
 </tr>
 </table>
 
@@ -160,13 +174,13 @@ The **Summary screen** (<kbd>I</kbd>, or middle click on a Pokémon) shows every
 
 <table>
 <tr>
-<td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="Pokédex entry with an animated preview"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="Pokédex data: abilities, catch rate, habitat, evolution and base stats"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="Pokédex: moves by level"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="The sky of the Pokédex: each Pokémon obtained is a star of a heart"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="A Pokémon's page: the place where it lives, its habitats and its evolutions"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="A Pokémon's moves by level"></td>
 </tr>
 </table>
 
-The **Pokédex** (<kbd>P</kbd>) has an animated preview of each Pokémon, its abilities, catch rate, growth, habitat, evolution, base stats and level-up moves. Filter it by **type**, by **caught or seen**, and sort by number or name.
+The **Pokédex** (<kbd>P</kbd>) is a window of night sky: each Pokémon you obtain lights up a star, and all of them together draw a heart. Every page shows the Pokémon alive in the place where it lives, with its evolutions (by level or by item), abilities, base stats and moves. There's one for you, one for shiny Pokémon and one for everyone in the world. Filter it by **type**, by **obtained or seen**, and sort by number or name.
 
 <table>
 <tr>
@@ -211,13 +225,16 @@ Done so far:
 - [x] Level cap by badges, Pokémon Center with Nurse Joy, safe zone around your base
 - [x] Mystery Dungeon sprites, portraits, Summary screen and Pokédex with filters
 - [x] Professor Oak and the starter journey
-- [x] Drawn animations for the first 35 moves
+- [x] Drawn animations for more than 160 moves
+- [x] Battles with a stage, a screen and music of their own
+- [x] Brock's Gym alive: a 3D hall, scenes and keys at the right time
+- [x] A living world: wind, fireflies, flocks in the sky and schools in the water
 
 On the way:
 
-- [ ] **The story:** the first chapters of *LoveStory*
+- [ ] **The story:** the rest of the first chapter of *LoveStory*
 - [ ] **More drawn move animations**, a few types at a time
-- [ ] **Battle arenas by biome** and two-turn moves with their charge animation
+- [ ] **The other Gyms alive like Brock's**, each with its own idea, starting with Misty's
 - [ ] **More Pokémon Centers** you can build after four badges, and Nurse Joy's own sprite
 - [ ] Walking sprites for every trainer, more Gyms, structures and NPCs with tips
 - [ ] Eggs and a Day Care
@@ -230,8 +247,6 @@ See every change in the [CHANGELOG](CHANGELOG.md).
 
 ## 🧪 For testers
 
-<img src=".github/assets/screens/test-panel.png" width="600" alt="Test panel">
-
 Turn on **Debug Mode** in the mod's settings and press <kbd>F8</kbd> for the test panel: heal, change levels, spawn Pokémon and items, call Gym Leaders, jump to any Gym or the Pokémon Center, change the weather and time, and try every move that has a drawn animation.
 
 ## 💛 Credits
@@ -239,6 +254,7 @@ Turn on **Debug Mode** in the mod's settings and press <kbd>F8</kbd> for the tes
 - **Terramon** is made by the [Terramon team](https://github.com/JamzOJamz/Terramon) and licensed under GPL-3.0. This fork keeps the same license.
 - **Pokémon sprites and portraits** come from the [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) project, licensed under CC BY-NC 4.0. The artists of each Pokémon are listed in [CREDITS.md](https://github.com/Welsete/Pokerraria_LoveStory/blob/main/Pokerraria/Assets/Pokemon/Anim/CREDITS.md).
 - **Battles** run on [Pokémon Showdown](https://github.com/smogon/pokemon-showdown).
+- **The music of the battles** against trainers and Gym Leaders is original, written in code (`tools/music`) and played with two free instrument banks under the MIT license: FluidR3 GM, by Frank Wen, and MuseScore General, by S. Christian Collins.
 - **Pokerraria: LoveStory** original art for Brock, the held items, Onix, Professor Oak and the move animations.
 
 Pokémon is © Nintendo, Game Freak and The Pokémon Company. This is a free, non-commercial fan project and is not affiliated with them.

@@ -51,12 +51,12 @@ Novo no mod? Este é o caminho todo, do seu primeiro mundo até o Campeão.
 
 O Pokerraria se chama *LoveStory* por um motivo. Kanto e Terraria nunca deveriam dividir o mesmo mundo, e alguém sabia que você viria muito antes de você chegar.
 
-Existe uma história esperando por você no caminho até a Liga, contada pelo que você encontra na sua jornada. Não vamos contar mais nada aqui: é melhor descobrir jogando. **Os primeiros capítulos estão sendo escritos agora** e chegam nas próximas versões.
+Existe uma história esperando por você no caminho até a Liga, contada pelo que você encontra na sua jornada. Não vamos contar mais nada aqui: é melhor descobrir jogando. **As primeiras páginas já estão por aí**, e o resto do primeiro capítulo chega nas próximas versões.
 
 ## ⚔️ Batalhas Pokémon de verdade
 
 <div align="center">
-<img src=".github/assets/screens/battle-menu.png" width="900" alt="Uma batalha contra um Bulbasaur selvagem: Lutar, Mochila, Pokémon e Fugir">
+<img src=".github/assets/screens/battle-menu.png" width="900" alt="Charizard contra um Venusaur selvagem, em uma quadra debaixo da aurora: Lutar, Mochila, Pokémon e Fugir">
 </div>
 
 <table>
@@ -72,7 +72,8 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 
 - **As regras de verdade:** tipos, habilidades, naturezas, IVs e EVs, golpes críticos, condições de status, mudanças de atributos, clima (chuva, sol, tempestade de areia, neve), terrenos e telas, tudo mostrado na batalha.
 - **No ritmo dos jogos:** texto escrito letra por letra, barras de HP que descem, "É super efetivo!" depois do golpe. Clique para acelerar, ou aperte <kbd>L</kbd> para ver o **histórico** da luta inteira.
-- **Animações desenhadas** para Fire Blast, Ember, Flamethrower, Solar Beam, Ice Beam, Aurora Beam, Blizzard, Sheer Cold, Bullet Punch, Ice Punch, Ice Fang, Ice Shard, Icicle Spear, Icicle Crash, Icy Wind, Powder Snow, Freeze-Dry, Haze, Blaze Kick, Eruption, Fire Fang, Fire Punch, Fire Spin, Flame Charge, Flame Wheel, Flare Blitz, Heat Crash, Heat Wave, Incinerate, Inferno, Lava Plume, Overheat, Sunny Day, Mist e Snowscape. Os raios saem de um Pokémon até o outro e os golpes de vários acertos mostram cada acerto. Os outros golpes têm um efeito pelo tipo, e mais animações desenhadas chegam a cada versão.
+- **Um palco para cada luta:** o dia vira uma noite de aurora, a câmera chega mais perto, e uma quadra larga feita do chão do bioma se abre debaixo dos seus Pokémon. Treinadores e Líderes têm **música original**, que acompanha a luta.
+- **Golpes que dão gosto de ver:** mais de 160 têm animação desenhada só para eles, uns 100 sacodem o lugar inteiro com feixes, tornados, raios e explosões, e todos os outros têm um efeito pelo tipo. Chegam mais a cada versão.
 - **Treinadores espertos** que pensam em vantagem de tipo, STAB, golpes de preparo e de cura, e trocam de Pokémon quando vale a pena.
 - **Mochila na batalha:** Poções, Reanimar e Poké Bolas no seu turno.
 - **22 itens para segurar** desenhados para o mod: Leftovers, Oran e Sitrus Berry, itens de tipo, Focus Sash, Life Orb, King's Rock, Shell Bell e mais.
@@ -82,12 +83,25 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 
 <table>
 <tr>
-<td width="50%"><img src=".github/assets/screens/gym-brock.png" alt="Ginásio do Brock, escondido em uma caverna perto do spawn"></td>
-<td width="50%"><img src=".github/assets/screens/battle-brock.png" alt="Batalhando contra o Geodude do Brock dentro do Ginásio"></td>
+<td width="50%"><img src=".github/assets/screens/gym-brock.png" alt="Ginásio do Brock: um salão com profundidade de verdade atrás da arena, e o crânio de um bicho gigante na entrada"></td>
+<td width="50%"><img src=".github/assets/screens/battle-brock.png" alt="Batalhando contra o Onix do Brock dentro do Ginásio, com uma plateia de Pokémon de Pedra"></td>
 </tr>
 <tr>
 <td align="center"><sub>O Ginásio do Brock espera em uma caverna perto do spawn.</sub></td>
 <td align="center"><sub>Os Líderes lutam com equipes completas e estratégias de verdade.</sub></td>
+</tr>
+</table>
+
+**O Ginásio do Brock é um espetáculo à parte:** um salão escavado dentro da montanha, com profundidade de verdade atrás da arena, cenas contadas como um filme e teclas para apertar na hora certa quando o Onix vem para cima. Os outros Ginásios ganham as suas próprias ideias nas próximas versões.
+
+<table>
+<tr>
+<td width="50%"><img src=".github/assets/screens/gym-onix.png" alt="Onix, o guardião da montanha, cai na arena"></td>
+<td width="50%"><img src=".github/assets/screens/gym-keys.png" alt="Pule! Aperte a tecla quando o anel fechar nela"></td>
+</tr>
+<tr>
+<td align="center"><sub>Quando o Geodude cai, a montanha acorda.</sub></td>
+<td align="center"><sub>Aperte a tecla na hora certa, ou pague por isso.</sub></td>
 </tr>
 </table>
 
@@ -160,13 +174,13 @@ A **tela de Resumo** (<kbd>I</kbd>, ou clique do meio em um Pokémon) mostra tud
 
 <table>
 <tr>
-<td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="Pokédex com prévia animada"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="Dados da Pokédex: habilidades, taxa de captura, habitat, evolução e atributos base"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="Pokédex: golpes por nível"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="O céu da Pokédex: cada Pokémon obtido é uma estrela de um coração"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="Página de um Pokémon: o lugar onde ele vive, os habitats e as evoluções"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="Golpes de um Pokémon por nível"></td>
 </tr>
 </table>
 
-A **Pokédex** (<kbd>P</kbd>) tem uma prévia animada de cada Pokémon, habilidades, taxa de captura, crescimento, habitat, evolução, atributos base e golpes por nível. Filtre por **tipo**, por **capturados ou vistos**, e ordene por número ou nome.
+A **Pokédex** (<kbd>P</kbd>) é uma janela de céu noturno: cada Pokémon que você obtém acende uma estrela, e todas juntas desenham um coração. Cada página mostra o Pokémon vivo no lugar onde ele mora, com as evoluções (por nível ou por item), habilidades, atributos base e golpes. Tem uma sua, uma para os shiny e uma de todos do mundo. Filtre por **tipo**, por **obtidos ou vistos**, e ordene por número ou nome.
 
 <table>
 <tr>
@@ -211,13 +225,16 @@ Já pronto:
 - [x] Limite de nível pelas insígnias, Centro Pokémon com a Enfermeira Joy, zona segura ao redor da base
 - [x] Sprites do Mystery Dungeon, retratos, tela de Resumo e Pokédex com filtros
 - [x] Professor Carvalho e a jornada inicial
-- [x] Animações desenhadas para os primeiros 35 golpes
+- [x] Animações desenhadas para mais de 160 golpes
+- [x] Lutas com palco, tela e música próprios
+- [x] Ginásio do Brock vivo: salão em 3D, cenas e teclas na hora certa
+- [x] Mundo vivo: vento, vaga-lumes, bandos no céu e cardumes na água
 
 A caminho:
 
-- [ ] **A história:** os primeiros capítulos de *LoveStory*
+- [ ] **A história:** o resto do primeiro capítulo de *LoveStory*
 - [ ] **Mais animações de golpes desenhadas**, alguns tipos por vez
-- [ ] **Arenas de batalha por bioma** e golpes de dois turnos com animação de carga
+- [ ] **Os outros Ginásios vivos como o do Brock**, cada um com a sua ideia, começando pelo da Misty
 - [ ] **Mais Centros Pokémon** para construir depois de quatro insígnias, e um sprite próprio da Enfermeira Joy
 - [ ] Sprites andando para todos os treinadores, mais Ginásios, estruturas e NPCs com dicas
 - [ ] Ovos e Creche
@@ -230,8 +247,6 @@ Veja todas as mudanças no [CHANGELOG](CHANGELOG.md) (em inglês).
 
 ## 🧪 Para quem testa
 
-<img src=".github/assets/screens/test-panel.png" width="600" alt="Painel de testes">
-
 Ligue o **Modo Debug** nas configurações do mod e aperte <kbd>F8</kbd> para abrir o painel de testes: curar, mudar níveis, criar Pokémon e itens, chamar Líderes de Ginásio, ir para qualquer Ginásio ou para o Centro Pokémon, mudar o clima e a hora, e testar todos os golpes que têm animação desenhada.
 
 ## 💛 Créditos
@@ -239,6 +254,7 @@ Ligue o **Modo Debug** nas configurações do mod e aperte <kbd>F8</kbd> para ab
 - O **Terramon** é feito pela [equipe do Terramon](https://github.com/JamzOJamz/Terramon) e licenciado sob GPL-3.0. Este fork mantém a mesma licença.
 - Os **sprites e retratos dos Pokémon** vêm do projeto [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), licenciado sob CC BY-NC 4.0. Os artistas de cada Pokémon estão listados em [CREDITS.md](https://github.com/Welsete/Pokerraria_LoveStory/blob/main/Pokerraria/Assets/Pokemon/Anim/CREDITS.md).
 - As **batalhas** rodam no [Pokémon Showdown](https://github.com/smogon/pokemon-showdown).
+- A **música das lutas** contra treinadores e Líderes é original, escrita em código (`tools/music`) e tocada com dois bancos de instrumentos gratuitos de licença MIT: FluidR3 GM, de Frank Wen, e MuseScore General, de S. Christian Collins.
 - Arte original do **Pokerraria: LoveStory** para o Brock, os itens para segurar, o Onix, o Professor Carvalho e as animações de golpes.
 
 Pokémon é © Nintendo, Game Freak e The Pokémon Company. Este é um projeto de fã, gratuito e sem fins comerciais, sem ligação com essas empresas.
