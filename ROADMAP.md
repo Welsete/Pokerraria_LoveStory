@@ -1,6 +1,6 @@
 # Roadmap · Pokerraria: LoveStory
 
-Atualizado em 2026-11-03. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
+Atualizado em 2026-12-25. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
 de uma versão é a ordem de ataque. Quem cuida de cada item está entre colchetes (agentes em `.claude/agents/`).
 
 Legenda: `[x]` pronto · `[ ]` a fazer · `(?)` depende de decisão do Welsete (ver `docs/DECISOES.md` ou rodar o
@@ -32,7 +32,41 @@ O que está em `## Next` do CHANGELOG, testado e publicado.
 - [x] Golpes básicos desenhados por código, nas cores do tipo (232 golpes; regra em VFX.md) [animador-vfx]
 - [ ] Gerar os golpes avançados que faltam (lista em VFX.md) [Welsete + animador-vfx]
 
-## 0.6.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
+## 0.6.0 · Batalha mais ágil e o céu da LoveStory (fechar o que está pronto)
+
+Publicada em 2026-12-25 (seção `## 0.6.0` do CHANGELOG).
+
+- [x] Batalha mais rápida, com opção de velocidade [programador-batalha]
+- [x] Visual novo da batalha com a cara da LoveStory: abertura, tela, noite de aurora, câmera, impactos e faixas de
+      vitória, derrota e captura [programador-batalha]
+- [x] Clima do mundo dentro da batalha (chuva, tempestade de areia, nevasca) [programador-batalha]
+- [x] Tela que entorta nos golpes fortes, na evolução, na captura e na rachadura; feixes, tornados, raios e tremores
+      feitos por código, e um efeito próprio para cada um dos 18 tipos [animador-vfx + programador-batalha]
+- [x] Balões de fala com rosto, nome e opções para os personagens do mod [npcs-e-sprites]
+- [x] Mundo vivo: vento, folhas, vaga-lumes, cardumes, bandos de Pokémon no céu, tempestade ao longe e lendários raros
+      passando [construtor-mundo]
+- [x] Rachadura no céu depois da página da Misty; ecos do vulto de capuz perto das páginas [roteirista-lovestory]
+- [x] Vídeo dentro do jogo, com um rascunho da cena do Prólogo (ver `docs/CINEMATICAS.md`)
+- [x] Porão secreto na masmorra do Brock, aberto pelo Pokémon parceiro [construtor-mundo]
+- [x] Ginásio do Brock vivo: salão em 3D dentro da montanha, plateia de Pokémon, cenas de cinema (desafio, despertar do
+      Onix, vitória) e teclas na hora certa que mudam a luta [construtor-mundo + programador-batalha]
+- [x] Blocos do Ginásio do Brock: o esqueleto gigante que dá a volta no salão, mural e braseiros, com botão para reformar
+      o de mundo antigo [construtor-mundo]
+- [x] Conversa do Brock ligada à história, que muda para quem perdeu, venceu ou veio de outro mundo [roteirista-lovestory]
+- [x] Música própria para treinadores, para o Brock (muda com a luta), para a vitória e para o ginásio vazio
+      [programador-batalha]
+- [x] Golpes de status, clima, terreno, muros e estados com visual próprio; mudanças de atributo aparecem na tela
+      [programador-batalha + animador-vfx]
+- [x] Quadra larga e funda para a luta, Pokémon mais claros à noite e líder que chama o Pokémon caído de volta
+      [programador-batalha]
+- [x] Captura: selvagem que foge ou ataca quando a bola falha, e a bola que volta para o treinador [programador-batalha]
+- [x] Pokédex refeita: o céu que acende, página com o lugar onde cada Pokémon vive, abas e filtros novos
+      [programador-batalha]
+- [x] Rodada de teste do Welsete. A última parte (blocos do Ginásio, conversa do Brock, Pokédex e quadra maior) saiu antes de ele
+      jogar: o que aparecer vai para a 0.6.1 [qa-release]
+- [x] Fechar a versão: build.txt, CHANGELOG, README, tag `v0.6.0` [qa-release]
+
+## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
 Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
 
@@ -44,6 +78,7 @@ Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
 - [ ] Aurora: NPC rival com sprite, dois encontros com batalha (?) onde, quando e com que time [npcs-e-sprites + roteirista-lovestory]
 - [x] Masmorra curta do Brock (4 salas, alavancas: só uma abre, as outras soltam pedras; baú com a página) [construtor-mundo]
 - [ ] Masmorra curta da Misty (comportas que mudam o nível da água) [construtor-mundo]
+- [ ] Cinemáticas do capítulo: versão final do Prólogo e "Aquela risada" (Brock); as da Aurora depois do visual dela
 - [ ] Gancho no fim do capítulo (?) qual [roteirista-lovestory]
 - [ ] Textos pt-BR e en-US: páginas, falas da Aurora, entradas do diário [roteirista-lovestory]
 
@@ -75,8 +110,10 @@ chefe, padrões de ataque próprios, item para invocar e recompensas. Diferente 
       acontece [programador-batalha + roteirista-lovestory]
 - [ ] Chefes para outros eventos (Equipe Rocket, invasões) (?) quais [programador-batalha]
 
-## 0.7.0 · Ginásios e treinadores vivos
+## 0.8.0 · Ginásios e treinadores vivos
 
+- [ ] Levar para os outros Ginásios o que o do Brock ganhou na 0.6.0: salão em 3D, cenas e teclas na hora certa, cada um
+      com a sua ideia (?) começar pelo da Misty [construtor-mundo + programador-batalha]
 - [ ] Sprites próprios para os 6 líderes restantes no padrão da Misty (Surge, Erika, Koga, Sabrina, Blaine,
       Giovanni) [npcs-e-sprites]
 - [ ] Ginásios temáticos por blueprint para cada líder, no bioma que combina (?) bioma de cada um
@@ -84,12 +121,12 @@ chefe, padrões de ataque próprios, item para invocar e recompensas. Diferente 
 - [ ] NPCs com dicas no caminho [roteirista-lovestory + npcs-e-sprites]
 - [ ] Mais Centros Pokémon para construir depois de 4 insígnias [construtor-mundo]
 
-## 0.8.0 · Batalhas com cara de lugar
+## 0.9.0 · Batalhas com cara de lugar
 
 - [ ] Arenas de batalha por bioma (fundo/chão conforme onde a batalha começa) [programador-batalha + construtor-mundo]
 - [ ] Mais 3 tipos de golpes animados (?) quais [animador-vfx]
 
-## 0.9.0 · Criação de Pokémon
+## 0.10.0 · Criação de Pokémon
 
 - [ ] Ovos e Creche [programador-batalha + construtor-mundo]
 - [ ] Itens para treinar EVs e melhorar IVs [programador-batalha]

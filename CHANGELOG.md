@@ -4,6 +4,8 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 
 ## Next
 
+## 0.6.0
+
 Best in a **new world**: the new hall of Brock's Gym and the cellar of its dungeon are built when the world is made. Worlds and characters from 0.5.0 keep working.
 
 ### Battles
