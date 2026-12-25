@@ -1,79 +1,76 @@
 using Microsoft.Xna.Framework.Input;
-using ReLogic.Content;
 using Pokerraria.Content.GUI.Common;
-using Pokerraria.Content.Items;
-using Pokerraria.Content.NPCs;
+using Pokerraria.Content.GUI.Dex;
+using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
 using Pokerraria.Helpers;
 using Pokerraria.ID;
+using ReLogic.Content;
 using Terraria.Audio;
 using Terraria.GameContent;
-using Terraria.GameContent.Bestiary;
-using Terraria.GameContent.UI.Elements;
 using Terraria.GameContent.UI.States;
 using Terraria.Localization;
 using Terraria.UI;
-using Terraria.UI.Chat;
 using Terraria.UI.Gamepad;
+using P = Pokerraria.Content.GUI.TurnBased.BattlePaint;
+using S = Pokerraria.Content.GUI.TurnBased.BattleScreenPaint;
 
 namespace Pokerraria.Content.GUI;
 
+/// <summary>
+///     The Pokédex: a window of night sky with the list of Pokémon at the left and, at the right, the page of the one that
+///     was picked or the sky with a star for each one. It draws everything itself (see <see cref="DexPaint" />), in real
+///     screen pixels, and remembers where each thing was drawn to know what the mouse is over.
+/// </summary>
 public class HubUI : SmartUIState
 {
-    private static readonly Asset<Texture2D> EmptyTabHeaderTexture;
-    private static readonly Asset<Texture2D> EmptyTabHeaderAltTexture;
-    private static readonly Asset<Texture2D> PokedexTabHeaderTexture;
-    private static readonly Asset<Texture2D> PokedexTabIconTexture;
-    private static readonly Asset<Texture2D> BallIconTexture;
-    private static readonly Asset<Texture2D> BallIconEmptyTexture;
-    private static readonly Asset<Texture2D> PlayerDexFilterTexture;
-    private static readonly Asset<Texture2D> WorldDexFilterTexture;
-    private static readonly Asset<Texture2D> PlayerShinyDexFilterTexture;
-    public static readonly Asset<Texture2D> SmallButtonHoverTexture;
+    // What can be pointed at or clicked. Each group has room for the ones after its first
+    private const int Nothing = 0, Mode = 1, Filter = 10, PageBack = 14, PageOn = 15, Close = 16, Medal = 17, Obtained = 18, Seen = 19,
+        Section = 20, Biome = 30, Kin = 40, Means = 45, Ability = 50, Scene = 60, PoseBack = 61, PoseOn = 62, ScrollBar = 63, Covered = 64,
+        Slot = 100, TypePick = 200, MoveRow = 220, Star = 300, Ids = 1500;
+
+    private const int MostHeight = 396;
+    private const int ListX = 12, ListY = 54, PageX = 290, PageY = 32;
+
+    private static readonly PokemonType[] FilterTypes = Enum.GetValues<PokemonType>()
+        .Where(type => type is not (PokemonType.None or PokemonType.Stellar)).ToArray();
+
+    // The filters, kept while the game is open: a type (only of Pokémon already seen), what was obtained or seen, and the
+    // order
+    private static int _typeFilter = -1; // Index in FilterTypes, -1 for every type
+    private static int _statusFilter; // 0 every Pokémon, 1 obtained, 2 only seen, 3 not seen yet
+    private static bool _sortByName;
 
     private static bool _playerInventoryOpen;
-    private UIText _caughtAmountText;
-    private UIPanel _caughtSeenPanel;
-    private UIHoverImageButton _filterButton;
-    private UIPanel _mainPanel;
-    private PokedexOverviewPanel _overviewPanel;
 
-    private float _pokedexCompletionPercentage;
-    private PokedexPageDisplay _pokedexPage;
-    private UIPanel _progressPanel;
-    private UIText _progressText;
-    private UIPanel _rangePanel;
-    private UIText _rangeText;
-    private UIText _seenAmountText;
-    private UIHoverImage _seenBallIcon;
-    private UITextPanel<string> _typeFilterButton;
-    private UITextPanel<string> _statusFilterButton;
-    private UITextPanel<string> _sortButton;
+    private readonly record struct Area(int Id, Rectangle Where);
 
-    // Pokédex filters, kept while the game is open: a type (seen Pokémon only), what was caught or seen, and the order
-    private static readonly PokemonType[] FilterTypes = Enum.GetValues<PokemonType>()
-        .Where(t => t is not (PokemonType.None or PokemonType.Stellar)).ToArray();
-    private static int _typeFilter = -1; // Index in FilterTypes, -1 = every type
-    private static int _statusFilter; // 0 every Pokémon, 1 obtained, 2 seen only, 3 not seen yet
-    private static bool _sortByName;
-    private static bool Filtered => _typeFilter >= 0 || _statusFilter != 0 || _sortByName;
+    private readonly List<Area> _areas = [];
+    private readonly float[] _hover = new float[Ids];
+    private int _over;
+    private string _tip;
+    private bool _wasLeft, _wasRight, _wasZ, _wasX, _dragging;
+    private float _shown;
+
+    // The list: every Pokémon, the ones that pass the filters, the first one shown, how many rows there's room for and one
+    // it has to turn to
+    private List<ushort> _all;
+    private List<ushort> _ids = [];
+    private int _first, _rows = 6, _turned;
+    private ushort _follow;
+    private bool _tray;
+    private float _trayShown;
+
+    // The page of a Pokémon, null for the sky
+    private DexEntry _entry;
+    private int _section, _opened, _biome, _arrived, _pose, _scroll, _scrollRoom;
+    private float _look;
 
     static HubUI()
     {
         // Don't run this on the server
         if (Main.dedServ) return;
-
-        EmptyTabHeaderTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/EmptyTabHeader");
-        EmptyTabHeaderAltTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/EmptyTabHeaderAlt");
-        PokedexTabHeaderTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexTabHeader");
-        PokedexTabIconTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexTabIcon");
-        BallIconTexture = ModContent.Request<Texture2D>("Pokerraria/icon_small");
-        BallIconEmptyTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/EmptyBallIcon");
-        PlayerDexFilterTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PlayerDexFilter");
-        WorldDexFilterTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/WorldDexFilter");
-        PlayerShinyDexFilterTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PlayerShinyDexFilter");
-        SmallButtonHoverTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/SmallButtonHover");
 
         // Prevents the player from closing the inventory while the hub UI is active, instead closing the hub UI itself
         On_Player.ToggleInv += static (orig, self) =>
@@ -102,24 +99,34 @@ public class HubUI : SmartUIState
 
     public override bool Visible => false; // Vanilla will update/draw this state through IngameFancyUI
 
+    private static PokedexService Pokedex => WorldDexMode ? TerramonWorld.GetWorldDex() : TerramonPlayer.LocalPlayer?.GetPokedex(ShinyActive);
+
+    private int PerPage => _rows * DexPaint.Columns;
+
     public override int InsertionIndex(List<GameInterfaceLayer> layers)
     {
         return layers.FindIndex(layer => layer.Name.Equals("Vanilla: Mouse Text"));
     }
+
+    public override void Unload()
+    {
+        DexPictures.Forget();
+        DexEntry.Forget();
+        DexPaint.Marks = null;
+    }
+
+    // Opening and closing ---------------------------------------------------------------------------------------------
 
     public static void SetActive(bool active, bool customSound = true)
     {
         if (Active == active) return;
         Active = active;
         var hubState = UILoader.GetUIState<HubUI>();
-        if (active)
-            hubState.ApplyFilters();
-        hubState.RefreshPokedex(closeOverview: !active);
+        hubState.Arrive();
         if (active)
         {
             UILinkPointNavigator.ChangePoint(TerramonPointID.PokedexMin);
             _playerInventoryOpen = Main.playerInventory;
-            hubState.Update(null);
             IngameFancyUI.OpenUIState(hubState);
         }
         else
@@ -144,487 +151,51 @@ public class HubUI : SmartUIState
     {
         if (Active || !TerramonPlayer.LocalPlayer.GetPokedex(isShiny).Entries.ContainsKey(pokemon)) return;
 
-        var hubState = UILoader.GetUIState<HubUI>();
-        var filterButtonImage = isShiny ? PlayerShinyDexFilterTexture : PlayerDexFilterTexture;
-        var filterButtonRarity = isShiny ? ModContent.RarityType<KeyItemRarity>() : ItemRarityID.White;
         WorldDexMode = false;
         ShiftKeyIgnore = true;
         ShinyActive = isShiny;
-        hubState._filterButton.SetImage(filterButtonImage);
-        hubState._filterButton.SetHoverRarity(filterButtonRarity);
         SetActive(true, false);
-        hubState.SetCurrentPokedexEntry(TerramonPlayer.LocalPlayer.GetPokedex(isShiny).Entries[pokemon], pokemon);
+        var hubState = UILoader.GetUIState<HubUI>();
+        hubState.Open(pokemon, true);
+        hubState._follow = pokemon;
     }
 
-    public override void OnInitialize()
+    // As it was never touched: nothing picked, and nothing half pressed
+    private void Arrive()
     {
-        _mainPanel = new UIPanel();
-        _mainPanel.Width.Set(900f, 0);
-        _mainPanel.Height.Set(834f, 0);
-        _mainPanel.HAlign = 0.5f;
-        _mainPanel.Top.Set(157f, 0f); // -834f + -24f + -50f + -15f
-        _mainPanel.BackgroundColor = new Color(34, 42, 79) * 0.85f;
-
-        #region Tabs
-
-        // Pokédex tab
-        var pokedexTabHeader = new HubTabHeader(Language.GetText("Mods.Pokerraria.Keybinds.OpenPokedex.DisplayName"), 93,
-            new Vector2(51, 15), PokedexTabHeaderTexture,
-            PokedexTabIconTexture, TerramonPointID.HubTab0);
-        AddElement(pokedexTabHeader, -12, -12, 227, 66, _mainPanel);
-
-        // First ??? tab
-        var emptyTabHeader = new HubTabHeader("???", 96, Vector2.Zero, EmptyTabHeaderTexture,
-            null, TerramonPointID.HubTab1);
-        AddElement(emptyTabHeader, 213, -12, 226, 66, _mainPanel);
-
-        // Second ??? tab
-        var emptyTabHeader2 = new HubTabHeader("???", 96, Vector2.Zero, EmptyTabHeaderTexture,
-            null, TerramonPointID.HubTab2);
-        AddElement(emptyTabHeader2, 437, -12, 226, 66, _mainPanel);
-
-        // Third ??? tab
-        var emptyTabHeader3 = new HubTabHeader("???", 96, Vector2.Zero, EmptyTabHeaderAltTexture,
-            null, TerramonPointID.HubTab3);
-        AddElement(emptyTabHeader3, 661, -12, 227, 66, _mainPanel);
-
-        #endregion
-
-        #region Pokédex Content
-
-        // Populate the Pokémon list
-        _pokedexPage = new PokedexPageDisplay(470, 694, 9, 6)
-        {
-            Left = { Pixels = 6 },
-            Top = { Pixels = 158 }
-        };
-
-        // Page buttons for the Pokédex
-        var pageButtonLeft = new PokedexPageButton(_pokedexPage, false);
-        AddElement(pageButtonLeft, 6, 65, 38, 38, _mainPanel);
-
-        var pageButtonRight = new PokedexPageButton(_pokedexPage, true);
-        AddElement(pageButtonRight, 53, 65, 38, 38, _mainPanel);
-
-        // Range panel (amount of Pokémon shown on the current page)
-        _rangePanel = new UIPanel
-        {
-            BackgroundColor = new Color(37, 49, 90) * 0.95f
-        };
-        _rangeText = new UIText(string.Empty, 0.92f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f,
-            PaddingLeft = 14,
-            PaddingRight = 14
-        };
-        _rangePanel.Append(_rangeText);
-        AddElement(_rangePanel, 104, 65, (int)_rangeText.MinWidth.Pixels, 38, _mainPanel);
-
-        // Filter button
-        _filterButton = new UIHoverImageButton(PlayerDexFilterTexture, string.Empty)
-        {
-            Left = { Pixels = -38 - 6, Percent = 1f },
-            Top = { Pixels = 65 },
-            Width = { Pixels = 38 },
-            Height = { Pixels = 38 }
-        };
-        _filterButton.SetHoverImage(SmallButtonHoverTexture);
-        _filterButton.SetVisibility(1f, 1f);
-        _filterButton.OnLeftClick += (_, _) =>
-        {
-            SoundEngine.PlaySound(in SoundID.MenuTick);
-            WorldDexMode = !WorldDexMode;
-            ShinyActive = false;
-            if (WorldDexMode)
-                _filterButton.SetHoverText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.WorldDexFilter"));
-            _filterButton.SetImage(WorldDexMode ? WorldDexFilterTexture : PlayerDexFilterTexture);
-            _filterButton.SetHoverRarity(ItemRarityID.White);
-            ApplyFilters();
-            RefreshPokedex(closeOverview: true);
-        };
-        _filterButton.OnRightClick += (_, _) =>
-        {
-            if (WorldDexMode) return; // TODO: Later maybe make a Shiny World Dex
-            var shinyDex = TerramonPlayer.LocalPlayer.GetPokedex(true);
-            if (shinyDex.SeenCount == 0 && shinyDex.RegisteredCount == 0) return;
-            SoundEngine.PlaySound(in SoundID.MaxMana);
-            ShinyActive = !ShinyActive;
-            _filterButton.SetImage(ShinyActive ? PlayerShinyDexFilterTexture : PlayerDexFilterTexture);
-            _filterButton.SetHoverRarity(ShinyActive ? ModContent.RarityType<KeyItemRarity>() : ItemRarityID.White);
-            ApplyFilters();
-            RefreshPokedex(closeOverview: true);
-        };
-        _mainPanel.Append(_filterButton);
-
-        // Pokémon caught/seen counter
-        _caughtSeenPanel = new UIPanel
-        {
-            BackgroundColor = new Color(37, 49, 90) * 0.95f
-        };
-        _caughtSeenPanel.SetPadding(0);
-        _caughtSeenPanel.PaddingLeft = 13;
-        _caughtSeenPanel.PaddingRight = 13;
-        var caughtBallIcon = new UIHoverImage(BallIconTexture, Language.GetText("Mods.Pokerraria.GUI.Pokedex.Obtained"))
-        {
-            Top = { Pixels = 4 },
-            Left = { Pixels = -3 },
-            Width = { Pixels = 30 },
-            Height = { Pixels = 30 }
-        };
-        caughtBallIcon.OnMouseOver += (_, _) =>
-        {
-            SoundEngine.PlaySound(in SoundID.MenuTick);
-            PokedexEntryIcon.HighlightedStatus = PokedexEntryStatus.Registered;
-        };
-        caughtBallIcon.OnMouseOut += (_, _) => { PokedexEntryIcon.HighlightedStatus = null; };
-        _caughtSeenPanel.Append(caughtBallIcon);
-        _caughtAmountText = new UIText("0", 0.92f)
-        {
-            Left = { Pixels = 32 },
-            VAlign = 0.5f,
-            IgnoresMouseInteraction = true
-        };
-        _caughtSeenPanel.Append(_caughtAmountText);
-        _seenBallIcon = new UIHoverImage(BallIconEmptyTexture, Language.GetText("Mods.Pokerraria.GUI.Pokedex.Seen"))
-        {
-            Top = { Pixels = 4 },
-            Left = { Pixels = (int)_caughtAmountText.MinWidth.Pixels + 41 },
-            Width = { Pixels = 30 },
-            Height = { Pixels = 30 }
-        };
-        _seenBallIcon.OnMouseOver += (_, _) =>
-        {
-            SoundEngine.PlaySound(in SoundID.MenuTick);
-            PokedexEntryIcon.HighlightedStatus = PokedexEntryStatus.Seen;
-        };
-        _seenBallIcon.OnMouseOut += (_, _) => { PokedexEntryIcon.HighlightedStatus = null; };
-        _caughtSeenPanel.Append(_seenBallIcon);
-        _seenAmountText = new UIText("0", 0.92f)
-        {
-            Left = { Pixels = (int)_caughtAmountText.MinWidth.Pixels + 76 },
-            VAlign = 0.5f,
-            IgnoresMouseInteraction = true
-        };
-        _caughtSeenPanel.Append(_seenAmountText);
-        var caughtSeenPanelWidth = 13 + 32 + (int)_caughtAmountText.MinWidth.Pixels + 41 + 5 +
-                                   (int)_seenAmountText.MinWidth.Pixels + 13;
-        AddElement(_caughtSeenPanel, 490, 65, caughtSeenPanelWidth, 38, _mainPanel);
-
-        // Progress panel (completion percentage)
-        _progressPanel = new UIPanel
-        {
-            BackgroundColor = new Color(37, 49, 90) * 0.95f
-        };
-        _progressText = new UIText(string.Empty, 0.92f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f,
-            PaddingLeft = 14,
-            PaddingRight = 14
-        };
-        _progressPanel.Append(_progressText);
-        var minWidth = (int)_progressText.MinWidth.Pixels;
-        var fillWidth = 380 - caughtSeenPanelWidth - 38 - 14 - 14;
-        var useWidth = minWidth > fillWidth ? minWidth : fillWidth;
-        AddElement(_progressPanel, 490 + caughtSeenPanelWidth + 14, 65, useWidth, 38,
-            _mainPanel);
-
-        _mainPanel.Append(_pokedexPage);
-
-        // Filters: type, caught/seen, and order (left click goes forward, right click back)
-        _typeFilterButton = FilterButton(6, 150, () => CycleType(1), () => CycleType(-1));
-        _statusFilterButton = FilterButton(166, 160, () => _statusFilter = (_statusFilter + 1) % 4,
-            () => _statusFilter = (_statusFilter + 3) % 4);
-        _sortButton = FilterButton(336, 140, () => _sortByName = !_sortByName, () => _sortByName = !_sortByName);
-        UpdateFilterTexts();
-
-        // Pokémon overview panel
-        _overviewPanel = new PokedexOverviewPanel
-        {
-            Left = { Pixels = 490 },
-            Top = { Pixels = 114 }
-        };
-        _mainPanel.Append(_overviewPanel);
-
-        #endregion
-
-        Append(_mainPanel);
-
-        var backPanel = new UITextPanel<LocalizedText>(Language.GetText("UI.Back"), 0.7f, true)
-        {
-            HAlign = 0.5f
-        };
-        backPanel.Width.Set(440f, 0);
-        backPanel.Height.Set(50f, 0);
-        backPanel.Top.Set(-74f, 1f);
-        backPanel.OnMouseOver += FadedMouseOver;
-        backPanel.OnMouseOut += FadedMouseOut;
-        backPanel.OnLeftClick += (_, _) => { SetActive(false); };
-        backPanel.SetSnapPoint("Back", 0);
-
-        Append(backPanel);
-    }
-
-    private static void FadedMouseOver(UIMouseEvent evt, UIElement listeningElement)
-    {
-        SoundEngine.PlaySound(in SoundID.MenuTick);
-        ((UIPanel)evt.Target).BackgroundColor = new Color(73, 94, 171);
-        ((UIPanel)evt.Target).BorderColor = Colors.FancyUIFatButtonMouseOver;
-    }
-
-    private static void FadedMouseOut(UIMouseEvent evt, UIElement listeningElement)
-    {
-        ((UIPanel)evt.Target).BackgroundColor = new Color(63, 82, 151) * 0.8f;
-        ((UIPanel)evt.Target).BorderColor = Color.Black;
-    }
-
-    private UITextPanel<string> FilterButton(int left, int width, Action next, Action previous)
-    {
-        var button = new UITextPanel<string>(string.Empty, 0.8f)
-        {
-            BackgroundColor = new Color(63, 82, 151) * 0.8f
-        };
-        button.OnMouseOver += FadedMouseOver;
-        button.OnMouseOut += FadedMouseOut;
-        button.OnLeftClick += (_, _) => ChangeFilter(next);
-        button.OnRightClick += (_, _) => ChangeFilter(previous);
-        AddElement(button, left, 112, width, 34, _mainPanel);
-        return button;
-    }
-
-    private static Color TypeColor(PokemonType type)
-    {
-        var hex = type.GetHexColor();
-        return uint.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var rgb)
-            ? new Color((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)
-            : Color.White;
-    }
-
-    private static void CycleType(int direction)
-    {
-        // -1 (every type) and each type in turn
-        var count = FilterTypes.Length + 1;
-        _typeFilter = (_typeFilter + 1 + direction + count) % count - 1;
-    }
-
-    private void ChangeFilter(Action change)
-    {
-        SoundEngine.PlaySound(in SoundID.MenuTick);
-        change();
-        UpdateFilterTexts();
-        ApplyFilters();
-        RefreshPokedex(closeOverview: true);
-    }
-
-    private void UpdateFilterTexts()
-    {
-        var all = Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.FilterAll");
-        var type = _typeFilter < 0 ? all : Language.GetTextValue($"Mods.Pokerraria.Types.{FilterTypes[_typeFilter]}");
-        _typeFilterButton.SetText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.FilterType", type));
-        _typeFilterButton.TextColor = _typeFilter < 0 ? Color.White : TypeColor(FilterTypes[_typeFilter]);
-        _statusFilterButton.SetText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.FilterStatus",
-            Language.GetTextValue($"Mods.Pokerraria.GUI.Pokedex.FilterStatus{_statusFilter}")));
-        _sortButton.SetText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.SortBy",
-            Language.GetTextValue(_sortByName ? "Mods.Pokerraria.GUI.Pokedex.SortName" : "Mods.Pokerraria.GUI.Pokedex.SortNumber")));
+        _entry = null;
+        _tray = _dragging = false;
+        _trayShown = _shown = 0f;
+        _over = Nothing;
+        _wasLeft = _wasRight = true;
+        _wasZ = _wasX = true;
+        _areas.Clear();
+        Array.Clear(_hover);
+        if (Active)
+            ApplyFilters(true);
     }
 
     /// <summary>
-    ///     Shows only the Pokémon that pass the filters, in the chosen order. The type of a Pokémon not seen yet stays a
-    ///     secret, so a type filter only shows Pokémon already seen.
+    ///     Something was seen or obtained while it's open. Its places in the list are always drawn as they are, so only the
+    ///     page may have more to say.
     /// </summary>
-    private void ApplyFilters()
-    {
-        if (_pokedexPage == null)
-            return;
-        var pokedex = WorldDexMode ? TerramonWorld.GetWorldDex() : TerramonPlayer.LocalPlayer?.GetPokedex(ShinyActive);
-        if (pokedex == null)
-            return;
-        IEnumerable<ushort> ids = _pokedexPage.AllIds;
-        ids = ids.Where(id =>
-        {
-            var status = pokedex.Entries.GetValueOrDefault(id)?.Status ?? PokedexEntryStatus.Undiscovered;
-            var statusOk = _statusFilter switch
-            {
-                1 => status == PokedexEntryStatus.Registered,
-                2 => status == PokedexEntryStatus.Seen,
-                3 => status == PokedexEntryStatus.Undiscovered,
-                _ => true
-            };
-            if (!statusOk)
-                return false;
-            if (_typeFilter < 0)
-                return true;
-            return status != PokedexEntryStatus.Undiscovered &&
-                   Pokerraria.DatabaseV2.GetPokemon(id)?.Types.Contains(FilterTypes[_typeFilter]) == true;
-        });
-        if (_sortByName)
-            ids = ids.OrderBy(id => DatabaseV2.GetLocalizedPokemonNameDirect(Pokerraria.DatabaseV2.GetPokemon(id)));
-        _pokedexPage.SetIds(ids.ToList());
-    }
-
-    public override void Draw(SpriteBatch spriteBatch)
-    {
-        base.Draw(spriteBatch);
-
-        // Tooltips of the Pokédex boxes (moves, abilities) go on top of everything else in the Pokédex
-        MoveTooltip.DrawPending(spriteBatch);
-    }
-
-    public override void SafeUpdate(GameTime gameTime)
-    {
-        // Recalculate inventory slots even if it is not visible
-        var inventoryParty = UILoader.GetUIState<InventoryParty>();
-        if (!inventoryParty.Visible) inventoryParty.Recalculate();
-
-        // Update the progress text color based on the completion percentage (must be set every frame to function properly)
-        _progressText.TextColor = _pokedexCompletionPercentage == 100
-            ? ModContent.GetInstance<KeyItemRarity>().RarityColor
-            : Color.White;
-
-        // Update the Pokédex filter button's hover text
-        if (!WorldDexMode)
-            _filterButton.SetHoverText(Language.GetTextValue(
-                ShinyActive
-                    ? "Mods.Pokerraria.GUI.Pokedex.PlayerShinyDexFilter"
-                    : "Mods.Pokerraria.GUI.Pokedex.PlayerDexFilter",
-                Main.LocalPlayer.name));
-
-        //update world dex uilinkpoint
-        UILinkPointNavigator.Pages[TerramonPageID.Pokedex].LinkMap[TerramonPointID.WorldDexToggle].Position =
-            _filterButton.GetDimensions().ToRectangle().Center.ToVector2() * Main.UIScale;
-
-        //change page using gamepad shoulder buttons
-        if (UILinkPointNavigator.CurrentPage == TerramonPageID.HackySwitchPageLeft ||
-            UILinkPointNavigator.CurrentPage == TerramonPageID.HackySwitchPageRight)
-        {
-            var dirIsRight = UILinkPointNavigator.CurrentPage == TerramonPageID.HackySwitchPageRight;
-
-            if ((!dirIsRight && _pokedexPage.OnFirstPage) || (dirIsRight && _pokedexPage.OnLastPage))
-            {
-                SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);
-            }
-            else
-            {
-                _pokedexPage.ChangePage(dirIsRight.ToDirectionInt()); // -1 for left, 1 for right
-                UILoader.GetUIState<HubUI>().RefreshPokedex();
-
-                SoundEngine.PlaySound(in TerramonSoundID.DexPageUp);
-            }
-
-            UILinkPointNavigator.ChangePoint(TerramonPointID.PokedexMin);
-        }
-
-        Recalculate();
-    }
-
+    /// <param name="pokemon">Which one, or 0 for all of them.</param>
     public void RefreshPokedex(ushort pokemon = 0, bool closeOverview = false)
     {
-        // Close the Pokémon overview panel if requested
         if (closeOverview)
-            _overviewPanel.SetCurrentEntry(null, 0);
-
-        // Get the player's Pokédex
-        var pokedex =
-            WorldDexMode
-                ? TerramonWorld.GetWorldDex()
-                : TerramonPlayer.LocalPlayer.GetPokedex(ShinyActive); // Neither should be null here
-
-        // Update the Pokémon page entries
-        if (pokemon == 0)
-        {
-            _pokedexPage.UpdateAllEntries(pokedex);
-        }
-        else
-        {
-            var entry = pokedex.Entries.GetValueOrDefault(pokemon);
-            _pokedexPage.UpdateEntry(pokemon, entry);
-            if (_overviewPanel.Pokemon == pokemon)
-                _overviewPanel.SetCurrentEntry(entry, pokemon);
-        }
-
-        if (pokemon == 0)
-        {
-            // Update the range text
-            var range = _pokedexPage.GetPageRange();
-            if (Filtered)
-            {
-                // Positions in the filtered list, since the numbers may not follow each other
-                var (first, last) = _pokedexPage.GetPagePositions();
-                _rangeText.SetText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.ShowingFiltered", first, last,
-                    _pokedexPage.Count));
-            }
-            else
-                _rangeText.SetText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.ShowingRange", range.Item1,
-                    range.Item2, Pokerraria.LoadedPokemonCount));
-            _rangePanel.Width.Set((int)_rangeText.MinWidth.Pixels, 0f);
-        }
-
-        // Update the caught/seen amount and completion percentage
-        var seenCount = pokedex.SeenCount;
-        var registeredCount = pokedex.RegisteredCount;
-        _seenAmountText.SetText((registeredCount + seenCount).ToString());
-        _caughtAmountText.SetText(registeredCount.ToString());
-        var completion = pokedex.RegisteredCount * 100f / Pokerraria.HighestPokemonID;
-        if (completion > 100) completion = 100; // Just in case
-        var completionFmtString = Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.Completion", $"{completion:0.##}");
-        _progressText.SetText(completionFmtString, 0.92f, false);
-        _progressText.TextColor = completion == 100 ? ModContent.GetInstance<KeyItemRarity>().RarityColor : Color.White;
-        _pokedexCompletionPercentage = completion;
-
-        // Update positions and sizes of dynamic elements
-        _seenBallIcon.Left.Set((int)_caughtAmountText.MinWidth.Pixels + 41, 0f);
-        _seenAmountText.Left.Set((int)_caughtAmountText.MinWidth.Pixels + 76, 0f);
-        var caughtSeenPanelWidth = 13 + 32 + (int)_caughtAmountText.MinWidth.Pixels + 41 + 5 +
-                                   (int)_seenAmountText.MinWidth.Pixels + 13;
-        _caughtSeenPanel.Width.Set(caughtSeenPanelWidth, 0f);
-        _progressPanel.Left.Set(490 + caughtSeenPanelWidth + 14, 0f);
-        var minWidth = (int)_progressText.MinWidth.Pixels;
-        var fillWidth = 380 - caughtSeenPanelWidth - 38 - 14 - 14;
-        if (minWidth > fillWidth)
-        {
-            var diff = minWidth - fillWidth;
-            // Scale the progress text to fit the new width
-            _progressText.SetText(completionFmtString, 0.92f - diff / 300f, false);
-        }
-
-        _progressPanel.Width.Set(fillWidth, 0f);
-
-        Recalculate();
+            _entry = null;
+        if (_entry != null && (pokemon == 0 || pokemon == _entry.Id) && StateOf(_entry.Id) is var status && status != _entry.Status)
+            Open(status == PokedexEntryStatus.Undiscovered ? (ushort)0 : _entry.Id, false);
     }
 
     public void ResetPokedex()
     {
-        _pokedexPage.ReturnToFirstPage(); // Resets the Pokédex page to the first page for the next time it is opened
-        WorldDexMode = false; // Reset to player's Pokédex mode
-        ShinyActive = false; // Reset to non-shiny mode
-        _filterButton.SetImage(PlayerDexFilterTexture);
-        _filterButton.SetHoverRarity(ItemRarityID.White);
-        ApplyFilters();
-        RefreshPokedex();
-    }
-
-    public void SetCurrentPokedexEntry(PokedexEntry entry, ushort pokemon)
-    {
-        _overviewPanel.SetCurrentEntry(entry, pokemon, true);
-    }
-
-    public override void Recalculate()
-    {
-        base.Recalculate();
-
-        // Resize the main panel based on screen's height
-        var mainPanelHeight = Main.screenHeight - 89f - 157f;
-        _mainPanel?.Height.Set(mainPanelHeight, 0f);
-
-        // Resize the overview panel based on the main panel's height
-        _overviewPanel?.Height.Set(mainPanelHeight - 140, 0f);
-
-        // Resize the Pokédex page display based on the main panel's height (it sits under the filter buttons)
-        if (_pokedexPage == null || _pokedexPage.Height.Pixels == mainPanelHeight - 184) return;
-        _pokedexPage.Height.Set(mainPanelHeight - 184, 0f);
-        _pokedexPage.Reset();
-        if (Active) RefreshPokedex(closeOverview: true);
+        // The world is being left: closed, and back to the first page of the player's own for the next time
+        Active = false;
+        WorldDexMode = false;
+        ShinyActive = false;
+        _first = 0;
+        Arrive();
     }
 
     /// <summary>
@@ -654,1143 +225,841 @@ public class HubUI : SmartUIState
         Main.InGameUI.SetState(null);
         UILinkPointNavigator.Shortcuts.FANCYUI_SPECIAL_INSTRUCTIONS = 0;
     }
-}
 
-internal sealed class HubTabHeader : UIImage
-{
-    private readonly Asset<Texture2D> _headerAsset;
-    private readonly UIImage _icon;
-    private readonly Asset<Texture2D> _iconAsset;
-    private readonly bool _locked;
-    private readonly int _uiLinkPointID;
-    private bool _headerAssetLoaded;
-    private bool _iconAssetLoaded;
+    // The list --------------------------------------------------------------------------------------------------------
 
-    public HubTabHeader(object title, float headerX, Vector2 iconPos, Asset<Texture2D> headerTexture,
-        Asset<Texture2D> iconTexture, int uiLinkPointID) : base(headerTexture)
-    {
-        _locked = title.ToString() == "???";
-        _headerAsset = headerTexture;
-        _iconAsset = iconTexture;
-        _uiLinkPointID = uiLinkPointID;
-
-        var titleText = new BetterUIText(title, 0.485f, true)
-        {
-            VAlign = 0.5f,
-            ShadowSpread = 2f
-        };
-        titleText.Left.Set(headerX, 0f);
-        Append(titleText);
-
-        if (iconTexture == null) return;
-
-        _icon = new UIImage(iconTexture);
-        _icon.Left.Set(iconPos.X, 0f);
-        _icon.Top.Set(iconPos.Y, 0f);
-        Append(_icon);
-    }
-
-    protected override void DrawSelf(SpriteBatch spriteBatch)
-    {
-        if (!_headerAssetLoaded && _headerAsset.IsLoaded)
-        {
-            // Force the dimensions to be recalculated
-            SetImage(_headerAsset);
-            Recalculate();
-            _headerAssetLoaded = true;
-        }
-
-        if (_iconAsset != null && !_iconAssetLoaded && _iconAsset.IsLoaded)
-        {
-            // Force the dimensions to be recalculated
-            _icon.SetImage(_iconAsset);
-            _icon.Recalculate();
-            _iconAssetLoaded = true;
-        }
-
-        base.DrawSelf(spriteBatch);
-
-        if (!_locked || !ContainsPoint(Main.MouseScreen)) return;
-        var cursorText = Language.GetTextValue("Mods.Pokerraria.GUI.Starter.ComingSoon");
-        Main.instance.MouseText(cursorText);
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        UILinkPointNavigator.SetPosition(_uiLinkPointID, GetDimensions().ToRectangle().Center.ToVector2());
-        base.Update(gameTime);
-    }
-}
-
-internal sealed class PokedexPageDisplay : UIElement
-{
-    private const int ButtonSize = 70;
-
-    private readonly List<PokedexEntryIcon> _entries = [];
-
-    // Every Pokémon of the Pokédex, and the ones shown (filtered and sorted, see HubUI.ApplyFilters)
-    public readonly List<ushort> AllIds;
-    private List<ushort> _sortedPokemonIds;
-
-    private int _cols;
-    private int _rows;
-    private ushort _startPokemonId; // Now stores actual Pokémon ID, not array index
-
-    public PokedexPageDisplay(int width, int height, int rows, int cols)
-    {
-        _rows = rows;
-        _cols = cols;
-
-        Width.Set(width, 0);
-        Height.Set(height, 0);
-
-        // Cache and sort all available Pokémon IDs
-        AllIds = Pokerraria.DatabaseV2.Pokemon.Keys!
-            .Where(id => id <= Pokerraria.HighestPokemonID)
-            .OrderBy(id => id)
-            .ToList();
-        _sortedPokemonIds = AllIds;
-
-        _startPokemonId = _sortedPokemonIds.FirstOrDefault();
-        Reset();
-    }
-
-    public void ChangePage(int direction)
-    {
-        var itemsPerPage = _rows * _cols;
-        var currentIndex = _sortedPokemonIds.IndexOf(_startPokemonId);
-
-        if (currentIndex == -1) // Current start ID not found, reset to first
-        {
-            _startPokemonId = _sortedPokemonIds.FirstOrDefault();
-            Reset();
-            return;
-        }
-
-        var newIndex = currentIndex + direction * itemsPerPage;
-
-        // Clamp to valid bounds
-        if (newIndex < 0)
-        {
-            newIndex = 0;
-        }
-        else if (newIndex >= _sortedPokemonIds.Count)
-        {
-            // Go to the last possible page that shows items
-            var lastPageStartIndex = Math.Max(0, _sortedPokemonIds.Count - itemsPerPage);
-            newIndex = lastPageStartIndex;
-        }
-
-        _startPokemonId = _sortedPokemonIds[newIndex];
-        Reset();
-    }
-
-    public int Count => _sortedPokemonIds.Count;
-    public bool OnFirstPage => _sortedPokemonIds.IndexOf(_startPokemonId) <= 0;
-    public bool OnLastPage => _sortedPokemonIds.IndexOf(_startPokemonId) + _rows * _cols >= _sortedPokemonIds.Count;
+    private static PokedexEntryStatus StateOf(ushort id) => Pokedex?.Entries.GetValueOrDefault(id)?.Status ?? PokedexEntryStatus.Undiscovered;
 
     /// <summary>
-    ///     Shows these Pokémon, in this order. Stays on the same page if its first Pokémon is still there.
+    ///     Leaves only the Pokémon that pass the filters, in the chosen order. The type of a Pokémon not seen yet stays a
+    ///     secret, so a type only shows the ones already seen.
     /// </summary>
-    public void SetIds(List<ushort> ids)
+    private void ApplyFilters(bool stay = false)
     {
-        var keep = ids.IndexOf(_startPokemonId);
-        _sortedPokemonIds = ids;
-        if (keep < 0 || keep % Math.Max(1, _rows * _cols) != 0)
-            _startPokemonId = ids.FirstOrDefault();
-        Reset();
-    }
-
-    /// <summary>
-    ///     The first and last place (from 1) of the current page in the list shown.
-    /// </summary>
-    public (int First, int Last) GetPagePositions()
-    {
-        var start = _sortedPokemonIds.IndexOf(_startPokemonId);
-        if (start < 0)
-            return (0, 0);
-        return (start + 1, Math.Min(start + _rows * _cols, _sortedPokemonIds.Count));
-    }
-
-    public void ReturnToFirstPage()
-    {
-        _startPokemonId = _sortedPokemonIds.FirstOrDefault();
-        Reset();
-    }
-
-    public Tuple<int, int> GetPageRange()
-    {
-        var startIndex = _sortedPokemonIds.IndexOf(_startPokemonId);
-        if (startIndex == -1) return Tuple.Create(0, 0);
-
-        var itemsPerPage = _rows * _cols;
-        var endIndex = Math.Min(startIndex + itemsPerPage - 1, _sortedPokemonIds.Count - 1);
-
-        return Tuple.Create((int)_sortedPokemonIds[startIndex], (int)_sortedPokemonIds[endIndex]);
-    }
-
-    public void Reset()
-    {
-        // Delete all the current entries
-        foreach (var entry in _entries)
-            entry.Remove();
-        _entries.Clear();
-        UILinkManager.ResetPokedexSlots();
-
-        // Calculate row count based on the button size and the height of the page
-        _rows = (int)Height.Pixels / (ButtonSize + 4);
-        _cols = (int)Width.Pixels / (ButtonSize + 4);
-
-        // Calculate the spacing between the buttons based on the size of the buttons and the size of the page
-        var buttonSpacingX = (Width.Pixels - _cols * ButtonSize) / (_cols - 1);
-        var buttonSpacingY = (Height.Pixels - _rows * ButtonSize) / (_rows - 1);
-
-        // Find the starting index in the sorted Pokémon list
-        var startIndex = _sortedPokemonIds.IndexOf(_startPokemonId);
-        if (startIndex == -1) startIndex = 0; // Fallback if ID not found
-
-        // Add the new entries
-        var itemsPerPage = _rows * _cols;
-        for (var i = 0; i < itemsPerPage; i++)
+        _all ??= Pokerraria.DatabaseV2.Pokemon.Keys!.Where(id => id <= Pokerraria.HighestPokemonID).Order().ToList();
+        var ids = _all.Where(id =>
         {
-            var row = i / _cols;
-            var col = i % _cols;
-            var pokemonIndex = startIndex + i;
-
-            if (pokemonIndex >= _sortedPokemonIds.Count)
+            var status = StateOf(id);
+            var passes = _statusFilter switch
             {
-                // Handle early page ending for controller navigation
-                var id = TerramonPointID.PokedexMin + i;
-
-                //if page ends early, set edge values
-                if (col != 0 && id <= TerramonPointID.PokedexMax + 1)
-                {
-                    var page = UILinkPointNavigator.Pages[TerramonPageID.Pokedex];
-                    id -= 1;
-
-                    page.LinkMap[id].Right = -1;
-
-                    //current row
-                    for (var j = 0; j <= col; j++)
-                        page.LinkMap[id - j].Down = -1;
-
-                    //row above
-                    for (var j = col; j < _cols; j++)
-                        page.LinkMap[id + j - 6].Down = -1;
-                }
-
-                break;
-            }
-
-            var pokemon = _sortedPokemonIds[pokemonIndex];
-
-            var monButton = new PokedexEntryIcon(pokemon)
-            {
-                Left = { Pixels = col * (ButtonSize + buttonSpacingX) },
-                Top = { Pixels = (int)(row * (ButtonSize + buttonSpacingY)) }
+                1 => status == PokedexEntryStatus.Registered,
+                2 => status == PokedexEntryStatus.Seen,
+                3 => status == PokedexEntryStatus.Undiscovered,
+                _ => true
             };
-
-            _entries.Add(monButton);
-            Append(monButton);
-
-            //set up ui links
-            var pointID = TerramonPointID.PokedexMin + i;
-            if (pointID <= TerramonPointID.PokedexMax)
-            {
-                //set uilinkpoint position
-                UILinkPointNavigator.SetPosition(pointID, monButton.GetDimensions().ToRectangle().Center.ToVector2());
-                var page = UILinkPointNavigator.Pages[TerramonPageID.Pokedex];
-
-                //set uilinkpoint navigation for edge elements
-                if (col == 0)
-                    page.LinkMap[pointID].Left = -1;
-                if (col == _cols - 1)
-                {
-                    if (row <= 1)
-                        page.LinkMap[pointID].Right = TerramonPointID.WorldDexToggle;
-                    else
-                        page.LinkMap[pointID].Right = -1;
-                }
-
-                if (row == 0)
-                    page.LinkMap[pointID].Up = col == 0 ? TerramonPointID.PokedexLeft : TerramonPointID.PokedexRight;
-
-                if (row == _rows - 1)
-                    page.LinkMap[pointID].Down = -1;
-            }
-        }
+            return passes && (_typeFilter < 0 || (status != PokedexEntryStatus.Undiscovered && Pokerraria.DatabaseV2.GetPokemon(id)?.Types.Contains(FilterTypes[_typeFilter]) == true));
+        });
+        if (_sortByName)
+            ids = ids.OrderBy(id => DatabaseV2.GetLocalizedPokemonNameDirect(Pokerraria.DatabaseV2.GetPokemon(id)));
+        _ids = ids.ToList();
+        _first = stay ? Math.Clamp(_first, 0, Math.Max(0, (_ids.Count - 1) / PerPage * PerPage)) : 0;
+        _turned = 0;
     }
 
-    public void UpdateAllEntries(PokedexService pokedex)
+    private void Turn(int direction)
     {
-        foreach (var entryIcon in _entries)
-        {
-            var pokemon = entryIcon.ID;
-            if (pokemon == 0) continue;
-            var entryData = pokedex.Entries.GetValueOrDefault(pokemon);
-            if (entryData == null) continue;
-            entryIcon.SetData(entryData);
-        }
-    }
-
-    public void UpdateEntry(ushort pokemon, PokedexEntry entry)
-    {
-        var entryIcon = _entries.FirstOrDefault(icon => icon.ID == pokemon);
-        entryIcon?.SetData(entry);
-    }
-}
-
-internal sealed class PokedexEntryIcon : UIPanel
-{
-    private const int IconSize = 70;
-    private static readonly Asset<Texture2D> QuestionMarkTexture;
-    private static readonly Asset<Texture2D> HoverTexture;
-    private readonly UIText _debugText;
-
-    private readonly UIImage _icon;
-
-    private PokedexEntry _entry;
-
-    private object _hoverText = "???";
-
-    static PokedexEntryIcon()
-    {
-        QuestionMarkTexture = ModContent.Request<Texture2D>("Terraria/Images/UI/Bestiary/Icon_Locked");
-        HoverTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexEntryIconHover");
-    }
-
-    public PokedexEntryIcon(ushort pokemon = 0)
-    {
-        ID = pokemon;
-        Width.Set(IconSize, 0f);
-        Height.Set(IconSize, 0f);
-        //BackgroundColor = new Color(50, 62, 114);
-        BackgroundColor = new Color(34, 42, 79);
-        OnMouseOver += FadedMouseOver;
-        OnMouseOut += FadedMouseOut;
-        OnLeftClick += (_, _) =>
-        {
-            if (_entry?.Status == PokedexEntryStatus.Undiscovered) return;
-            UILoader.GetUIState<HubUI>().SetCurrentPokedexEntry(_entry, ID);
-        };
-        _icon = new UIImage(QuestionMarkTexture)
-        {
-            Left = { Pixels = 11 },
-            Top = { Pixels = 6 },
-            Width = { Pixels = 24 },
-            Height = { Pixels = 34 },
-            Color = Color.White * 0.5f,
-            IgnoresMouseInteraction = true
-        };
-        Append(_icon);
-        _debugText = new UIText(pokemon.ToString(), 0.67f)
-        {
-            Left = { Pixels = -5 },
-            Top = { Pixels = -5 },
-            IgnoresMouseInteraction = true
-        };
-        Append(_debugText);
-    }
-
-    public static PokedexEntryStatus? HighlightedStatus { get; set; }
-
-    public ushort ID { get; }
-
-    private static void FadedMouseOver(UIEvent evt, UIElement listeningElement)
-    {
-        SoundEngine.PlaySound(in SoundID.MenuTick);
-        ((UIPanel)evt.Target).BorderColor = new Color(233, 176, 0);
-    }
-
-    private static void FadedMouseOut(UIEvent evt, UIElement listeningElement)
-    {
-        ((UIPanel)evt.Target).BorderColor = Color.Black;
-    }
-
-    public void SetData(PokedexEntry entry)
-    {
-        _entry = entry;
-        if (entry.Status == PokedexEntryStatus.Undiscovered)
-        {
-            _icon.SetImage(QuestionMarkTexture);
-            _icon.Left.Pixels = 11;
-            _icon.Top.Pixels = 6;
-            _icon.Width.Pixels = 24;
-            _icon.Height.Pixels = 34;
-            _icon.Color = Color.White * 0.5f;
-            BackgroundColor = new Color(34, 42, 79);
-            _hoverText = "???";
-            return;
-        }
-
-        var miniTexture =
-            ModContent.Request<Texture2D>(
-                $"Pokerraria/Assets/Pokemon/{Pokerraria.DatabaseV2.GetPokemonName(ID)}_Mini{(HubUI.ShinyActive ? "_S" : string.Empty)}");
-        _icon.SetImage(miniTexture);
-        _icon.Left.Pixels = -18;
-        _icon.Top.Pixels = -6;
-        _icon.Width.Pixels = 80;
-        _icon.Height.Pixels = 60;
-        _icon.Color = entry.Status == PokedexEntryStatus.Registered ? Color.White : new Color(127, 127, 127, 245);
-        BackgroundColor = entry.Status == PokedexEntryStatus.Registered
-            ? new Color(62, 76, 151)
-            : new Color(50, 62, 114);
-        _hoverText = Pokerraria.DatabaseV2.GetLocalizedPokemonName(ID);
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        base.Update(gameTime);
-        if (Main.keyState.IsKeyDown(Keys.LeftShift) || Main.keyState.IsKeyDown(Keys.RightShift))
-        {
-            if (HubUI.ShiftKeyIgnore) return;
-            _debugText.TextColor = Color.Transparent;
-            _debugText.ShadowColor = Color.Transparent;
-        }
-        else
-        {
-            _debugText.TextColor = Color.White;
-            _debugText.ShadowColor = Color.Black;
-            HubUI.ShiftKeyIgnore = false;
-        }
-
-        base.Update(gameTime);
-    }
-
-    protected override void DrawSelf(SpriteBatch spriteBatch)
-    {
-        base.DrawSelf(spriteBatch);
-        if (BorderColor != Color.Black || HighlightedStatus == _entry?.Status)
-        {
-            // Draw the hover texture
-            var dimensions = GetDimensions();
-            spriteBatch.Draw(HoverTexture.Value, dimensions.Position(), Color.White);
-        }
-
-        if (!IsMouseHovering) return;
-        var useHoverText = _hoverText.ToString();
-        if (!string.IsNullOrEmpty(_entry?.LastUpdatedBy))
-            switch (_entry.Status)
-            {
-                case PokedexEntryStatus.Registered:
-                    useHoverText += Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.ObtainedBy", _entry.LastUpdatedBy);
-                    break;
-                case PokedexEntryStatus.Seen:
-                    useHoverText += Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.SeenBy", _entry.LastUpdatedBy);
-                    break;
-                case PokedexEntryStatus.Undiscovered:
-                default:
-                    break;
-            }
-
-        Main.instance.MouseText(useHoverText,
-            _hoverText.ToString() != "???" && HubUI.ShinyActive
-                ? ModContent.RarityType<KeyItemRarity>()
-                : ItemRarityID.White);
-    }
-}
-
-internal sealed class PokedexPageButton : UIHoverImageButton
-{
-    private static readonly Asset<Texture2D> PageButtonLeftTexture;
-    private static readonly Asset<Texture2D> PageButtonRightTexture;
-
-    private readonly PokedexPageDisplay _pageDisplay;
-    private readonly bool _right;
-    private bool _lastXDown;
-    private bool _lastZDown;
-
-    static PokedexPageButton()
-    {
-        PageButtonLeftTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PageButtonLeft");
-        PageButtonRightTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PageButtonRight");
-    }
-
-    /// <summary>
-    ///     Creates a new page button that controls a <see cref="PokedexPageDisplay" />. Allows the player to navigate between
-    ///     pages in the GUI.
-    /// </summary>
-    /// <param name="pageDisplay">The <see cref="PokedexPageDisplay" /> that this button will control.</param>
-    /// <param name="right">
-    ///     Whether this button is the right button or not. This controls whether the button will navigate to
-    ///     the next or previous page.
-    /// </param>
-    public PokedexPageButton(PokedexPageDisplay pageDisplay, bool right) : base(
-        right ? PageButtonRightTexture : PageButtonLeftTexture, string.Empty)
-    {
-        _pageDisplay = pageDisplay;
-        _right = right;
-        SetHoverImage(HubUI.SmallButtonHoverTexture);
-        SetVisibility(1f, 1f);
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        var zDown = Main.keyState.IsKeyDown(Keys.Z);
-        var xDown = Main.keyState.IsKeyDown(Keys.X);
-        if ((zDown && !_lastZDown && !_right) || (xDown && !_lastXDown && _right))
-            ChangePage();
-        _lastZDown = zDown;
-        _lastXDown = xDown;
-
-        UILinkPointNavigator.Pages[TerramonPageID.Pokedex].LinkMap[TerramonPointID.PokedexLeft + (_right ? 1 : 0)]
-                .Position =
-            GetDimensions().ToRectangle().Center.ToVector2() * Main.UIScale;
-    }
-
-    public override void LeftClick(UIMouseEvent evt)
-    {
-        base.LeftClick(evt);
-        ChangePage();
-    }
-
-    private void ChangePage()
-    {
-        var currentRange = _pageDisplay.GetPageRange();
-        if ((!_right && currentRange.Item1 == 1) ||
-            (_right && currentRange.Item2 == Pokerraria.HighestPokemonID))
+        var to = _first + direction * PerPage;
+        if (to < 0 || to >= _ids.Count)
         {
             SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);
             return;
         }
 
-        _pageDisplay.ChangePage(_right.ToDirectionInt()); // -1 for left, 1 for right
-        UILoader.GetUIState<HubUI>().RefreshPokedex();
-
+        _first = to;
+        _turned = 0;
         SoundEngine.PlaySound(in TerramonSoundID.DexPageUp);
     }
-}
 
-internal sealed class PokedexOverviewPanel : UIPanel
-{
-    private static readonly Asset<Texture2D> OverviewHeaderTexture;
-    private static readonly Asset<Texture2D> OverviewDividerTexture;
-    private readonly UIPanel _altTypePanel;
-    private readonly UIText _altTypeText;
-    private readonly UIContainer _dexEntryContainer;
-    private readonly UIText _dexEntryText;
-    private readonly UIText _dexNoText;
-    private readonly UIImage _divider;
-    private readonly UIImage _header;
-    private readonly UIText _heightText;
-    private readonly UIContainer _heightWeightContainer;
-    private readonly PokedexHintSection _hintSection;
-    private readonly PokedexInfoSection _infoSection;
-    private readonly PokedexLearnsetSection _learnsetSection;
-    private readonly PokedexStatsSection _statsSection;
-    private readonly UIList _list;
-    private readonly UIPanel _mainTypePanel;
-    private readonly UIText _mainTypeText;
-    private readonly BetterUIText _monNameText;
-    private readonly PokedexPreviewCanvas _preview;
-    private readonly UIScrollbar _scrollBar;
-    private readonly UIPanel _speciesPanel;
-    private readonly UIText _speciesText;
-    private readonly UIContainer _typeContainer;
-    private readonly UIText _weightText;
-    private PokedexEntryStatus _status;
-
-    static PokedexOverviewPanel()
+    // Shows the page of a Pokémon that was at least seen, or the sky for 0
+    private void Open(ushort id, bool cry)
     {
-        OverviewHeaderTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexOverviewHeader");
-        OverviewDividerTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexOverviewDivider");
+        _entry = null;
+        _opened = _arrived = _pose = _biome = _scroll = 0;
+        var status = id == 0 ? PokedexEntryStatus.Undiscovered : StateOf(id);
+        if (status == PokedexEntryStatus.Undiscovered)
+            return;
+        _entry = DexEntry.Of(id, status, ShinyActive);
+        _pose = Math.Max(0, _entry.Poses.IndexOf(PokemonAnimState.Idle));
+        if (!cry || !_entry.Known)
+            return;
+        var voice = Pokerraria.DatabaseV2.GetPokemon(id).GetCry();
+        SoundEngine.PlaySound(in voice);
     }
 
-    public PokedexOverviewPanel()
+    // The mouse and the keys -------------------------------------------------------------------------------------------
+
+    public override void SafeUpdate(GameTime gameTime)
     {
-        Width.Set(380, 0);
-        Height.Set(694, 0);
-        BackgroundColor = new Color(37, 49, 90);
-        SetPadding(0);
-        _list = new UIList
-        {
-            Top = { Pixels = 58 },
-            Width = { Percent = 1f },
-            Height = { Pixels = 634 },
-            ListPadding = 0f
-        };
-        _preview = new PokedexPreviewCanvas
-        {
-            Left = { Pixels = 43 },
-            MarginTop = 18
-        };
-        _list.Add(_preview);
-        _divider = new UIImage(OverviewDividerTexture)
-        {
-            Width = { Pixels = 361 },
-            Height = { Pixels = 6 },
-            Left = { Pixels = 2 },
-            MarginTop = 34,
-            Color = Color.Transparent
-        };
-        _list.Add(_divider);
-        _speciesPanel = new UIPanel
-        {
-            Width = { Pixels = 307 },
-            Height = { Pixels = 38 },
-            Left = { Pixels = 25 },
-            MarginTop = -22,
-            BackgroundColor = new Color(50, 62, 114)
-        };
-        _speciesText = new UIText(string.Empty, 0.84f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f
-        };
-        _speciesPanel.Append(_speciesText);
-        //Append(_speciesPanel);
-        _typeContainer = new UIContainer(new Vector2(307, 48))
-        {
-            Left = { Pixels = 25 },
-            MarginTop = 18
-        };
-        var typePanel = new UIPanel
-        {
-            Width = { Pixels = 307 },
-            Height = { Pixels = 48 },
-            BackgroundColor = new Color(37, 49, 90)
-        };
-        var typeDesc = new UIText(Language.GetText("Mods.Pokerraria.GUI.Pokedex.Type"), 0.84f)
-        {
-            VAlign = 0.5f
-        };
-        typePanel.Append(typeDesc);
-        _typeContainer.Append(typePanel);
-        _mainTypePanel = new UIPanel
-        {
-            Width = { Pixels = 78 },
-            Height = { Pixels = 28 },
-            Left = { Pixels = 131 },
-            Top = { Pixels = 10 },
-            BackgroundColor = new Color(206, 207, 206)
-        };
-        _mainTypeText = new UIText(string.Empty, 0.8f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f
-        };
-        _mainTypePanel.Append(_mainTypeText);
-        _typeContainer.Append(_mainTypePanel);
-        _altTypePanel = new UIPanel
-        {
-            Width = { Pixels = 78 },
-            Height = { Pixels = 28 },
-            Left = { Pixels = 219 },
-            Top = { Pixels = 10 },
-            BackgroundColor = new Color(206, 207, 206)
-        };
-        _altTypeText = new UIText(string.Empty, 0.8f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f
-        };
-        _altTypePanel.Append(_altTypeText);
-        _typeContainer.Append(_altTypePanel);
-        //_list.Add(typeContainer);
-        _dexEntryContainer = new UIContainer(new Vector2(307, 113))
-        {
-            Left = { Pixels = 25 },
-            MarginTop = 18
-        };
-        var dexEntryPanel = new UIPanel
-        {
-            Width = { Pixels = 307 },
-            Height = { Pixels = 90 },
-            Top = { Pixels = 23 },
-            BackgroundColor = new Color(37, 49, 90)
-        };
-        var dexEntryDesc = new UIText(Language.GetText("Mods.Pokerraria.GUI.Pokedex.Entry"), 0.84f)
-        {
-            Left = { Pixels = 1 }
-        };
-        _dexEntryContainer.Append(dexEntryDesc);
-        _dexEntryText = new UIText(string.Empty, 0.84f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f,
-            Width = { Percent = 1f },
-            MarginTop = 25,
-            IsWrapped = true
-        };
-        dexEntryPanel.Append(_dexEntryText);
-        _dexEntryContainer.Append(dexEntryPanel);
-        //_list.Add(_dexEntryContainer);
-        _heightWeightContainer = new UIContainer(new Vector2(307, 60))
-        {
-            Left = { Pixels = 25 },
-            MarginTop = 18
-        };
-        var heightPanel = new UIPanel
-        {
-            Width = { Pixels = 144 },
-            Height = { Pixels = 38 },
-            Top = { Pixels = 22 },
-            BackgroundColor = new Color(37, 49, 90)
-        };
-        heightPanel.SetPadding(0);
-        var heightDesc = new UIText(Language.GetText("Mods.Pokerraria.GUI.Pokedex.Height"), 0.84f)
-        {
-            Left = { Pixels = 1 }
-        };
-        _heightWeightContainer.Append(heightDesc);
-        _heightText = new UIText("0.0 m (0′00″)", 0.84f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f
-        };
-        heightPanel.Append(_heightText);
-        _heightWeightContainer.Append(heightPanel);
-        var weightPanel = new UIPanel
-        {
-            Width = { Pixels = 144 },
-            Height = { Pixels = 38 },
-            Top = { Pixels = 22 },
-            Left = { Pixels = 163 },
-            BackgroundColor = new Color(37, 49, 90)
-        };
-        weightPanel.SetPadding(0);
-        var weightDesc = new UIText(Language.GetText("Mods.Pokerraria.GUI.Pokedex.Weight"), 0.84f)
-        {
-            Left = { Pixels = 164 }
-        };
-        _heightWeightContainer.Append(weightDesc);
-        _weightText = new UIText("0.0 kg (0.0 lbs)", 0.84f)
-        {
-            HAlign = 0.5f,
-            VAlign = 0.5f
-        };
-        weightPanel.Append(_weightText);
-        _heightWeightContainer.Append(weightPanel);
-        //_list.Add(heightWeightContainer);
-        // Data boxes in the style of the Pokédex concept art (registered Pokémon only)
-        _infoSection = new PokedexInfoSection();
-        _statsSection = new PokedexStatsSection();
-        _learnsetSection = new PokedexLearnsetSection { MarginBottom = 18 };
-        _hintSection = new PokedexHintSection { MarginBottom = 18 };
-        Append(_list);
-        _header = new UIImage(OverviewHeaderTexture)
-        {
-            Width = { Percent = 1f },
-            Height = { Pixels = 62 },
-            Color = Color.Transparent
-        };
-        Append(_header);
-        _dexNoText = new UIText(string.Empty, 0.84f)
-        {
-            Left = { Pixels = 10 },
-            Top = { Pixels = 8 }
-        };
-        Append(_dexNoText);
-        _monNameText = new BetterUIText(string.Empty, 0.405f, true)
-        {
-            HAlign = 0.47f,
-            Top = { Pixels = 22 }
-        };
-        Append(_monNameText);
-        _scrollBar = new UIScrollbar();
-        _scrollBar.Height.Set(-22, 1f);
-        _scrollBar.HAlign = 1f;
-        _scrollBar.VAlign = 1f;
-        _scrollBar.MarginRight = 5;
-        _scrollBar.MarginBottom = 11;
-        _scrollBar.SetView(100f, 1000f);
-        _list.SetScrollbar(_scrollBar);
-        Append(_scrollBar);
+        // Recalculate inventory slots even if it is not visible
+        var inventoryParty = UILoader.GetUIState<InventoryParty>();
+        if (inventoryParty is { Visible: false }) inventoryParty.Recalculate();
+        if (!Active)
+            return;
+
+        Recalculate(); // The size of the screen may have changed
+        _shown = Step(_shown, 1f, 1f / 14f);
+        _trayShown = Step(_trayShown, _tray ? 1f : 0f, 1f / 8f);
+        _turned++;
+        _opened++;
+        _arrived++;
+
+        var mouse = BattleLook.Mouse;
+        var at = new Point((int)mouse.X, (int)mouse.Y);
+        _look += (MathHelper.Clamp(mouse.X / Math.Max(1, BattleLook.Width) * 2f - 1f, -1f, 1f) - _look) * 0.08f;
+        var over = _areas.FindLast(area => area.Where.Contains(at)).Id;
+        if (over != _over && Ticks(over))
+            SoundEngine.PlaySound(in SoundID.MenuTick);
+        _over = over;
+        for (var i = 1; i < Ids; i++)
+            _hover[i] = i == over ? _hover[i] + (1f - _hover[i]) * 0.35f : _hover[i] < 0.02f ? 0f : _hover[i] * 0.72f;
+
+        bool left = Main.mouseLeft && Main.hasFocus, right = Main.mouseRight && Main.hasFocus;
+        _dragging &= left;
+        if (left && !_wasLeft)
+            Click(over, false);
+        else if (right && !_wasRight)
+            Click(over, true);
+        (_wasLeft, _wasRight) = (left, right);
+
+        bool z = Main.keyState.IsKeyDown(Keys.Z), x = Main.keyState.IsKeyDown(Keys.X);
+        if (z && !_wasZ)
+            Turn(-1);
+        else if (x && !_wasX)
+            Turn(1);
+        (_wasZ, _wasX) = (z, x);
+        if (!Main.keyState.IsKeyDown(Keys.LeftShift) && !Main.keyState.IsKeyDown(Keys.RightShift))
+            ShiftKeyIgnore = false;
+
+        UpdateController();
     }
 
-    public ushort Pokemon { get; private set; }
+    private static float Step(float value, float target, float step) => value < target ? Math.Min(target, value + step) : Math.Max(target, value - step);
 
-    /// <summary>
-    ///     Whether the player has at least seen <paramref name="pokemon" /> (in the Pokédex shown), so its name can be
-    ///     shown as another Pokémon's evolution. Pokémon outside the Pokédex are always named.
-    /// </summary>
-    private static bool IsKnown(ushort pokemon)
+    // What makes a sound as the mouse gets to it
+    private bool Ticks(int id) => id switch
     {
-        var dex = HubUI.WorldDexMode ? TerramonWorld.GetWorldDex() : TerramonPlayer.LocalPlayer.GetPokedex();
-        if (dex == null || !dex.Entries.TryGetValue(pokemon, out var entry))
-            return true;
-        return entry.Status != PokedexEntryStatus.Undiscovered;
-    }
+        Nothing or Covered or Scene or ScrollBar => false,
+        >= Star => StateAt(id - Star) != PokedexEntryStatus.Undiscovered,
+        >= Section and < Section + 3 => Unlocked(id - Section),
+        _ => true
+    };
 
-    /*public override void Update(GameTime gameTime)
+    private PokedexEntryStatus StateAt(int star) => star < _all.Count ? StateOf(_all[star]) : PokedexEntryStatus.Undiscovered;
+
+    // The page of a Pokémon that was only seen has just its first section
+    private bool Unlocked(int section) => section == 0 || _entry is { Known: true };
+
+    private void Click(int id, bool right)
     {
-        base.Update(gameTime);
-
-        _monNameText.TextColor = HubUI.ShinyActive ? ModContent.GetInstance<KeyItemRarity>().RarityColor : Color.White;
-    }*/
-
-    public override void Recalculate()
-    {
-        base.Recalculate();
-
-        _list.Height.Set(Height.Pixels - 60, 0);
-    }
-
-    public void SetCurrentEntry(PokedexEntry entry, ushort pokemon, bool playCry = false)
-    {
-        var status = entry?.Status ?? PokedexEntryStatus.Undiscovered;
-
-        if (Pokemon == pokemon && _status == status)
+        // Anywhere else closes the tray of types
+        if (_tray && id is not (>= TypePick and < MoveRow) and not Covered and not Filter)
         {
-            _preview.CaughtCount = entry?.CaughtCount ?? 0; // Still update the caught count
+            _tray = false;
             return;
         }
 
-        Pokemon = pokemon;
-        _status = status;
-
-        // Remove list items so they are not added multiple times
-        _list.Remove(_dexEntryContainer);
-        _list.Remove(_heightWeightContainer);
-        _list.Remove(_typeContainer);
-        _list.Remove(_speciesPanel);
-        _list.Remove(_infoSection);
-        _list.Remove(_statsSection);
-        _list.Remove(_learnsetSection);
-        _list.Remove(_hintSection);
-
-        if (pokemon == 0)
+        var back = right ? -1 : 1;
+        switch (id)
         {
-            _dexNoText.SetText(string.Empty);
-            _monNameText.SetText(string.Empty);
-            _header.Color = Color.Transparent;
-            _divider.Color = Color.Transparent;
-            _preview.IDToDraw = 0;
-            _scrollBar.Height.Set(-22, 1f);
+            case >= Mode and < Mode + 3 when !right:
+                ChangeMode(id - Mode);
+                break;
+            case Filter:
+                SoundEngine.PlaySound(in SoundID.MenuTick);
+                if (right)
+                    ChangeFilter(() => _typeFilter = -1);
+                else
+                    _tray = !_tray;
+                break;
+            case Filter + 1:
+                ChangeFilter(() => _statusFilter = (_statusFilter + 4 + back) % 4);
+                break;
+            case Filter + 2:
+                ChangeFilter(() => _sortByName = !_sortByName);
+                break;
+            case PageBack or PageOn:
+                Turn(id == PageOn ? 1 : -1);
+                break;
+            case Close when !right:
+                SetActive(false);
+                break;
+            case Medal when !right && _entry != null:
+                SoundEngine.PlaySound(in SoundID.MenuTick);
+                Open(0, false);
+                break;
+            case >= Section and < Section + 3 when !right:
+                if (!Unlocked(id - Section))
+                {
+                    SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);
+                    break;
+                }
+
+                (_section, _opened, _scroll) = (id - Section, 0, 0);
+                SoundEngine.PlaySound(in SoundID.MenuTick);
+                break;
+            case >= Biome and < Kin when _biome != id - Biome:
+                (_biome, _arrived) = (id - Biome, 0);
+                SoundEngine.PlaySound(in SoundID.MenuTick);
+                break;
+            case >= Kin and < Means when _entry != null && id - Kin < _entry.Family.Count && _entry.Family[id - Kin].Id != _entry.Id:
+                Pick(_entry.Family[id - Kin].Id);
+                break;
+            case Scene or PoseOn or PoseBack when _entry is { Poses.Count: > 1 }:
+                _pose = (_pose + _entry.Poses.Count + (id == PoseBack ? -1 : back)) % _entry.Poses.Count;
+                SoundEngine.PlaySound(in SoundID.MenuTick);
+                break;
+            case ScrollBar when !right:
+                _dragging = true;
+                break;
+            case >= Slot and < TypePick when !right && _first + id - Slot < _ids.Count:
+                Pick(_ids[_first + id - Slot]);
+                break;
+            case >= TypePick and < MoveRow when !right:
+                _tray = false;
+                ChangeFilter(() => _typeFilter = id - TypePick - 1);
+                break;
+            case >= Star when !right && id - Star < _all.Count:
+                Pick(_all[id - Star]);
+                break;
+        }
+    }
+
+    // The one that's open closes
+    private void Pick(ushort id)
+    {
+        if (StateOf(id) == PokedexEntryStatus.Undiscovered)
             return;
-        }
-
-        _dexNoText.SetText($"{Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.NumberPrefix")} {pokemon:000}");
-        _monNameText.SetText(Pokerraria.DatabaseV2.GetLocalizedPokemonNameDirect(pokemon));
-        if (status == PokedexEntryStatus.Registered)
-        {
-            var schema = Pokerraria.DatabaseV2.GetPokemon(pokemon);
-            // Play Pokémon cry
-            if (playCry)
-            {
-                var cry = schema.GetCry();
-                SoundEngine.PlaySound(in cry);
-            }
-
-            _speciesText.SetText(Pokerraria.DatabaseV2.GetPokemonSpeciesDirect(pokemon));
-            _dexEntryText.SetText(Pokerraria.DatabaseV2.GetPokemonDexEntryDirect(pokemon));
-            var heightInMeters = schema.Height / 10f; // Convert from decimeters to meters
-            var heightInInches = schema.Height * 3.937f; // Convert from decimeters to inches
-            var feet = (int)(heightInInches / 12); // Get the number of feet
-            var inches = (int)Math.Round(heightInInches % 12); // Get the remaining inches
-            _heightText.SetText($"{heightInMeters:0.0} m ({feet}′{inches:00}″)");
-            var weightInKg = schema.Weight / 10f; // Convert from hectograms to kilograms
-            var weightInLbs = schema.Weight * 0.220462f; // Convert from hectograms to pounds
-            var weightFmtString = $"{weightInKg:0.0} kg ({weightInLbs:0.0} lbs)";
-            _weightText.SetText(weightFmtString, 0.84f, false);
-            var minWidth = (int)_weightText.MinWidth.Pixels;
-            if (minWidth > 122) // If larger than containing panel width (144 - 2 * 11)
-            {
-                var diff = minWidth - 122;
-                // Scale the progress text to fit the new width
-                _weightText.SetText(weightFmtString, 0.84f - diff / 172f, false);
-            }
-
-            // Abilities, catch rate, evolution..., base stats and level-up moves
-            _infoSection.SetPokemon(pokemon, IsKnown);
-            _statsSection.SetPokemon(pokemon);
-            _learnsetSection.SetPokemon(pokemon);
-        }
-        else
-        {
-            _speciesText.SetText("???");
-            _dexEntryText.SetText("???");
-            _heightText.SetText("???");
-            _weightText.SetText("???");
-            _hintSection.Refresh();
-        }
-
-        // Types are shown once the Pokémon has been seen
-        if (status != PokedexEntryStatus.Undiscovered)
-        {
-            var types = Pokerraria.DatabaseV2.GetPokemon(pokemon).Types;
-            var mainType = types[0];
-            _mainTypeText.SetText(Language.GetTextValue($"Mods.Pokerraria.Types.{mainType}"));
-            _mainTypePanel.BackgroundColor = mainType.GetColor();
-            if (types.Count > 1)
-            {
-                var altType = types[1];
-                _altTypeText.SetText(Language.GetTextValue($"Mods.Pokerraria.Types.{altType}"));
-                _altTypePanel.BackgroundColor = altType.GetColor();
-            }
-            else
-            {
-                _altTypeText.SetText("");
-                _altTypePanel.BackgroundColor = new Color(50, 62, 114);
-            }
-        }
-        else
-        {
-            _mainTypePanel.BackgroundColor = new Color(50, 62, 114);
-            _altTypePanel.BackgroundColor = new Color(50, 62, 114);
-            _mainTypeText.SetText(string.Empty);
-            _altTypeText.SetText(string.Empty);
-        }
-
-        _list.Add(_speciesPanel);
-        _list.Add(_typeContainer);
-        _list.Add(_heightWeightContainer);
-        _list.Add(_dexEntryContainer);
-        if (status == PokedexEntryStatus.Registered)
-        {
-            _list.Add(_infoSection);
-            _list.Add(_statsSection);
-            _list.Add(_learnsetSection);
-        }
-        else
-        {
-            _list.Add(_hintSection);
-        }
-        _header.Color = Color.White;
-        _divider.Color = Color.White;
-        _preview.IDToDraw = pokemon;
-        _preview.CaughtCount = entry?.CaughtCount ?? 0;
-        _scrollBar.Height.Set(-80, 1f);
-    }
-}
-
-internal sealed class PokedexPreviewCanvas : UIImage
-{
-    private static readonly Asset<Texture2D> OverviewPreviewTexture;
-
-    /// <summary>The animations the Pokémon shown has (null when it uses a normal sprite sheet).</summary>
-    private List<PokemonAnimState> _animStates;
-
-    private int _animIndex;
-    private NPC _dummyNPCForDrawing;
-    private ushort _idToDraw;
-    private UIImage _previewBackground;
-    private UIImage _previewBackgroundOverlay;
-
-    public int CaughtCount;
-
-    static PokedexPreviewCanvas()
-    {
-        OverviewPreviewTexture = ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Hub/PokedexOverviewPreview");
-    }
-
-    public PokedexPreviewCanvas() : base(OverviewPreviewTexture)
-    {
-        Width.Set(274, 0);
-        Height.Set(138, 0);
-        Color = Color.Transparent;
-    }
-
-    public ushort IDToDraw
-    {
-        set
-        {
-            _idToDraw = value;
-            _animIndex = 0;
-            _animStates = value == 0
-                ? null
-                : PokemonAnimations.Get(Pokerraria.DatabaseV2.GetPokemonName(value))?.Anims.Keys.Order().ToList();
-            if (value == 0)
-            {
-                Color = Color.Transparent;
-                _previewBackground.Color = Color.Transparent;
-                _previewBackgroundOverlay.Color = Color.Transparent;
-                return;
-            }
-
-            Color = Color.White;
-            GetBackgroundAssets(value, out var background, out var backgroundColor, out var overlay,
-                out var overlayColor);
-            _previewBackground.SetImage(background);
-            _previewBackground.Color = backgroundColor;
-            _previewBackgroundOverlay.SetImage(overlay ?? TextureAssets.MagicPixel);
-            _previewBackgroundOverlay.Color = overlayColor;
-
-            _dummyNPCForDrawing = null;
-            if (!PokemonEntityLoader.IDToNPCType.TryGetValue(value, out var type)) return;
-            _dummyNPCForDrawing = new NPC
-            {
-                IsABestiaryIconDummy = true
-            };
-            _dummyNPCForDrawing.SetDefaults_ForNetId(type, 1);
-            _dummyNPCForDrawing.netID = type;
-            var pokemonNpc = _dummyNPCForDrawing.Pokemon();
-            pokemonNpc.Data = new PokemonData
-            {
-                ID = value,
-                IsShiny = HubUI.ShinyActive
-            };
-        }
-    }
-
-    public override void OnInitialize()
-    {
-        _previewBackground = new UIImage(TextureAssets.MapBGs[0])
-        {
-            OverrideSamplerState = SamplerState.PointClamp,
-            RemoveFloatingPointsFromDrawPosition = true,
-            ImageScale = 2f,
-            Color = Color.Transparent
-        };
-        var adjustedLeft = _previewBackground.Width.Pixels * 0.5f + 22;
-        var adjustedTop = _previewBackground.Height.Pixels * 0.5f + 4;
-        _previewBackground.Left.Pixels = adjustedLeft;
-        _previewBackground.Top.Pixels = adjustedTop;
-        Append(_previewBackground);
-
-        _previewBackgroundOverlay = new UIImage(TextureAssets.MagicPixel)
-        {
-            Width = _previewBackground.Width,
-            Height = _previewBackground.Height,
-            AllowResizingDimensions = false,
-            OverrideSamplerState = SamplerState.PointClamp,
-            RemoveFloatingPointsFromDrawPosition = true,
-            ImageScale = 2f,
-            Color = Color.Transparent
-        };
-        _previewBackgroundOverlay.Left.Pixels = adjustedLeft;
-        _previewBackgroundOverlay.Top.Pixels = adjustedTop;
-        Append(_previewBackgroundOverlay);
-    }
-
-    public override void Update(GameTime gameTime)
-    {
-        base.Update(gameTime);
-        if (_idToDraw == 0 || _dummyNPCForDrawing == null) return;
-        _dummyNPCForDrawing.FindFrame();
-    }
-
-    /// <summary>Left click shows the next animation of a Pokémon with an animation set.</summary>
-    public override void LeftClick(UIMouseEvent evt)
-    {
-        base.LeftClick(evt);
-        CycleAnimation(1);
-    }
-
-    /// <summary>Right click shows the previous animation.</summary>
-    public override void RightClick(UIMouseEvent evt)
-    {
-        base.RightClick(evt);
-        CycleAnimation(-1);
-    }
-
-    private void CycleAnimation(int direction)
-    {
-        if (_idToDraw == 0 || _animStates is not { Count: > 1 }) return;
-        _animIndex = (_animIndex + direction + _animStates.Count) % _animStates.Count;
         SoundEngine.PlaySound(in SoundID.MenuTick);
+        Open(_entry?.Id == id ? (ushort)0 : id, true);
+        _follow = id;
     }
+
+    private void ChangeFilter(Action change)
+    {
+        SoundEngine.PlaySound(in SoundID.MenuTick);
+        change();
+        ApplyFilters();
+    }
+
+    // The player's own, their shiny ones or the world's
+    private void ChangeMode(int mode)
+    {
+        if (mode == (WorldDexMode ? 2 : ShinyActive ? 1 : 0))
+            return;
+        SoundEngine.PlaySound(mode == 1 ? SoundID.MaxMana : SoundID.MenuTick);
+        (WorldDexMode, ShinyActive) = (mode == 2, mode == 1);
+        _entry = null;
+        ApplyFilters(true);
+    }
+
+    public override void SafeScrollWheel(UIScrollWheelEvent evt)
+    {
+        if (!Active || evt.ScrollWheelValue == 0)
+            return;
+        var up = evt.ScrollWheelValue > 0 ? -1 : 1;
+        var left = (BattleLook.Width - DexPaint.Width * BattleLook.Scale) / 2;
+        if (BattleLook.Mouse.X < left + PageX * BattleLook.Scale)
+        {
+            if (_first + up * PerPage >= 0 && _first + up * PerPage < _ids.Count)
+                Turn(up);
+        }
+        else if (_section == 2)
+            _scroll = Math.Clamp(_scroll + up * 2, 0, _scrollRoom);
+    }
+
+    private void UpdateController()
+    {
+        // Change page using gamepad shoulder buttons
+        if (UILinkPointNavigator.CurrentPage is TerramonPageID.HackySwitchPageLeft or TerramonPageID.HackySwitchPageRight)
+        {
+            Turn(UILinkPointNavigator.CurrentPage == TerramonPageID.HackySwitchPageRight ? 1 : -1);
+            UILinkPointNavigator.ChangePoint(TerramonPointID.PokedexMin);
+        }
+
+        foreach (var (id, where) in _areas)
+        {
+            var point = id switch
+            {
+                >= Mode and < Mode + 3 => TerramonPointID.HubTab0 + id - Mode,
+                >= Filter and < Filter + 3 => TerramonPointID.PokedexFilter0 + id - Filter,
+                >= Section and < Section + 3 => TerramonPointID.PokedexSection0 + id - Section,
+                PageBack => TerramonPointID.PokedexLeft,
+                PageOn => TerramonPointID.PokedexRight,
+                >= Slot and < TypePick => TerramonPointID.PokedexMin + id - Slot,
+                _ => -1
+            };
+            if (point >= 0 && UILinkPointNavigator.Points.TryGetValue(point, out var link))
+                link.Position = where.Center.ToVector2();
+        }
+
+        UILinkManager.LinkPokedexSlots(Math.Min(PerPage, _ids.Count - _first), DexPaint.Columns, _entry != null);
+        // Its page was closed with the controller still on it
+        if (_entry == null && UILinkPointNavigator.CurrentPoint is >= TerramonPointID.PokedexSection0 and < TerramonPointID.PokedexSection0 + 3)
+            UILinkPointNavigator.ChangePoint(TerramonPointID.PokedexMin);
+    }
+
+    // Drawing ---------------------------------------------------------------------------------------------------------
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        base.Draw(spriteBatch);
-        if (_idToDraw == 0) return;
-
-        var position = GetOuterDimensions().Position();
-        if (_animStates != null)
-            DrawAnimated(spriteBatch, position);
-        else if (_dummyNPCForDrawing != null)
-            DrawNPC(spriteBatch, position);
-
-        DrawCaughtCount(spriteBatch, position);
+        if (!Active || Pokedex == null)
+            return;
+        DexPaint.Marks ??= ModContent.Request<Texture2D>("Pokerraria/Assets/GUI/Dex/Marks", AssetRequestMode.ImmediateLoad).Value;
+        BattleLook.Paint(spriteBatch, Paint);
     }
 
-    /// <summary>
-    ///     Draws a Pokémon with a Mystery Dungeon-style animation set in the chosen animation, with a "&lt; Idle &gt;"
-    ///     label to click through the others.
-    /// </summary>
-    private void DrawAnimated(SpriteBatch spriteBatch, Vector2 position)
+    // Something that can be pointed at, from the top left of a canvas. Returns how lit it is
+    private float Touch(int id, Canvas c, int x, int y, int w, int h)
     {
-        var state = _animStates[_animIndex];
-        var feet = position + new Vector2(Width.Pixels / 2f, Height.Pixels - 10f);
-        PokemonAnimations.DrawInUI(spriteBatch, _idToDraw, HubUI.ShinyActive, feet.Floor(), 0.6f, state);
-
-        if (_animStates.Count < 2) return;
-        var stateName = Language.GetTextValue($"Mods.Pokerraria.GUI.Pokedex.AnimStates.{state}");
-        var label = Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.AnimState", stateName);
-        const float scale = 0.7f;
-        var size = FontAssets.MouseText.Value.MeasureString(label) * scale;
-        var chip = new Rectangle((int)(position.X + Width.Pixels - size.X - 40), (int)position.Y + 26,
-            (int)size.X + 14, (int)size.Y);
-        PokedexSection.DrawFrame(spriteBatch, chip, null);
-        Utils.DrawBorderString(spriteBatch, label, new Vector2(chip.X + 7, chip.Y + 3), PokedexSection.Gold, scale);
-
-        if (IsMouseHovering)
-            Main.instance.MouseText(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.AnimHint", stateName));
+        _areas.Add(new Area(id, new Rectangle(c.X + x * c.S, c.Y + y * c.S, w * c.S, h * c.S)));
+        return _hover[id];
     }
 
-    private void DrawNPC(SpriteBatch spriteBatch, Vector2 position)
+    private static string Text(string key, params object[] args) => DexEntry.Text(key, args);
+
+    private void Paint(SpriteBatch batch)
     {
-        var drawNPCPosition = position;
-        drawNPCPosition.X += (int)(Width.Pixels / 2 - _dummyNPCForDrawing.width / 2f);
-        drawNPCPosition.Y += (int)(Height.Pixels - _dummyNPCForDrawing.height + 2);
-        if (_dummyNPCForDrawing.GetGlobalNPC<NPCWanderingHoverBehaviour>()
-            .Enabled) // Draw the NPC a bit higher if it's a flying Pokémon
-            drawNPCPosition.Y -= 6;
-        if (_dummyNPCForDrawing.GetGlobalNPC<NPCWalkingBehaviour>()?.AnimationType ==
-            NPCWalkingBehaviour.AnimType.IdleForward &&
-            _dummyNPCForDrawing.frame.Y == 0) // Draw fix for walking Pokémon using IdleForward animation
-            _dummyNPCForDrawing.frame.Y = TextureAssets.Npc[_dummyNPCForDrawing.type].Height() /
-                                          Main.npcFrameCount[_dummyNPCForDrawing.type];
-        Main.instance.DrawNPCDirect(spriteBatch, _dummyNPCForDrawing, false, -drawNPCPosition);
-    }
+        float time = BattleLook.Time, shown = P.OutCubic(_shown);
+        var s = BattleLook.Scale;
+        int wide = BattleLook.Width / s, tall = BattleLook.Height / s;
+        _areas.Clear();
+        _tip = null;
 
-    private void DrawCaughtCount(SpriteBatch spriteBatch, Vector2 position)
-    {
-        if (HubUI.WorldDexMode) return; // Not supported in World Dex mode yet
+        // The night falls over the world behind it
+        batch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(0, 0, BattleLook.Width, BattleLook.Height), new Rectangle(0, 0, 1, 1), new Color(7, 7, 22) * (0.62f * shown));
 
-        var ballIcon = BallAssets.GetBallIcon(GetBallTypeForCaughtCount(CaughtCount));
-        var ballPosition = position + new Vector2(28, 28);
-        spriteBatch.Draw(ballIcon.Value, ballPosition, null,
-            Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+        // Under the player's hearts and mana, if they'd be in the way
+        var end = (BattleLook.Width + DexPaint.Width * s) / 2;
+        var bars = Math.Max(24, end > BattleLook.Width - 320f * Main.UIScale ? (int)(90f * Main.UIScale / s) : 0);
+        var height = Math.Min(MostHeight, tall - bars - 8);
+        var top = Math.Max(bars, (tall - height) / 2 + 8);
+        var c = new Canvas(batch, (BattleLook.Width - DexPaint.Width * s) / 2, (top + (int)((1f - shown) * 14f)) * s, s, shown);
 
-        var textPosition = ballPosition + new Vector2(21, 0);
-        var font = FontAssets.MouseText.Value;
-        var textColor = GetTextColorForCaughtCount(CaughtCount);
-        var baseScale = new Vector2(0.75f);
-        var origin = Vector2.Zero;
-        var shadowColor = Color.Black * (textColor.A / 255f);
-        var snippets = ChatManager.ParseMessage(CaughtCount.ToString(), textColor).ToArray();
-        ChatManager.ConvertNormalSnippets(snippets);
-        ChatManager.DrawColorCodedStringShadow(spriteBatch, font, snippets, textPosition, shadowColor, 0f, origin,
-            baseScale, -1f, 1.5f);
-        ChatManager.DrawColorCodedString(spriteBatch, font, snippets, textPosition, Color.White, 0f, origin, baseScale,
-            out _, -1f);
-    }
+        var pokedex = Pokedex;
+        int obtained = pokedex.RegisteredCount, seen = obtained + pokedex.SeenCount;
+        var filled = Math.Clamp(obtained / (float)Pokerraria.HighestPokemonID, 0f, 1f);
 
-    private static Color GetTextColorForCaughtCount(int caughtCount)
-    {
-        return caughtCount >= 3 ? Color.White : new Color(192, 198, 214);
-    }
+        PaintModes(c, time, false);
+        DexPaint.Window(c, DexPaint.Width, height, time, filled);
+        PaintModes(c, time, true);
+        PaintHeader(c, obtained, seen, filled, time);
+        PaintFilters(c);
+        PaintList(c, height, time);
 
-    private static BallID GetBallTypeForCaughtCount(int caughtCount)
-    {
-        return caughtCount switch
+        var page = c.At(PageX, PageY);
+        if (_entry != null)
+            PaintEntry(page, DexPaint.PageWidth, height - PageY - 12, time);
+        else
+            PaintSky(page, DexPaint.PageWidth, height - PageY - 12, filled, time);
+
+        if (_trayShown > 0f)
         {
-            >= 12 => BallID.MasterBall,
-            >= 9 => BallID.UltraBall,
-            >= 6 => BallID.GreatBall,
-            _ => BallID.PokeBall
+            BattleLook.Flush(batch);
+            PaintTray(c.At(ListX, ListY - 2 - (int)((1f - P.OutCubic(_trayShown)) * 8f)).Faded(_trayShown), time);
+        }
+
+        if (_tip == null || _shown < 1f)
+            return;
+        BattleLook.Flush(batch);
+        var mouse = BattleLook.Mouse;
+        DexPaint.Tip(new Canvas(batch, 0, 0, s), wide, tall, new Point((int)mouse.X / s, (int)mouse.Y / s), _tip, 210, time);
+    }
+
+    private void PaintModes(Canvas c, float time, bool open)
+    {
+        var mode = WorldDexMode ? 2 : ShinyActive ? 1 : 0;
+        var x = 32;
+        for (var i = 0; i < 3; i++)
+        {
+            var text = Text(i switch { 0 => "ModeMine", 1 => "ModeShiny", _ => "ModeWorld" });
+            var w = DexPaint.TabWidth(text, c.S);
+            if (i == mode == open)
+                DexPaint.Tab(c.At(x, 0), w, text, i switch { 0 => null, 1 => DexPaint.Mark.Sparkle, _ => DexPaint.Mark.Globe }, open, Touch(Mode + i, c, x, -18, w, 18), time);
+            x += w + 3;
+        }
+    }
+
+    private void PaintHeader(Canvas c, int obtained, int seen, float filled, float time)
+    {
+        // The seal of the mod, stuck on the corner. It goes back to the sky
+        var seal = ModContent.Request<Texture2D>("Pokerraria/icon_small").Value;
+        var lit = _entry != null ? Touch(Medal, c, -8, -14, 32, 32) : 0f;
+        c.Sprite(seal, seal.Bounds, -7, -12 - (int)MathF.Round(lit * 2f), Color.White);
+        if (_over == Medal)
+            _tip = Text("SkyBack");
+
+        var title = BattleOpeningPaint.Title;
+        var size = 22f * Math.Max(1f, MathF.Round(c.S * 0.5f));
+        title.Draw(c.Batch, Language.GetTextValue("Mods.Pokerraria.Keybinds.OpenPokedex.DisplayName"), new Vector2(c.X + 29 * c.S, c.Y + 18 * c.S - size / 2f), size, P.Cream * c.Opacity, P.Ink * c.Opacity);
+
+        const int y = 9;
+        Touch(Obtained, c, PageX - 2, y - 1, 44, 17);
+        DexPaint.DrawMark(c, DexPaint.Mark.Ball, PageX, y + 1 - (int)MathF.Round(_hover[Obtained] * 2f));
+        S.Write(c, obtained.ToString(), PageX + 17, y + 4, 6.6f, P.Mix(P.Cream, P.Gold, _hover[Obtained]), 0f, 26);
+        Touch(Seen, c, PageX + 44, y - 1, 46, 17);
+        DexPaint.DrawMark(c, DexPaint.Mark.Eye, PageX + 46, y + 1 - (int)MathF.Round(_hover[Seen] * 2f));
+        S.Write(c, seen.ToString(), PageX + 63, y + 4, 6.6f, P.Mix(P.Cream, P.Gold, _hover[Seen]), 0f, 26);
+        if (_over == Obtained)
+            _tip = Text("Obtained");
+        else if (_over == Seen)
+            _tip = Text("Seen");
+
+        var percent = Percent(filled);
+        S.Write(c, percent, PageX + 260, y + 4.4f, 6f, filled >= 1f ? P.GoldLight : P.MintLight, 1f);
+        var room = 260 - 96 - (int)(S.Text.Width(percent, 6f * c.S) / c.S) - 8;
+        DexPaint.Progress(c.At(PageX + 96, y + 4), room, filled, time);
+
+        var close = Touch(Close, c, PageX + DexPaint.PageWidth - 28, y - 1, 28, 18);
+        var plate = DexPaint.Plate(c.At(PageX + DexPaint.PageWidth - 28, y - 1), 28, 17, close);
+        P.DrawIcon(plate, P.Icon.Back, 4, -2);
+        if (_over == Close)
+            _tip = Language.GetTextValue("UI.Back");
+    }
+
+    private static string Percent(float filled) => filled >= 1f ? "100%" : $"{Math.Min(99.9f, filled * 100f):0.#}%";
+
+    private void PaintFilters(Canvas c)
+    {
+        const int y = PageY, h = 17;
+        var all = Text("FilterAll");
+        var type = _typeFilter < 0 ? PokemonType.None : FilterTypes[_typeFilter];
+        Chip(Filter, 0, 98, Text("Type"), _typeFilter < 0 ? all : DexEntry.TypeName(type), _typeFilter < 0 ? P.Cream : type.GetColor(), DexPaint.Mark.Funnel, _typeFilter < 0 ? -1 : ParticipantPanel.EmblemOf(type), _tray);
+        Chip(Filter + 1, 101, 92, Text("FilterShow"), Text($"FilterStatus{_statusFilter}"), _statusFilter == 0 ? P.Cream : P.Gold, _statusFilter == 1 ? DexPaint.Mark.Ball : DexPaint.Mark.Eye, -1, false);
+        Chip(Filter + 2, 196, DexPaint.ListWidth - 196, null, Text(_sortByName ? "SortName" : "SortNumber"), P.Cream, DexPaint.Mark.Order, -1, false);
+
+        void Chip(int id, int x, int w, string label, string value, Color tone, DexPaint.Mark mark, int emblem, bool open)
+            => DexPaint.Chip(c.At(ListX + x, y), w, h, label, value, tone, mark, emblem, Touch(id, c, ListX + x, y, w, h), open);
+    }
+
+    private void PaintList(Canvas c, int height, float time)
+    {
+        // As many rows as there's room for, spread over it
+        var room = height - ListY - 32;
+        var rows = Math.Max(1, (room + DexPaint.Gap) / (DexPaint.SlotHeight + DexPaint.Gap));
+        if (rows != _rows)
+        {
+            _rows = rows;
+            _first = _first / PerPage * PerPage;
+        }
+
+        if (_follow != 0 && _ids.IndexOf(_follow) is var place and >= 0 && place / PerPage * PerPage is var from && from != _first)
+            (_first, _turned) = (from, 0);
+        _follow = 0;
+
+        var step = rows > 1 ? Math.Min(DexPaint.SlotHeight + 8, (room - DexPaint.SlotHeight) / (rows - 1)) : 0;
+        var hidden = (Main.keyState.IsKeyDown(Keys.LeftShift) || Main.keyState.IsKeyDown(Keys.RightShift)) && !ShiftKeyIgnore;
+        PokedexEntryStatus? glowing = _over == Obtained ? PokedexEntryStatus.Registered : _over == Seen ? PokedexEntryStatus.Seen : null;
+
+        // The one under the mouse last, so its glow is over the others
+        for (var pass = 0; pass < 2; pass++)
+        {
+            for (var i = 0; i < PerPage && _first + i < _ids.Count; i++)
+            {
+                if (_over == Slot + i != (pass == 1))
+                    continue;
+                int x = ListX + i % DexPaint.Columns * (DexPaint.SlotWidth + DexPaint.Gap), y = ListY + i / DexPaint.Columns * step;
+                var id = _ids[_first + i];
+                var look = LookOf(id, c.S);
+                look.Number = hidden ? null : id.ToString();
+                look.Hover = Touch(Slot + i, c, x, y, DexPaint.SlotWidth, DexPaint.SlotHeight);
+                look.Shown = MathHelper.Clamp((_turned - i % DexPaint.Columns * 1.4f - i / DexPaint.Columns * 1.8f) / 9f, 0f, 1f);
+                look.Glow = StateOf(id) == glowing ? 1f : 0f;
+                look.Picked = _entry?.Id == id;
+                DexPaint.Slot(c.At(x, y), look, time);
+                if (_over == Slot + i)
+                    _tip = TipOf(id, false);
+            }
+        }
+
+        if (_ids.Count == 0)
+            S.Message(c, ListX + 20, ListY, DexPaint.ListWidth - 40, 90, Text("NoneFound"), int.MaxValue, 6.4f, new Color(170, 178, 224), null);
+
+        var bottom = height - 28;
+        bool first = _first == 0, last = _first + PerPage >= _ids.Count;
+        DexPaint.Arrow(c.At(ListX, bottom), 34, 17, false, Touch(PageBack, c, ListX, bottom, 34, 17), first, time);
+        DexPaint.Arrow(c.At(ListX + DexPaint.ListWidth - 34, bottom), 34, 17, true, Touch(PageOn, c, ListX + DexPaint.ListWidth - 34, bottom, 34, 17), last, time);
+        if (_over is PageBack or PageOn)
+            _tip = Text("PageKeys");
+        var filtered = _typeFilter >= 0 || _statusFilter != 0 || _sortByName;
+        var to = Math.Min(_first + PerPage, _ids.Count);
+        var range = _ids.Count == 0 ? string.Empty
+            : filtered ? Text("ShowingFiltered", _first + 1, to, _ids.Count)
+            : Text("ShowingRange", _ids[_first], _ids[to - 1], Pokerraria.LoadedPokemonCount);
+        S.Write(c, range, ListX + DexPaint.ListWidth / 2f, bottom + 6f, 5.4f, new Color(196, 204, 242), 0.5f, DexPaint.ListWidth - 80);
+    }
+
+    // A Pokémon as it's in the list, without what changes as it's pointed at
+    private static DexPaint.SlotLook LookOf(ushort id, int s)
+    {
+        var state = StateOf(id);
+        var known = state != PokedexEntryStatus.Undiscovered;
+        return new DexPaint.SlotLook
+        {
+            State = (int)state,
+            Color = known ? Pokerraria.DatabaseV2.GetPokemon(id).Types[0].GetColor() : P.Lilac,
+            Picture = known ? DexPictures.Of(id, ShinyActive, s) : default,
+            Shown = 1f,
+            Seed = id
         };
     }
 
-    private static void GetBackgroundAssets(ushort pokemon, out Asset<Texture2D> background, out Color backgroundColor,
-        out Asset<Texture2D> overlay, out Color overlayColor)
+    // Its name (and its number, unless it's already there) and, in the world's, who it was that found it
+    private static string TipOf(ushort id, bool number)
     {
-        background = TextureAssets.MapBGs[0];
-        var schema = Pokerraria.DatabaseV2.GetPokemon(pokemon);
-        if (schema.Types[0] == PokemonType.Ghost)
+        var entry = Pokedex.Entries.GetValueOrDefault(id);
+        var name = entry == null || entry.Status == PokedexEntryStatus.Undiscovered ? "???" : Pokerraria.DatabaseV2.GetLocalizedPokemonNameDirect(id);
+        if (number)
+            name = $"{Text("NumberPrefix")} {id}  {name}";
+        if (string.IsNullOrEmpty(entry?.LastUpdatedBy) || entry.Status == PokedexEntryStatus.Undiscovered)
+            return name;
+        return name + "\n" + Text(entry.Status == PokedexEntryStatus.Registered ? "ObtainedBy" : "SeenBy", entry.LastUpdatedBy).Trim();
+    }
+
+    private void PaintTray(Canvas c, float time)
+    {
+        const int columns = 4, w = 61, h = 14, pad = 8;
+        const int rows = 5, tall = pad * 2 + rows * (h + 3) - 3;
+        DexPaint.Tray(c, DexPaint.ListWidth, tall, time);
+        if (_tray)
+            _areas.Add(new Area(Covered, new Rectangle(c.X, c.Y, DexPaint.ListWidth * c.S, tall * c.S)));
+        for (var i = 0; i <= FilterTypes.Length; i++)
         {
-            backgroundColor = new Color(35, 40, 40);
-            overlay = BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Visuals.Moon.GetBackgroundOverlayImage();
-            overlayColor = BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Visuals.Moon
-                .GetBackgroundOverlayColor() ?? Color.White;
+            int x = pad + i % columns * (w + 2) + 1, y = pad + i / columns * (h + 3);
+            var hover = _tray ? Touch(TypePick + i, c, x, y, w, h) : 0f;
+            var on = _typeFilter == i - 1;
+            if (i == 0)
+            {
+                DexPaint.Word(c.At(x, y), Text("FilterAll"), P.Cream, on, hover, w);
+                continue;
+            }
+
+            var type = FilterTypes[i - 1];
+            DexPaint.Type(c.At(x, y), w, h, DexEntry.TypeName(type), ParticipantPanel.EmblemOf(type), type.GetColor(), hover, on);
         }
-        else
+    }
+
+    // The sky ---------------------------------------------------------------------------------------------------------
+
+    private readonly List<DexPaint.StarLook> _stars = [];
+
+    private void PaintSky(Canvas c, int w, int h, float filled, float time)
+    {
+        var name = Main.LocalPlayer.name;
+        DexPaint.Heading(c.At(0, 5), w, WorldDexMode ? Text("SkyWorld") : Text(ShinyActive ? "SkyShiny" : "SkyMine", name), 8f, P.Cream);
+
+        const int top = 20, below = 22;
+        var sky = c.At(0, top);
+        var tall = h - top - below;
+        PokedexEntryStatus? glowing = _over == Obtained ? PokedexEntryStatus.Registered : _over == Seen ? PokedexEntryStatus.Seen : null;
+        _stars.Clear();
+        for (var i = 0; i < _all.Count; i++)
         {
-            backgroundColor = Color.White;
-            overlay = null;
-            overlayColor = Color.Transparent;
+            var id = _all[i];
+            var state = StateOf(id);
+            var schema = Pokerraria.DatabaseV2.GetPokemon(id);
+            var at = DexPaint.PlaceOf(i, _all.Count, w - 6, tall - 6);
+            _stars.Add(new DexPaint.StarLook
+            {
+                State = (int)state,
+                Color = state == PokedexEntryStatus.Registered ? schema.Types[0].GetColor() : P.Lilac,
+                Tied = i + 1 < _all.Count && state == PokedexEntryStatus.Registered && schema.Evolution?.ID == _all[i + 1] && StateOf(_all[i + 1]) == PokedexEntryStatus.Registered,
+                Hover = Math.Max(Touch(Star + i, sky, at.X - 1, at.Y - 1, 9, 9), state == glowing ? 0.9f : 0f)
+            });
+            if (_over == Star + i)
+                _tip = TipOf(id, true);
         }
+
+        DexPaint.Sky(sky, w, tall, _stars, filled, Percent(filled), WorldDexMode ? P.Mint : ShinyActive ? P.Lilac : P.Gold, time);
+        S.Write(c, Text(filled >= 1f ? "SkyFull" : "SkyHint"), w / 2f, h - 14f, 5.6f, new Color(196, 204, 242), 0.5f, w - 8);
+    }
+
+    // The page of a Pokémon -------------------------------------------------------------------------------------------
+
+    private void PaintEntry(Canvas c, int w, int h, float time)
+    {
+        // The place gets what's left over from the longest section
+        var scene = Math.Clamp(h - 49 - 152, 74, 126);
+        PaintScene(c, w, scene, time);
+
+        var name = _entry.Name;
+        name.Shown = MathHelper.Clamp((_opened + 4) / 12f, 0f, 1f);
+        if (_section > 0 || _opened > 30)
+            name.Shown = 1f;
+        DexPaint.Name(c.At(5, scene - 10), w - 10, name, time);
+
+        const int tab = 17;
+        var y = scene + DexPaint.NameHeight - 5;
+        var one = (w - 6) / 3;
+        for (var i = 0; i < 3; i++)
+        {
+            var locked = !Unlocked(i);
+            var hover = Touch(Section + i, c, i * (one + 3), y, one, tab);
+            DexPaint.Tab(c.At(i * (one + 3), y), one, tab, Text(i switch { 0 => "SectionAbout", 1 => "SectionStats", _ => "SectionMoves" }), Showing == i, locked, hover, time);
+        }
+
+        y += tab + 5;
+        var room = h - y;
+        switch (Showing)
+        {
+            case 0:
+                PaintAbout(c.At(0, y), w, room, time);
+                break;
+            case 1:
+                PaintStats(c.At(0, y), w, room, time);
+                break;
+            case 2:
+                PaintMoves(c.At(0, y), w, room);
+                break;
+        }
+    }
+
+    // The section that's open, unless this Pokémon doesn't have it yet
+    private int Showing => Unlocked(_section) ? _section : 0;
+
+    private void PaintScene(Canvas c, int w, int h, float time)
+    {
+        Touch(Scene, c, 0, 0, w, h);
+        var small = h < 100;
+        var biome = _biome < _entry.Biomes.Count ? _entry.Biomes[_biome] : null;
+        var state = _entry.Poses.Count > 0 ? _entry.Poses[_pose % _entry.Poses.Count] : PokemonAnimState.Idle;
+        DexPaint.Scene(c, w, h, DexPlaces.Of(biome), _look, MathHelper.Clamp(_arrived / 16f, 0f, 1f), time, (inside, iw, ih) =>
+        {
+            var set = PokemonAnimations.Get(Pokerraria.DatabaseV2.GetPokemonName(_entry.Id));
+            var tone = _entry.Known ? Color.White : new Color(150, 158, 214);
+            Texture2D sheet;
+            Rectangle source;
+            Vector2 origin;
+            var floating = 0;
+            if (set != null)
+            {
+                if (!PokemonAnimations.TryGetMoment(set, state, _opened, false, _entry.Shiny, out sheet, out source, out origin))
+                    return;
+                floating = set.Float;
+            }
+            else
+            {
+                if (!PokemonAnimations.TryGetSheetFrame(_entry.Id, _entry.Shiny, out sheet, out source))
+                    return;
+                origin = new Vector2(source.Width / 2f, source.Height);
+            }
+
+            // As big as it can be in whole pixels, up to twice the size of the place's
+            var tall = Math.Min(origin.Y, Idle(set) ?? origin.Y);
+            var texel = Math.Clamp((int)((ih - DexPaint.Floor - 4) * inside.S / Math.Max(1f, tall)), 1, inside.S * 2);
+            if (set == null)
+                texel = Math.Max(1, texel / 2);
+            DexPaint.Actor(inside, iw, ih, sheet, source, origin, texel, iw / 2f, ih - DexPaint.Floor + 1, tone, floating > 0);
+        });
+
+        DexPaint.Tag(c.At(7, 6), _entry.Number, 5.6f, P.GoldLight);
+        var found = Pokedex.Entries.GetValueOrDefault(_entry.Id);
+        if (WorldDexMode)
+        {
+            if (!string.IsNullOrEmpty(found?.LastUpdatedBy))
+                DexPaint.Tag(c.At(w - 7, 6), found.LastUpdatedBy, 5.2f, P.MintLight, 1f);
+        }
+        else if (_entry.Known && found is { CaughtCount: > 0 })
+        {
+            // The ball gets better with how many were caught
+            var ball = found.CaughtCount switch { >= 12 => DexPaint.Mark.MasterBall, >= 9 => DexPaint.Mark.UltraBall, >= 6 => DexPaint.Mark.GreatBall, _ => DexPaint.Mark.Ball };
+            DexPaint.Tag(c.At(w - 7, 6), found.CaughtCount.ToString(), 5.6f, P.Cream, 1f, ball);
+        }
+
+        // Which of its animations it's at. In a small window it'd be over the Pokémon, so only as it's pointed at
+        if (_entry.Poses.Count < 2 || (small && _over is not (Scene or PoseBack or PoseOn)))
+            return;
+        const int wide = 92, tall = 14;
+        var x = (w - wide) / 2;
+        float back = Touch(PoseBack, c, x, 5, wide / 2, tall + 2), on = Touch(PoseOn, c, x + wide / 2, 5, wide / 2, tall + 2);
+        var tag = c.At(x, 6);
+        P.Box(tag, wide, tall, P.Ink * 0.78f, 2);
+        P.Box(tag.At(1, 1), wide - 2, tall - 2, P.NightLow * 0.75f, 1);
+        S.Write(tag, Text($"AnimStates.{state}"), wide / 2f, 4.6f, 5.2f, P.Cream, 0.5f, wide - 34);
+        DexPaint.DrawMark(tag, DexPaint.Mark.Arrow, 2 - (int)MathF.Round(back), 0, P.Mix(new Color(170, 176, 214), Color.White, back));
+        DexPaint.DrawMark(tag, DexPaint.Mark.Arrow, wide - 15 + (int)MathF.Round(on), 0, P.Mix(new Color(170, 176, 214), Color.White, on), true);
+    }
+
+    // How tall it is standing, so it doesn't change size from one animation to another
+    private static float? Idle(PokemonAnimations.AnimSet set)
+    {
+        if (set == null || !set.Anims.TryGetValue(PokemonAnimState.Idle, out var anim))
+            return null;
+        if (set.Standing > 0f || !anim.Texture.IsLoaded)
+            return set.Standing > 0f ? set.Standing : null;
+        var pixels = new Color[anim.FrameWidth * anim.FrameHeight];
+        anim.Texture.Value.GetData(0, new Rectangle(0, 0, anim.FrameWidth, anim.FrameHeight), pixels, 0, pixels.Length);
+        var first = Array.FindIndex(pixels, pixel => pixel.A > 0);
+        return set.Standing = Math.Max(1f, anim.FrameHeight / 2f + (anim.Ground ?? set.Ground) - Math.Max(0, first) / anim.FrameWidth);
+    }
+
+    private void PaintAbout(Canvas c, int w, int h, float time)
+    {
+        const float size = 5.6f;
+        const int line = 11, chip = 16;
+
+        // What each part takes, to share what's left between them
+        var story = S.Wrap(_entry.Story, (w - 26) * c.S, size * c.S).Count * line + 11;
+        var known = _entry.Known;
+        var lead = (int)(S.Text.Width(Text("Habitat"), 5f * c.S) / c.S) + 20;
+        var rows = 1;
+        var x = lead;
+        foreach (var biome in _entry.Biomes)
+        {
+            var word = DexPaint.WordWidth(Text($"Biomes.{biome}"), c.S);
+            if (x + word > w && x > lead)
+                (x, rows) = (lead, rows + 1);
+            x += word + 3;
+        }
+
+        var family = known ? DexPaint.SlotHeight + 13 : 0;
+        var gap = Math.Clamp((h - story - rows * chip - family) / (known ? 3 : 2), 2, 20);
+
+        DexPaint.Card(c, w, story);
+        S.Message(c, 13, 0, w - 26, story, _entry.Story, int.MaxValue, size, known ? new Color(226, 230, 252) : new Color(178, 186, 228), null);
+        var y = story + gap;
+
+        DexPaint.Caption(c.At(0, y + 4), lead - 8, Text("Habitat"));
+        x = lead;
+        for (var i = 0; i < _entry.Biomes.Count; i++)
+        {
+            var text = Text($"Biomes.{_entry.Biomes[i]}");
+            var word = DexPaint.WordWidth(text, c.S);
+            if (x + word > w && x > lead)
+                (x, y) = (lead, y + chip);
+            DexPaint.Word(c.At(x, y), text, P.Mint, _biome == i, Touch(Biome + i, c, x, y, word, 13));
+            x += word + 3;
+        }
+
+        y += chip + gap;
+        if (!known)
+            return;
+        var kin = _entry.Family;
+        DexPaint.Caption(c.At(0, y + 2), lead + 14, Text("Evolution"));
+        if (kin.Count == 1)
+        {
+            S.Message(c, lead + 24, y - 4, w - lead - 30, 18, Text("NoEvolution"), int.MaxValue, 5.4f, new Color(178, 186, 228), null);
+            return;
+        }
+
+        // Several that come from the same one are side by side, each with its item
+        const int step = 40;
+        var cell = kin.Count > 3 ? 60 : 64;
+        var beside = kin.Count(one => one.Beside);
+        var all = kin.Count * cell + (kin.Count - 1 - beside) * step;
+        x = Math.Max(0, (w - all) / 2 + (all + 2 * lead < w ? lead / 2 : 0));
+        if (x < lead + 12 && all + lead + 12 <= w)
+            x = lead + 12;
+        y += all + lead > w ? 10 : 0;
+        for (var i = 0; i < kin.Count; i++)
+        {
+            var state = StateOf(kin[i].Id);
+            var seen = state != PokedexEntryStatus.Undiscovered;
+            var item = kin[i].Item > 0 ? DexPictures.OfItem(kin[i].Item, c.S) : default;
+            var several = kin[i].Beside || (i + 1 < kin.Count && kin[i + 1].Beside);
+            if (i > 0 && !kin[i].Beside)
+            {
+                DexPaint.Step(c.At(x, y + 12), step, several || kin[i].Item > 0 ? null : Text("LevelShort", kin[i].Level), several ? default : item, seen, time);
+                if (!several && kin[i].Item > 0)
+                    Touch(Means + i, c, x, y, step, 28);
+                if (_over == Means + i)
+                    _tip = Lang.GetItemNameValue(kin[i].Item);
+                x += step;
+            }
+
+            var look = LookOf(kin[i].Id, c.S);
+            look.Picked = kin[i].Id == _entry.Id;
+            look.Hover = Touch(Kin + i, c, x + (cell - DexPaint.SlotWidth) / 2, y, DexPaint.SlotWidth, DexPaint.SlotHeight);
+            DexPaint.Kin(c.At(x, y), cell, DexPaint.SlotHeight, seen ? Pokerraria.DatabaseV2.GetLocalizedPokemonNameDirect(kin[i].Id) : "???", look, time);
+            if (several && item.Sheet != null)
+            {
+                item.Draw(c, x + (cell + DexPaint.SlotWidth) / 2f - 3f, y + 15f, Color.White);
+                if (_over == Kin + i)
+                    _tip = Lang.GetItemNameValue(kin[i].Item);
+            }
+            x += cell;
+        }
+    }
+
+    private void PaintStats(Canvas c, int w, int h, float time)
+    {
+        var step = Math.Clamp((h - 26) / 7, 12, 17);
+        const int left = 184;
+        DexPaint.Card(c, left, step * 7 + 24);
+        var inside = c.At(9, 8);
+        var total = 0;
+        for (var i = 0; i < 6; i++)
+        {
+            total += _entry.Stats[i];
+            var grown = MathHelper.Clamp((_opened - i * 3) / 24f, 0f, 1f);
+            DexPaint.Stat(inside.At(0, i * step), left - 18, Text($"Stats.{DexEntry.StatKeys[i]}"), _entry.Stats[i], grown, DexEntry.StatColor(_entry.Stats[i]), time);
+        }
+
+        S.Write(inside, Text("Total"), 0, step * 6 + 1f, 5.4f, P.Gold);
+        S.Write(inside, total.ToString(), 80, step * 6 + 1f, 5.8f, P.GoldLight, 1f);
+        if (_entry.Effort != null)
+            S.Write(inside, _entry.Effort, 0, step * 7 + 1f, 4.8f, new Color(170, 178, 224), 0f, left - 18);
+
+        // At the right: what it can do and how it's raised
+        var side = c.At(left + 8, 1);
+        var room = w - left - 8;
+        DexPaint.Caption(side, room, Text("Abilities"));
+        var y = 11;
+        for (var i = 0; i < _entry.Abilities.Count; i++)
+        {
+            var (ability, hidden) = _entry.Abilities[i];
+            var text = AbilityTooltip.Name(ability);
+            var word = Math.Min(room, DexPaint.WordWidth(text, c.S));
+            DexPaint.Word(side.At(0, y), text, hidden ? P.Lilac : P.Gold, false, Touch(Ability + i, side, 0, y, word, 13));
+            if (_over == Ability + i)
+                _tip = AbilityTooltip.Build(ability, hidden);
+            y += 15;
+        }
+
+        var gap = Math.Clamp((h - y - 74) / 3, 1, 9);
+        y += gap + 2;
+        Line(Text("CatchRate"), _entry.Catch);
+        Line(Text("GrowthRate"), _entry.Growth);
+        DexPaint.Caption(side.At(0, y), room, Text("Gender"));
+        DexPaint.Genders(side.At(0, y + 10), room, _entry.Female, _entry.Males, _entry.Females);
+
+        void Line(string label, string value)
+        {
+            DexPaint.Caption(side.At(0, y), room, label);
+            S.Write(side, value, 10, y + 10f, 5.6f, new Color(226, 230, 252), 0f, room - 10);
+            y += 21 + gap;
+        }
+    }
+
+    private void PaintMoves(Canvas c, int w, int h)
+    {
+        var moves = _entry.Moves;
+        if (moves.Count == 0)
+        {
+            DexPaint.Card(c, w, 30);
+            S.Message(c, 13, 0, w - 26, 30, Text("NoMoves"), int.MaxValue, 5.6f, new Color(178, 186, 228), null);
+            return;
+        }
+
+        const int row = DexPaint.MoveHeight;
+        var fits = Math.Max(1, (h - 18) / row);
+        _scrollRoom = Math.Max(0, moves.Count - fits);
+        var list = w - (_scrollRoom > 0 ? 9 : 0);
+        var tall = Math.Min(fits, moves.Count) * row;
+        DexPaint.Card(c, list, tall + 17);
+        DexPaint.MoveTitles(c.At(2, 5), list - 4, Text("Columns.Level"), Text("Columns.Move"), Text("Columns.Category"), Text("Columns.Power"));
+        var top = c.At(2, 14);
+        if (_dragging)
+            _scroll = (int)MathF.Round(MathHelper.Clamp((BattleLook.Mouse.Y - top.Y) / (tall * c.S), 0f, 1f) * _scrollRoom);
+        _scroll = Math.Clamp(_scroll, 0, _scrollRoom);
+        for (var i = 0; i < fits && _scroll + i < moves.Count; i++)
+        {
+            var (move, look) = moves[_scroll + i];
+            DexPaint.Move(top.At(0, i * row), list - 4, look, (_scroll + i) % 2 == 1, Touch(MoveRow + i, top, 0, i * row, list - 4, row));
+            if (_over == MoveRow + i)
+                _tip = MoveTooltip.Build(move);
+        }
+
+        if (_scrollRoom > 0)
+            DexPaint.Scroll(c.At(w - 6, 0), tall + 17, _scroll / (float)_scrollRoom, fits / (float)moves.Count, Math.Max(_dragging ? 1f : 0f, Touch(ScrollBar, c, w - 9, 0, 9, tall + 17)));
     }
 }

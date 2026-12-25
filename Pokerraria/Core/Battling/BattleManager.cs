@@ -1023,6 +1023,44 @@ public sealed class BattleManager
         return true;
     }
 
+    /// <summary>
+    ///     The rules of the mod for a player changed (see <see cref="BattleInstance.ApplyRules" />): their battle follows them.
+    /// </summary>
+    internal void ApplyRules(BattleClient client)
+    {
+        if (client is { BattleOngoing: true } && _activeBattles.TryGetValue(client.ID, out var b))
+            b.ApplyRules(client);
+    }
+
+    /// <summary>
+    ///     Does something to a battle from the test panel. Only in singleplayer, and while a move is being asked for.
+    /// </summary>
+    /// <param name="script">What it does, for Showdown: <c>own</c> and <c>foe</c> are the Pokémon that are out.</param>
+    /// <returns>Whether it could.</returns>
+    internal bool Bend(BattleClient client, string script)
+    {
+        if (Main.netMode != NetmodeID.SinglePlayer || client is not { BattleOngoing: true, CurrentRequest: ShowdownRequest.Any } ||
+            !_activeBattles.TryGetValue(client.ID, out var b) || b.Stream is null || b.Stream.IsDisposed)
+            return false;
+        var side = client == b.ClientA ? 1 : 2;
+        b.Stream.Write($">eval (() => {{ const own = battle.sides[{side - 1}].active[0], foe = battle.sides[{2 - side}].active[0]; if (!own || !foe || own.fainted || foe.fainted) return; {script} }})()");
+        // What it says is only read once something else comes after it
+        b.Stream.Write(">eval 0");
+        return true;
+    }
+
+    /// <summary>
+    ///     A moment of a player's battle against Brock started, or its keys were pressed (see <see cref="BattleMoments" />).
+    /// </summary>
+    internal void TakeMoment(BattleClient client, BattleMoments.Moment moment, Content.Cinema.Verdict verdict, byte toll, bool easy)
+    {
+        if (client == null || !_activeBattles.TryGetValue(client.ID, out var b) || b.Stream is null || b.Stream.IsDisposed)
+            return;
+        var side = client == b.ClientA ? 1 : 2;
+        if (b[3 - side]?.Provider is Brock)
+            BattleMoments.Apply(b, side, moment, verdict, toll, easy);
+    }
+
     public void HandleChoice(BattleParticipant participant, BattleChoice choice, int operand)
     {
         var b = _activeBattles[participant];

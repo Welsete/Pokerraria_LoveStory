@@ -21,6 +21,36 @@ public class ClientConfig : ModConfig
     [DefaultValue(true)]
     public bool ShowPokedexRegistrationMessages;
 
+    [DefaultValue(BattleSpeed.Normal)] [Slider]
+    public BattleSpeed BattleSpeed;
+
+    [DefaultValue(true)]
+    public bool AuroraBattles;
+
+    [DefaultValue(true)]
+    public bool BattleCourt;
+
+    [DefaultValue(true)]
+    public bool StoryCutscenes;
+
+    [DefaultValue(true)]
+    public bool ScreenWarps;
+
+    [DefaultValue(true)]
+    public bool SpeechBalloons;
+
+    [DefaultValue(LivingWorldAmount.Full)] [Slider]
+    public LivingWorldAmount LivingWorld;
+
+    [DefaultValue(true)]
+    public bool GymScenery;
+
+    [DefaultValue(true)]
+    public bool GymScenes;
+
+    [DefaultValue(GymKeyDemand.Normal)] [Slider]
+    public GymKeyDemand GymKeys;
+
     [Header("GUI")] [DefaultValue(false)]
     public bool LegacyStarterSelectUI;
 
@@ -53,6 +83,36 @@ public class ClientConfig : ModConfig
     public Color HighlightColor;
 
     public override ConfigScope Mode => ConfigScope.ClientSide;
+}
+
+/// <summary>
+///     How long the messages and pauses of a battle last (see <see cref="Core.Battling.BattlePlayback" />).
+/// </summary>
+public enum BattleSpeed
+{
+    Relaxed,
+    Normal,
+    Fast
+}
+
+/// <summary>
+///     How much goes on around the player in the world (see <see cref="Effects.LivingWorld" />).
+/// </summary>
+public enum LivingWorldAmount
+{
+    Off,
+    Light,
+    Full
+}
+
+/// <summary>
+///     How exact the keys of the Gyms' scenes have to be (see <see cref="Cinema.GymShow" />).
+/// </summary>
+public enum GymKeyDemand
+{
+    Normal,
+    Easy,
+    Automatic
 }
 
 public enum ModIconType

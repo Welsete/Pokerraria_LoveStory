@@ -28,7 +28,7 @@ using Terraria.UI.Chat;
 namespace Pokerraria.Content.NPCs;
 
 [Autoload(false)]
-public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IPokemonEntity, IBattleProvider
+public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IPokemonEntity, IBattleProvider
 {
     /// <summary>
     ///     The index of the Pokémon NPC under the mouse cursor.
@@ -251,11 +251,15 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
                 NPC.whoAmI);
         else if ((Data != null && BattlePlayback.ShownStatus(Data) == NonVolatileStatus.Slp) ||
                  PokemonAnimations.IsDozing(this))
-            StatusVisuals.DrawSleepZ(spriteBatch, NPC.Top, screenPos, NPC.whoAmI);
+        {
+            if (!BattleMood.Shows(this))
+                StatusVisuals.DrawSleepZ(spriteBatch, NPC.Top, screenPos, NPC.whoAmI);
+        }
     }
 
     public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
     {
+        drawColor = BattleStage.Lit(this, drawColor);
         drawColor = StatusVisuals.Tint(Data != null ? BattlePlayback.ShownStatus(Data) : NonVolatileStatus.None, drawColor);
         _mainTexture ??= PokemonEntityLoader.RequestTexture(this);
         var mainTextureValue = _mainTexture.Value;
@@ -328,6 +332,12 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
             if (KnockedOutTicks - _knockedOutTime < 90 && _knockedOutTime % 10 < 5)
                 drawColor *= 0.3f;
         }
+
+        // On its way out, or seeing red
+        if (!PlasmaState && NPC.alpha > 0)
+            drawColor *= NPC.Opacity;
+        else if (_temper == Temper.Angry)
+            drawColor = Color.Lerp(drawColor, drawColor.MultiplyRGB(new Color(255, 120, 110)), 0.55f + 0.45f * MathF.Sin(_temperTime * 0.5f));
 
         var isHighlighted = NPC.whoAmI == _highlightedNPCIndex;
 
@@ -428,6 +438,8 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
     {
         Data.NetWrite(writer, NetSyncFields);
         writer.WriteFlags(PlasmaState, _isSpawnedFromRelease);
+        writer.Write((byte)_temper);
+        writer.Write(_thrower);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -437,6 +449,10 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
 
         Data.NetRead(reader);
         reader.ReadFlags(out var plasmaState, out var isSpawnedFromRelease);
+        var temper = (Temper)reader.ReadByte();
+        _thrower = reader.ReadByte();
+        if (temper != _temper)
+            (_temper, _temperTime) = (temper, 0);
         if (PlasmaState && !plasmaState && !isFirstSync)
         {
             // Already inside the ball here, so the server let it break free (mid-battle): come back out too
@@ -473,7 +489,7 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
 
         if (Data != null && Data.HP != 0) NPC.life = Data.HP;
 
-        if (Data != null && !PlasmaState)
+        if (Data != null && !PlasmaState && !BattleMood.Shows(this))
             StatusVisuals.SpawnDust(BattlePlayback.ShownStatus(Data), NPC.Hitbox);
 
         // Falls over once its faint is shown in the battle turn (right away on a server)
@@ -717,6 +733,7 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
         }
 
         // Enable plasma state
+        Calm();
         PlasmaState = true;
         _noGravityBeforeCapture = NPC.noGravity;
 
@@ -762,7 +779,7 @@ public class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : ModNPC, IP
             return;
         PlasmaState = false;
         RestoreFromBall();
-        NPC.Center = position;
+        ComeOut(position);
         NPC.netUpdate = true;
     }
 

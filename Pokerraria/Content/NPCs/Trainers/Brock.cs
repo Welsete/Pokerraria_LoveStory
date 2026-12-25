@@ -1,5 +1,8 @@
+using Pokerraria.Content.Cinema;
+using Pokerraria.Content.Depth;
 using Pokerraria.Content.Items;
 using Pokerraria.Content.Items.PokeBalls;
+using Pokerraria.Content.WorldGeneration;
 using Pokerraria.ID;
 
 namespace Pokerraria.Content.NPCs.Trainers;
@@ -33,9 +36,39 @@ public class Brock : GymLeader
     // Strolls along his stage in the Gym
     protected override int WanderRange => 4;
 
+    // The middle of his arena, whoever comes and wherever he is then
+    internal override Vector2? Stage
+    {
+        get
+        {
+            var arena = BrockGymSystem.Arena;
+            return BrockGymSystem.Exists && arena.Width >= 24 && arena.Contains(NPC.Center.ToTileCoordinates())
+                ? new Vector2(arena.X * 16f + arena.Width * 8f, arena.Bottom * 16f)
+                : null;
+        }
+    }
+
     protected override bool GateBossDefeated => Terraria.NPC.downedBoss1;
 
     protected override int RewardItemType => ModContent.ItemType<BoulderBadge>();
 
     protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<GreatBallItem>(), 5);
+
+    // The bones and the wall of names are in the halls of today, and the chest in worlds with the dungeon
+    protected override bool CanTell(string topic) => topic switch
+    {
+        "Before2" or "Before4" => BrockGymSystem.HasFrame,
+        "Before7" or "After1" => BrockGymSystem.HasDungeon,
+        _ => true
+    };
+
+    // The first time in each world, he shows his arena before the battle
+    protected override void Introduce(Player player, Action fight)
+    {
+        GymDepth.Restore();
+        if (GymScenes.On && !player.GetModPlayer<GymPlayer>().HasWonHere(Name))
+            GymScenes.Play(show => show.Challenge(), after: _ => fight());
+        else
+            fight();
+    }
 }

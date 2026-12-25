@@ -10,6 +10,7 @@ namespace Pokerraria.Core.Battling;
 ///     leaves for Tailwind, a shimmer in front of the Pokémon for Reflect, Light Screen, Safeguard and Mist, and rocks or
 ///     spikes on the ground for entry hazards. Only the area of the battle is touched and nothing in the
 ///     world changes; the effects follow what the battle has shown so far (see <see cref="BattlePlayback.ShownField" />).
+///     The local player's battle has effects of its own instead (see <see cref="BattleMood" />), except for the flowers.
 /// </summary>
 [Autoload(Side = ModSide.Client)]
 public sealed class ArenaEffects : ModSystem
@@ -93,7 +94,8 @@ public sealed class ArenaEffects : ModSystem
             else
                 WiltFlowers(arena);
 
-            if (!OnScreen(arena))
+            // The local player's own has much more (see BattleMood)
+            if (!OnScreen(arena) || BattleMood.Shows(field))
                 continue;
             Weather(arena, weather);
             Terrain(arena, terrain);
@@ -127,6 +129,8 @@ public sealed class ArenaEffects : ModSystem
     /// </summary>
     private static float Ground(float x, float bottom)
     {
+        if (BattleCourt.Flat)
+            return BattleCourt.Level;
         var tileX = (int)(x / 16f);
         var startY = (int)(bottom / 16f) - 6;
         for (var y = startY; y < startY + 20; y++)

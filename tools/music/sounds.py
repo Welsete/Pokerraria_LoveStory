@@ -1,0 +1,125 @@
+"""
+The short sounds of a battle, made from waves and noise: nothing is recorded.
+
+    python3 sounds.py            straight into Pokerraria/Sounds
+"""
+import os, sys
+import numpy as np
+from scipy import signal
+import band
+from band import RATE
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Pokerraria', 'Sounds')
+
+
+def time(seconds):
+    return np.arange(int(seconds * RATE)) / RATE
+
+
+def glide(freqs, t):
+    """The angle of a tone whose pitch goes through (second, hertz) points, in octaves."""
+    s, f = zip(*freqs)
+    return 2 * np.pi * np.cumsum(np.exp2(np.interp(t, s, np.log2(f)))) / RATE
+
+
+def pulse(angle, width=0.25, harmonics=9):
+    """A square-ish wave without the harsh top."""
+    return sum(np.sin(np.pi * k * width) / k * np.cos(k * angle) for k in range(1, harmonics + 1)) * 1.2
+
+
+def pluck(t, at, fast=0.004, fade=0.18):
+    u = t - at
+    return np.where(u < 0, 0, np.minimum(1, u / fast) * np.exp(-np.maximum(u, 0) / fade))
+
+
+def noise(t, seed):
+    return np.random.default_rng(seed).normal(0, 1, len(t))
+
+
+def sweep(x, points, width=0.7):
+    """Noise that only lets a moving band through."""
+    out, size = np.zeros_like(x), 1024
+    s, f = zip(*points)
+    window = np.hanning(size * 2)
+    for i in range(0, len(x) - size * 2, size):
+        c = np.exp2(np.interp((i + size) / RATE, s, np.log2(f)))
+        lo, hi = max(30, c * 2 ** -width), min(RATE * 0.47, c * 2 ** width)
+        spec = np.fft.rfft(x[i:i + size * 2] * window)
+        hz = np.fft.rfftfreq(size * 2, 1 / RATE)
+        out[i:i + size * 2] += np.fft.irfft(spec * np.exp(-((np.log2(np.maximum(hz, 1)) - np.log2(np.sqrt(lo * hi))) / width) ** 2))
+    return out
+
+
+def both(x, spread=0.011):
+    """The same on both sides, a hair later on the right."""
+    late = int(spread * RATE)
+    return np.stack([x, np.concatenate([np.zeros(late), x[:len(x) - late]]) * 0.92]).astype(np.float32)
+
+
+def stat_up():
+    t = time(0.95)
+    x = np.zeros_like(t)
+    for i, f in enumerate((659.3, 830.6, 987.8, 1318.5, 1661.2)):
+        at = i * 0.052
+        a = 2 * np.pi * f * np.maximum(0, t - at)
+        x += (pulse(a, 0.25, 7) * 0.5 + np.sin(a * 2) * 0.22) * pluck(t, at, 0.003, 0.07 if i < 4 else 0.24) * (0.7 + 0.08 * i)
+    x += sweep(noise(t, 3), [(0, 900), (0.26, 7000), (0.95, 9000)]) * np.interp(t, [0, 0.22, 0.34, 0.95], [0, 0.5, 0.12, 0]) * 0.5
+    return x, 0.18
+
+
+def stat_down():
+    t = time(0.95)
+    x = np.zeros_like(t)
+    for i, f in enumerate((587.3, 466.2, 349.2, 233.1)):
+        at = i * 0.085
+        a = glide([(0, f * 1.12), (at, f * 1.12), (at + 0.1, f), (0.95, f * 0.94)], t)
+        x += pulse(a, 0.5, 6) * pluck(t, at, 0.004, 0.09 if i < 3 else 0.26) * 0.7
+    x += np.sin(glide([(0, 150), (0.95, 48)], t)) * np.interp(t, [0, 0.05, 0.95], [0, 0.55, 0])
+    return band.cut(x.astype(np.float32), None, 3600).astype(float), 0.12
+
+
+def wall():
+    t = time(1.25)
+    x = np.zeros_like(t)
+    # Block after block, and then all of it rings
+    for i in range(6):
+        at, f = i * 0.045, 1480 * 2 ** (i * 2 / 12)
+        for k, part in enumerate((1, 2.76, 5.4)):
+            x += np.sin(2 * np.pi * f * part * np.maximum(0, t - at)) * pluck(t, at, 0.001, 0.09 / (k + 1)) * 0.36 / (k + 1)
+    for f, v in ((739.99, 0.5), (1108.7, 0.4), (1480, 0.34), (2217.5, 0.16)):
+        x += np.sin(2 * np.pi * f * t + 2.4 * np.sin(2 * np.pi * 5.5 * t) * 0.05) * np.interp(t, [0, 0.24, 0.34, 1.25], [0, 0, v, 0]) * 0.55
+    return x, 0.3
+
+
+def ground():
+    t = time(1.7)
+    x = sweep(noise(t, 8), [(0, 180), (0.5, 2600), (1.7, 700)], 0.9) * np.interp(t, [0, 0.4, 0.62, 1.7], [0, 0.95, 0.4, 0]) * 1.1
+    x += np.sin(glide([(0, 41), (0.45, 82), (1.7, 61)], t)) * np.interp(t, [0, 0.42, 1.7], [0, 0.9, 0])
+    for i, f in enumerate((329.6, 493.9, 740, 987.8, 1480)):
+        x += np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * (3 + i) * t)) * np.interp(t, [0, 0.36 + 0.05 * i, 0.5 + 0.05 * i, 1.7], [0, 0, 0.17, 0])
+    return x, 0.34
+
+
+def weather():
+    t = time(2.3)
+    x = sweep(noise(t, 21), [(0, 260), (0.7, 900), (1.2, 520), (2.3, 300)], 0.8) * np.interp(t, [0, 0.65, 1.2, 2.3], [0, 1, 0.7, 0]) * 1.4
+    x += sweep(noise(t, 22), [(0, 2400), (0.8, 5200), (2.3, 3000)], 0.6) * np.interp(t, [0, 0.8, 2.3], [0, 0.42, 0])
+    x += np.sin(glide([(0, 38), (0.7, 58), (2.3, 40)], t)) * np.interp(t, [0, 0.6, 2.3], [0, 0.5, 0])
+    return x, 0.26
+
+
+SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather)
+
+if __name__ == '__main__':
+    to = sys.argv[1] if len(sys.argv) > 1 else OUT
+    hall = band.room(0.9, 7000, before=0.012)
+    for name, make in SOUNDS.items():
+        x, wet = make()
+        x = np.concatenate([x, np.zeros(int(0.35 * RATE))])
+        x = both(x)
+        x = x + band.echo(x, hall) * wet
+        x = band.cut(x, 40)
+        x *= 0.8 / np.abs(x).max()
+        x *= np.minimum(1, np.arange(x.shape[1])[::-1] / (0.05 * RATE)).astype(np.float32)
+        band.write(os.path.join(to, name + '.ogg'), x, title=name, quality=4)
+        print(f'{name}: {x.shape[1] / RATE:.2f} s, {band.loudness(x):.1f} LUFS, {os.path.getsize(os.path.join(to, name + ".ogg")) / 1000:.0f} kB')

@@ -1,5 +1,6 @@
 using ReLogic.Content;
 using ReLogic.Utilities;
+using Pokerraria.Content.Effects;
 using Pokerraria.Core.Systems;
 using Pokerraria.Helpers;
 using Terraria.Audio;
@@ -237,8 +238,13 @@ public sealed class EvolutionAnimation : ModProjectile
             case WhitenStart:
                 FloatingText(Language.GetTextValue("Mods.Pokerraria.EvolutionScene.Evolving", OldName), Color.White);
                 break;
+            case FlashStart:
+                // The light gathers into it, and then it bursts out
+                ScreenWarp.Pull(BodyCenter, _height * 1.5f + 110f, RevealStart - FlashStart + 6, 1.2f);
+                break;
             case RevealStart:
                 RevealBurst();
+                ScreenWarp.Wave(BodyCenter, 1.3f);
                 break;
             case RevealStart + 20:
                 SoundEngine.PlaySound(TerramonSoundID.GetCry(To, 0.3f), Feet);

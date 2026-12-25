@@ -424,8 +424,8 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
     
     public override void PostUpdateMiscEffects()
     {
-        // Prevents NPCs from targeting the player during turn-based battles
-        if (BattleClient.BattleOngoing)
+        // Prevents NPCs from targeting the player during turn-based battles (there's no client yet on the first tick in a world)
+        if (BattleClient is { BattleOngoing: true })
             Player.aggro = -750;
     }
 
@@ -1174,12 +1174,28 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                 // Show forfeit message and do battle end effects (once the last turn has been shown)
                 var forfeiter = f.Forfeiter;
                 var winner = forfeiter.Foe;
-                // A wild Pokémon "forfeits" when it's caught mid-battle; the catch shows its own message
-                var text = forfeiter is Content.NPCs.PokemonNPC { PlasmaState: true }
-                    ? null
-                    : Language.GetTextValue("Mods.Pokerraria.Battle.Forfeited", forfeiter.BattleName, winner.BattleName);
+                List<(string, Color)> lines = null;
+                if (forfeiter is not Content.NPCs.PokemonNPC { PlasmaState: true } caught)
+                {
+                    // Running from a wild Pokémon isn't giving up
+                    var text = winner is Content.NPCs.PokemonNPC
+                        ? Language.GetTextValue("Mods.Pokerraria.Battle.Fled", forfeiter.BattleName)
+                        : Language.GetTextValue("Mods.Pokerraria.Battle.Forfeited", forfeiter.BattleName, winner.BattleName);
+                    lines = [(text, GoodNews)];
+                }
+                // A wild Pokémon "forfeits" when it's caught mid-battle. The catch says it in the chat to everyone; on the
+                // screen of who caught it, it gets the banner
+                else if (IsLocalProvider && winner == this && caught.Data != null)
+                {
+                    BattlePlayback.QueueResult(_battleClient?.Battle, BattleStage.Outcome.Caught);
+                    lines =
+                    [
+                        (Language.GetTextValue("Mods.Pokerraria.Misc.CatchSuccess",
+                            caught.Data.Schema.Types[0].GetHexColor(), caught.DisplayName), new Color(255, 215, 94))
+                    ];
+                }
 
-                AfterLastTurn(forfeiter, winner, null, text != null ? [(text, Color.Lime)] : null);
+                AfterLastTurn(forfeiter, winner, null, lines);
                 break;
             }
             case WinStatement w:
@@ -1190,13 +1206,17 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                 var text = Language.GetTextValue("Mods.Pokerraria.Battle.Defeated", winner.BattleName, loser.BattleName);
 
                 // Beaten wild Pokémon stay knocked out for a moment, the chance to catch them
-                var lines = new List<(string, Color)> { (text, Color.Lime) };
+                var lines = new List<(string, Color)> { (text, GoodNews) };
                 if (loser is Content.NPCs.PokemonNPC wild && winner == this && IsLocalProvider)
                 {
                     lines.Add((Language.GetTextValue("Mods.Pokerraria.Battle.KnockedOutHint", wild.Data?.DisplayName),
                         new Color(255, 215, 94)));
                     wild.HintShown = true;
                 }
+
+                // The banner, once the final hit has been shown
+                if (IsLocalProvider && (winner == this || loser == this))
+                    BattlePlayback.QueueResult(_battleClient?.Battle, winner == this ? BattleStage.Outcome.Won : BattleStage.Outcome.Lost);
 
                 AfterLastTurn(winner, loser, () =>
                 {
@@ -1233,6 +1253,9 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
             }
         }
     }
+
+    // The green of a battle that ended well
+    private static readonly Color GoodNews = new(150, 240, 170);
 
     /// <summary>
     ///     Ends a battle for both participants after <paramref name="announce" />: right away, or once the battle's last

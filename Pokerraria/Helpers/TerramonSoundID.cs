@@ -42,8 +42,19 @@ public static class TerramonSoundID
     public static readonly SoundStyle BattleCancel = new("Pokerraria/Sounds/battle_cancel") { Volume = 0.3f };
     public static readonly SoundStyle BattleRun = new("Pokerraria/Sounds/battle_run") { Volume = 0.3f };
 
+    // The mouse moving over one of the battle's buttons
+    public static readonly SoundStyle BattleSelect = new("Pokerraria/Sounds/battle_select") { Volume = 0.16f, MaxInstances = 0 };
+
     public static readonly SoundStyle HitNormalDamage = new("Pokerraria/Sounds/hit_normal_damage")
         { Volume = 0.165f, PitchVariance = 0.12f };
+
+    // Hits in a battle, by how effective they are
+    public static readonly SoundStyle BattleHit = new("Pokerraria/Sounds/hit_normal_damage") { Volume = 0.3f, MaxInstances = 0 };
+    public static readonly SoundStyle BattleHitStrong = new("Pokerraria/Sounds/hit_super_effective") { Volume = 0.34f, MaxInstances = 0 };
+    public static readonly SoundStyle BattleHitWeak = new("Pokerraria/Sounds/hit_weak_not_very_effective") { Volume = 0.3f, MaxInstances = 0 };
+
+    // Stats going up or down, an ability...
+    public static readonly SoundStyle BattleAbility = new("Pokerraria/Sounds/battle_ability") { Volume = 0.22f, MaxInstances = 0 };
 
     public static readonly SoundStyle RealtimeEXPGain = new("Pokerraria/Sounds/realtime_exp_gain")
         { Volume = 0.5f, PitchRange = (-0.1f, 0.1f) };

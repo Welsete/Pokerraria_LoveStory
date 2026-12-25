@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="NVorbis">
+      <HintPath>$(Game)/Libraries/NVorbis/0.10.0.3/NVorbis.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

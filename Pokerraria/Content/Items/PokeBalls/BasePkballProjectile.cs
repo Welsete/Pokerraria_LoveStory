@@ -1,6 +1,7 @@
 ﻿using EasyPacketsLib;
 using ReLogic.Content;
 using Pokerraria.Content.Configs;
+using Pokerraria.Content.Effects;
 using Pokerraria.Content.GUI;
 using Pokerraria.Content.NPCs;
 using Pokerraria.Core.Battling;
@@ -29,6 +30,8 @@ internal abstract class BasePkballProjectile : ModProjectile
     private bool _isCaught;
     private float _rotation;
     private bool _rotationDirection;
+    private Vector2 _wonAt; // Where it was when it flies back to whoever threw it
+    private readonly Vector2[] _trail = new Vector2[9];
     private float _rotationVelocity;
 
     protected virtual int PokeballItem => ModContent.ItemType<BasePkballItem>();
@@ -79,6 +82,17 @@ internal abstract class BasePkballProjectile : ModProjectile
                       new Vector2(5, 5);
         var frame = new Rectangle(0, Projectile.frame * 24, 24, 24);
         var effects = Projectile.spriteDirection == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+
+        // What it leaves behind on its way back
+        if (AIState == (float)ActionState.Home && Projectile.alpha == 0)
+        {
+            for (var i = _trail.Length - 1; i >= 0; i--)
+            {
+                var left = 1f - (i + 1f) / (_trail.Length + 1f);
+                Main.EntitySpriteDraw(texture, _trail[i] - Projectile.Size / 2f - Main.screenPosition + origin - new Vector2(5, 5), frame,
+                    Color.Lerp(GlowColor, Color.White, 0.3f) with { A = 0 } * (left * left * 0.75f), Projectile.rotation, origin, Projectile.scale * (0.55f + 0.4f * left), effects);
+            }
+        }
 
         Main.EntitySpriteDraw(texture, drawPos, frame, Projectile.GetAlpha(lightColor), Projectile.rotation, origin,
             Projectile.scale, effects);
@@ -203,9 +217,37 @@ internal abstract class BasePkballProjectile : ModProjectile
             NetMessage.SendData(MessageID.SyncItem, -1, -1, null, item, 1f);
     }
 
+    // On the court of a battle the land behind it doesn't stop the ball, but its floor does
+    private bool _onCourt;
+
+    private bool LandOnCourt()
+    {
+        if (!BattleCourt.Flat || Projectile.owner != Main.myPlayer)
+        {
+            if (_onCourt)
+                Projectile.tileCollide = true;
+            return _onCourt = false;
+        }
+
+        _onCourt = true;
+        Projectile.tileCollide = false;
+        if (Projectile.velocity.Y <= 0f || Projectile.Bottom.Y + Projectile.velocity.Y < BattleCourt.Level)
+            return false;
+        var before = Projectile.velocity;
+        Projectile.position.Y = BattleCourt.Level - Projectile.height;
+        Projectile.velocity.Y = 0f;
+        return OnTileCollide(before);
+    }
+
     public override void AI()
     {
         UpdateGlow();
+
+        if (LandOnCourt())
+        {
+            Projectile.Kill();
+            return;
+        }
 
         // Fade out any applied light (and the burst's glow) before killing the projectile
         if (_hasReleasedLocal)
@@ -297,6 +339,7 @@ internal abstract class BasePkballProjectile : ModProjectile
                             Projectile.frame = (int)ActionState.CaptureComplete;
                             SoundEngine.PlaySound(in TerramonSoundID.CatchClick,
                                 Projectile.position);
+                            ScreenWarp.Wave(Projectile.Center, 0.3f);
                             AIState = (float)ActionState.CaptureComplete;
                             AITimer = 0;
                         }
@@ -336,21 +379,76 @@ internal abstract class BasePkballProjectile : ModProjectile
             }
             case (float)ActionState.CaptureComplete:
             {
-                var catchSuccessAtTick = 90f * _animSpeedMultiplier;
                 if (AITimer == 1)
                     for (var i = 0; i < 3; i++)
                         Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.YellowStarDust);
-                if (AITimer > catchSuccessAtTick / 2)
-                {
-                    Projectile.alpha += 18;
-                    Projectile.light -= 0.025f;
-                }
-
-                if (AITimer >= catchSuccessAtTick)
-                    PokemonCatchSuccess();
+                if (AITimer < 46f * _animSpeedMultiplier)
+                    break;
+                AIState = (float)ActionState.Home;
+                AITimer = 0;
                 break;
             }
+            case (float)ActionState.Home:
+                FlyHome();
+                break;
         }
+    }
+
+    /// <summary>
+    ///     The ball goes back to the hand of whoever threw it, leaving light behind. Everyone sees it, and it's theirs once
+    ///     it gets there.
+    /// </summary>
+    private void FlyHome()
+    {
+        var owner = Main.player[Projectile.owner];
+        var hand = owner.MountedCenter + new Vector2(owner.direction * 6f, 2f + owner.gfxOffY);
+        if (AITimer <= 1)
+        {
+            _wonAt = Projectile.Center;
+            Array.Fill(_trail, _wonAt);
+            SoundEngine.PlaySound(SoundID.Item7 with { Pitch = 0.35f, Volume = 0.8f }, Projectile.position);
+            ScreenWarp.Wave(_wonAt, 0.2f);
+        }
+
+        var far = Vector2.Distance(_wonAt, hand);
+        var t = Math.Min(1f, AITimer / (MathHelper.Clamp(24f + far / 18f, 28f, 62f) * _animSpeedMultiplier));
+        Projectile.velocity = Vector2.Zero;
+        Projectile.tileCollide = false;
+        Projectile.frame = (int)ActionState.CaptureComplete;
+        if (t < 1f)
+        {
+            // Up and over, slow to leave and fast to arrive
+            var top = new Vector2(MathHelper.Lerp(_wonAt.X, hand.X, 0.4f), Math.Min(_wonAt.Y, hand.Y) - 56f - far * 0.16f);
+            var u = MathF.Pow(t, 1.5f);
+            for (var i = _trail.Length - 1; i > 0; i--)
+                _trail[i] = _trail[i - 1];
+            _trail[0] = Projectile.Center;
+            Projectile.Center = Vector2.Lerp(Vector2.Lerp(_wonAt, top, u), Vector2.Lerp(top, hand, u), u);
+            Projectile.rotation += 0.32f * (hand.X >= _wonAt.X ? 1f : -1f);
+            Projectile.scale = 1f - 0.35f * MathHelper.Clamp((t - 0.75f) * 4f, 0f, 1f);
+            if (AITimer % 2 == 0)
+            {
+                var spark = Dust.NewDustDirect(Projectile.position, Projectile.width, Projectile.height, DustID.TreasureSparkle, 0f, 0.4f);
+                spark.noGravity = true;
+                spark.velocity *= 0.3f;
+            }
+
+            return;
+        }
+
+        if (Projectile.alpha == 0)
+        {
+            Projectile.alpha = 255;
+            SoundEngine.PlaySound(SoundID.Grab, hand);
+            for (var i = 0; i < 14; i++)
+            {
+                var out_ = MathHelper.TwoPi * i / 14f;
+                var spark = Dust.NewDustPerfect(hand, DustID.TreasureSparkle, out_.ToRotationVector2() * 2.6f);
+                spark.noGravity = true;
+            }
+        }
+
+        PokemonCatchSuccess();
     }
 
     /// <summary>
@@ -367,7 +465,8 @@ internal abstract class BasePkballProjectile : ModProjectile
             {
                 (float)ActionState.Catch => 1f,
                 (float)ActionState.Capture => 1f,
-                (float)ActionState.CaptureComplete => 1f - Projectile.alpha / 255f,
+                (float)ActionState.CaptureComplete => 1f,
+                (float)ActionState.Home => 1f - Projectile.alpha / 255f,
                 _ => 0f
             };
 
@@ -537,6 +636,7 @@ internal abstract class BasePkballProjectile : ModProjectile
 
         // Play sound effect
         SoundEngine.PlaySound(in TerramonSoundID.PkmnRecall);
+        ScreenWarp.Pull(target.Center, Math.Max(target.width, target.height) + 74f, 26, 1.5f);
 
         // Register as seen in the player's Pokedex
         var ownerPlayer = Main.player[Projectile.owner].Pokerraria();
@@ -573,6 +673,7 @@ internal abstract class BasePkballProjectile : ModProjectile
     {
         if (_capture == null) return;
         SoundEngine.PlaySound(in TerramonSoundID.CatchFail, Projectile.position);
+        ScreenWarp.Wave(Projectile.Center, 0.4f);
 
         // Burst open: a last bright flash that fades out
         _glowStrength = 1f;
@@ -616,11 +717,14 @@ internal abstract class BasePkballProjectile : ModProjectile
                 NPC.NewNPC(source, (int)Projectile.Center.X, (int)Projectile.Center.Y,
                     _capture.Type); // spawn a new NPC at the new position
             var newPoke = Main.npc[newNPC].Pokemon();
+            newPoke.ComeOut(Projectile.Center);
             newPoke.Data = _capture.Data;
             newPoke.NPC.spriteDirection = _capture.NPC.spriteDirection;
             newPoke.NPC.FindFrame();
             if (newPoke.Data.HP == 0)
                 newPoke.AfterFailedCatchWhileKnockedOut();
+            else
+                newPoke.AfterFailedCatch(Projectile.owner);
             //newPoke.isShimmer = capture.isShimmer;
             //newPoke.level = capture.level;
             //newPoke.catchAttempts = capture.catchAttempts + 1;
@@ -636,6 +740,7 @@ internal abstract class BasePkballProjectile : ModProjectile
         Throw,
         Catch,
         Capture,
-        CaptureComplete
+        CaptureComplete,
+        Home
     }
 }

@@ -1,5 +1,7 @@
 using Pokerraria.Content.Dusts;
+using Pokerraria.Content.GUI.Balloons;
 using Pokerraria.Content.GUI.TurnBased;
+using Pokerraria.Content.Scenes;
 using Pokerraria.Core.Battling;
 using Pokerraria.Core.Battling.BattlePackets;
 using Pokerraria.Core.Battling.BattlePackets.Messages;
@@ -14,7 +16,7 @@ namespace Pokerraria.Content.NPCs.Trainers;
 /// <summary>
 ///     Base class for NPC trainers (such as Gym Leaders) that the player can challenge to a turn-based battle.
 /// </summary>
-public abstract class TrainerNPC : ModNPC, IBattleProvider
+public abstract partial class TrainerNPC : ModNPC, IBattleProvider
 {
     /// <summary>
     ///     How far (in pixels) a player has to be for the trainer to count as left alone. 100 tiles.
@@ -61,6 +63,16 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     ///     <see cref="BattleAI" />). Gym Leaders do.
     /// </summary>
     public virtual bool SharpAI => false;
+
+    /// <summary>
+    ///     The music of a battle against this trainer, at the point the battle is in (or as it starts, with none).
+    /// </summary>
+    internal virtual BattleTrack ThemeFor(BattleField field) => BattleTrack.BattleTrainer;
+
+    /// <summary>
+    ///     What plays when the player wins.
+    /// </summary>
+    internal virtual BattleTrack Fanfare => BattleTrack.Victory;
 
     /// <summary>
     ///     The item given to the player the first time they defeat this trainer, or 0 for none.
@@ -124,6 +136,11 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     protected virtual bool CustomTextureFacesRight => false;
 
     /// <summary>
+    ///     Whether its texture, vanilla or its own, is drawn facing right.
+    /// </summary>
+    internal bool PictureFacesRight => CustomTexture != null && CustomTextureFacesRight;
+
+    /// <summary>
     ///     The whole-number scale <see cref="CustomTexture" /> is drawn at, so pixel art stays crisp.
     /// </summary>
     protected virtual int CustomTextureScale => 1;
@@ -171,6 +188,12 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     private const float PokemonDistance = 44f;
 
     /// <summary>
+    ///     The middle of the floor this trainer's battles are fought on, in the world, or null to fight right where they
+    ///     stand (see <see cref="BattleGround" />).
+    /// </summary>
+    internal virtual Vector2? Stage => null;
+
+    /// <summary>
     ///     How long (in ticks) a Pokémon takes to come out of its Poké Ball.
     /// </summary>
     private const int SendOutTicks = 18;
@@ -179,6 +202,12 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     private int _shownSlot = -1;
     private ushort _shownSpecies;
     private uint _sendOutStart;
+
+    /// <summary>
+    ///     It already took its Pokémon back, in a scene: nobody stands next to it until the battle is over.
+    /// </summary>
+    internal bool TookBack { get; set; }
+
     private uint _victoryUntil;
 
     /// <summary>
@@ -192,6 +221,12 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     ///     The highest level in this trainer's team, used for the prize money.
     /// </summary>
     public int HighestLevel => TeamSpec.Length == 0 ? 1 : TeamSpec.Max(s => s.Level);
+
+    /// <summary>
+    ///     The color that goes with this trainer: that of the type of its last Pokémon.
+    /// </summary>
+    internal Color SignatureColor
+        => TeamSpec.Length > 0 && Pokerraria.DatabaseV2.GetPokemon(TeamSpec[^1].ID) is { } schema ? schema.Types[0].GetColor() : BattlePaint.Lilac;
 
     public override void SetStaticDefaults()
     {
@@ -345,8 +380,9 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
         if (CustomTexture == null || CustomFrameCount <= 1)
             return;
 
-        // Throwing the ball when a Pokémon comes out, then the victory pose after beating the challenger
-        if (CustomThrowFrame >= 0 && _sendOutStart > 0 && Main.GameUpdateCount - _sendOutStart < ThrowPoseTicks)
+        // Throwing the ball when a Pokémon comes out (or holding it out for one to come back), then the victory pose after
+        // beating the challenger
+        if (CustomThrowFrame >= 0 && (_sendOutStart > 0 && Main.GameUpdateCount - _sendOutStart < ThrowPoseTicks || HoldsOutBall))
         {
             NPC.frame.Y = CustomThrowFrame * frameHeight;
             return;
@@ -443,10 +479,12 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     /// <summary>
     ///     Where the feet of this trainer's battle Pokémon are (world coordinates), on the ground in front of it.
     /// </summary>
-    private Vector2 BattlePokemonFeet
+    internal Vector2 BattlePokemonFeet
     {
         get
         {
+            if (BattleGround.PlaceOf(this) is { } place)
+                return place;
             var x = NPC.Center.X + NPC.direction * PokemonDistance;
             var feetY = NPC.Bottom.Y;
             var tileX = (int)(x / 16f);
@@ -469,6 +507,11 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     }
 
     /// <summary>
+    ///     The Pokémon this trainer has out in a battle, or null.
+    /// </summary>
+    internal PokemonData BattlePokemon => ActiveBattlePokemon(out _);
+
+    /// <summary>
     ///     The middle of this trainer's battle Pokémon (world coordinates), or null when it has none out. Used to aim
     ///     moves at it and to place the challenger's Pokémon in front of it.
     /// </summary>
@@ -489,7 +532,21 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
         }
 
         if (slot == _shownSlot && data.ID == _shownSpecies)
+        {
+            UpdateRecall(data);
             return;
+        }
+
+        // A scene is already telling how it comes in
+        if (Cinema.GymScenes.Playing && BattleClient?.Foe == TerramonPlayer.LocalPlayer)
+        {
+            (_shownSlot, _shownSpecies, _sendOutStart) = (slot, data.ID, 0);
+            return;
+        }
+
+        // The last one it has left comes out with a few words
+        if (_shownSlot >= 0 && BattleClient?.Foe is TerramonPlayer { Player: var rival } && rival.whoAmI == Main.myPlayer && _team.Length > 1 && _team.Count(mon => mon is { HP: > 0 }) == 1)
+            Talk.Bark(NPC, "LastPokemon", true, data.DisplayName);
 
         _shownSlot = slot;
         _shownSpecies = data.ID;
@@ -513,20 +570,22 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     {
         var data = ActiveBattlePokemon(out _);
         var schema = data?.Schema;
-        if (schema == null)
+        if (schema == null || TookBack)
             return;
 
         var feet = BattlePokemonFeet;
-        var hovering = PokemonEntityLoader.IDToNPCType?.TryGetValue(data.ID, out var npcType) == true &&
-                       ContentSamples.NpcsByNetId.TryGetValue(npcType, out var sample) && sample.noGravity;
+        var hovering = BattleGround.Hovers(data.ID);
         if (hovering)
-            feet.Y -= 18f + MathF.Sin((float)Main.timeForVisualEffects / 20f) * 3f;
+            feet.Y -= BattleGround.Height;
 
-        var light = Lighting.GetColor((int)(feet.X / 16f), (int)((feet.Y - 8f) / 16f));
+        var light = BattleStage.Lit(this, Lighting.GetColor((int)(feet.X / 16f), (int)((feet.Y - 8f) / 16f)));
         // The HP and status of the turn being shown (see BattlePlayback)
         var status = BattlePlayback.ShownStatus(data);
         var color = StatusVisuals.Tint(status, light);
         var fainted = BattlePlayback.ShownHP(data) == 0;
+        var recall = fainted ? RecallAge(data) : -1;
+        if (recall >= RecallTicks)
+            return;
         if (fainted)
             color = color.MultiplyRGB(new Color(150, 150, 170));
 
@@ -534,6 +593,17 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
         var sendOut = Math.Clamp((Main.GameUpdateCount - _sendOutStart) / (float)SendOutTicks, 0f, 1f);
         var grow = MathHelper.Lerp(0.15f, 1f, 1f - (1f - sendOut) * (1f - sendOut));
         color = Color.Lerp(Color.White, color, sendOut);
+
+        // Going back to it: all red, smaller and smaller along the light
+        var red = MathHelper.Clamp((recall - Lies - Reaches * 0.6f) / 6f, 0f, 1f);
+        if (red > 0f)
+        {
+            var gone = MathHelper.Clamp((recall - Lies - Reaches) / (float)Brought, 0f, 1f);
+            gone *= gone;
+            color = Color.Lerp(color, new Color(255, 70, 80), red);
+            grow *= MathHelper.Lerp(1f, 0.06f, gone);
+            feet = Vector2.Lerp(feet, Hand, gone);
+        }
 
         var effects = NPC.direction == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
         var position = (feet - screenPos).Floor();
@@ -544,21 +614,28 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
             PokemonAnimations.GetFrame(set, this, data.IsShiny, false, false, true,
                 status == NonVolatileStatus.Slp, fainted, out var texture, out var source, out var origin,
                 hovering);
-            spriteBatch.Draw(texture, position, source, color, 0f, origin, set.WorldScale * grow, effects, 0f);
+            for (var layer = 0; layer <= (red > 0f ? 2 : 0); layer++)
+                spriteBatch.Draw(texture, position, source, layer == 0 ? color : new Color(255, 60, 70, 0) * red, 0f, origin, set.WorldScale * grow, effects, 0f);
             height = source.Height * set.WorldScale * 0.6f;
         }
         else if (PokemonAnimations.TryGetSheetFrame(data.ID, data.IsShiny, out var sheet, out var frame))
         {
-            spriteBatch.Draw(sheet, position, frame, color, 0f, new Vector2(frame.Width / 2f, frame.Height), grow,
-                effects, 0f);
+            for (var layer = 0; layer <= (red > 0f ? 2 : 0); layer++)
+                spriteBatch.Draw(sheet, position, frame, layer == 0 ? color : new Color(255, 60, 70, 0) * red, 0f, new Vector2(frame.Width / 2f, frame.Height), grow, effects, 0f);
             height = frame.Height;
+        }
+
+        if (recall >= Lies)
+        {
+            DrawRecall(spriteBatch, screenPos, feet - new Vector2(0f, height * 0.5f * grow), recall);
+            return;
         }
 
         if (sendOut < 1f)
             return;
         if (fainted)
             StatusVisuals.DrawDizzyStars(spriteBatch, feet - new Vector2(0f, height * 0.6f), screenPos, NPC.whoAmI);
-        else if (status == NonVolatileStatus.Slp)
+        else if (status == NonVolatileStatus.Slp && !BattleMood.Shows(this))
             StatusVisuals.DrawSleepZ(spriteBatch, feet - new Vector2(0f, height), screenPos, NPC.whoAmI);
     }
 
@@ -587,27 +664,6 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     }
 
     public override bool CanChat() => true;
-
-    public override string GetChat()
-    {
-        var player = Main.LocalPlayer;
-        if (!CanChallenge(player))
-            return Dialogue("Locked");
-        return player.GetModPlayer<GymPlayer>().Badges.Contains(Name)
-            ? Dialogue("Rematch")
-            : Dialogue("Greeting");
-    }
-
-    public override void SetChatButtons(ref string button, ref string button2)
-    {
-        button = Language.GetTextValue("Mods.Pokerraria.NPCs.Trainers.BattleButton");
-    }
-
-    public override void OnChatButtonClicked(bool firstButton, ref string shopName)
-    {
-        if (firstButton)
-            TryStartBattle(Main.LocalPlayer);
-    }
 
     private void TryStartBattle(Player player)
     {
@@ -645,8 +701,18 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
         Main.npcChatText = string.Empty;
 
         SoundEngine.PlaySound(in SoundID.MenuTick);
-        modPlayer.StartBattle(this);
+        Introduce(player, () =>
+        {
+            if (NPC.active && !player.dead && BattleClient.Foe == null && modPlayer.BattleClient is { Foe: null } && modPlayer.GetActivePokemon() != null)
+                modPlayer.StartBattle(this);
+        });
     }
+
+    /// <summary>
+    ///     What happens between accepting the challenge and the battle, on the challenger's client. It has to run
+    ///     <paramref name="fight" /> at the end.
+    /// </summary>
+    protected virtual void Introduce(Player player, Action fight) => fight();
 
     /// <summary>
     ///     Called on the winning player's client after they defeat this trainer.
@@ -661,12 +727,15 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
 
         _defeatedByLocalPlayer = true;
 
-        var firstWin = player.GetModPlayer<GymPlayer>().Badges.Add(Name);
+        // The first time in each world counts: whoever they are there never saw the player before
+        var gyms = player.GetModPlayer<GymPlayer>();
+        var firstWin = gyms.Badges.Add(Name) | gyms.WinHere(Name);
         var source = player.GetSource_GiftOrReward();
 
         if (firstWin)
         {
             Main.NewText($"{DisplayName.Value}: {Dialogue("Defeated")}", Color.Gold);
+            Talk.Say(NPC, Dialogue("Defeated"), true, 60 * 6);
             if (RewardItemType > 0)
                 player.QuickSpawnItem(source, RewardItemType);
             foreach (var (type, stack) in FirstWinRewards(player))
@@ -756,6 +825,7 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
     {
         // Heal up for the next challenger
         _team = [];
+        TookBack = false;
         _lonelyTimer = 0;
         _leaveTimer = LeaveDelayAfterBattle;
 
@@ -766,6 +836,7 @@ public abstract class TrainerNPC : ModNPC, IBattleProvider
             if (!_defeatedByLocalPlayer)
             {
                 _victoryUntil = Main.GameUpdateCount + VictoryPoseTicks;
+                Cheer(foe.Player);
                 OnLoss(foe.Player);
             }
             _defeatedByLocalPlayer = false;

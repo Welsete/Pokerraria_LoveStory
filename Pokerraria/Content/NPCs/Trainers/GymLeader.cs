@@ -1,3 +1,6 @@
+using Pokerraria.Content.Scenes;
+using Pokerraria.Core.Battling;
+
 namespace Pokerraria.Content.NPCs.Trainers;
 
 /// <summary>
@@ -12,6 +15,23 @@ public abstract class GymLeader : TrainerNPC
     protected abstract bool GateBossDefeated { get; }
 
     public override bool SharpAI => true;
+
+    internal override BattleTrack Fanfare => BattleTrack.VictoryLeader;
+
+    // It grows when the last one comes out, and again when that one is about to fall
+    internal override BattleTrack ThemeFor(BattleField field)
+    {
+        var side = field?.A?.Provider == this ? field.A : field?.B;
+        if (side?.ActivePokemon.Data is not { } last)
+            return BattleTrack.LeaderRise;
+        foreach (var mon in side.Team)
+        {
+            if (mon.Data != null && mon.Data != last && BattlePlayback.ShownHP(mon.Data) > 0)
+                return BattleTrack.LeaderRise;
+        }
+
+        return BattlePlayback.ShownHP(last) * 2 > BattlePlayback.ShownMaxHP(last) ? BattleTrack.LeaderAwake : BattleTrack.LeaderLast;
+    }
 
     /// <summary>
     ///     The item given (besides the badge) the first time this Gym Leader is beaten.

@@ -4,15 +4,65 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 
 ## Next
 
-- Battles: the HP bar goes down right when the move is seen hitting, instead of after the whole animation (or a fixed pause) is over.
-- 30 more moves with their own animation: Acid Spray, Belch, Bug Bite, Gunk Shot, Poison Fang, Sandstorm, Sludge Wave, Stealth Rock, Toxic Spikes, Wide Guard, Bounce, Brave Bird, Gust, Hurricane, Leech Life, Mirror Move, Sky Attack, String Shot, Tailwind, U-turn, Counter, Dream Eater, Final Gambit, Future Sight, Misty Terrain, Play Rough, Quick Guard, Seismic Toss, Storm Throw and Vital Throw.
-- 10 more moves with their own animation (Ground and Rock): Ancient Power, Dig, Drill Run, Earthquake, Fissure, Head Smash, Rollout, Sand Tomb, Spikes and Stone Edge.
-- The battle options menu has a story frame: a thin brass line, brass corners with an aurora gem and a small heart crest on top. The screens keep their original blue.
-- A Pokémon that dozes off while its trainer stands around (AFK) now shows the floating z's too.
-- Photosynthesis (Grass types) really heals in the sun now: 2 life a second by day on the surface, with a leafy sparkle while it works. It was being added at a point where the game threw it away.
+Best in a **new world**: the new hall of Brock's Gym and the cellar of its dungeon are built when the world is made. Worlds and characters from 0.5.0 keep working.
+
+### Battles
+
+- Battles have an opening: the world cracks where the foe stands, the night pours out of it, and a card shows the wild Pokémon, or you against the trainer. The day turns into a night of aurora while the battle lasts (new setting: Aurora Night in Battles).
+- New battle screen in the colors of the LoveStory: panels of night sky with a breath of aurora, brass trims, and a heart that beats faster when your Pokémon is about to faint. The plates slide in and show types, gender, EXP and the HP just lost. Each move shows its type, power, accuracy, PP and how effective it is, and a strip over the box says what a move, a Pokémon of your team or an item does.
+- The battle has its own place: a wide court, seen a little from above and made of the ground of the biome, so they no longer fight on slopes and holes. It has a spot for each trainer, big Pokémon stand further apart so they don't cover each other, and everyone is brighter at night and in caves. New setting: Battle Court.
+- The camera gets closer in battles and leans into the attacks. Hits have impacts, big numbers, streaks of light and a sound for how effective they are; the Pokémon stand on circles of light; a column of light comes with a Pokémon that enters or goes up a level; and there are banners for a win, a loss and a catch. Reduced Motion turns the movement down.
+- Battles have music of their own. Trainers get their theme, and Brock's changes with the battle: drums and horns for Geodude, the whole band when Onix comes out, faster and higher when the rocks start to fall. Winning has its music, and the badge has another. His empty gym is heard too.
+- Moves hit harder on the eyes: beams that come out of a circle with their type's emblem, tornadoes, lightning with branches, ground that breaks, explosions and jets (about 100 moves), and each of the 18 types leaves its own things in the air when it hits.
+- Moves that change stats, weather, terrain and status conditions can be told apart at a glance: each stat goes up or down in its own way, walls are panes of glass, terrains color the floor, snow piles up, spikes and rocks stay on the ground, and poison, burn, sleep, confusion, ice, seeds and the rest stay on whoever has them until they're gone.
+- The screen bends: a wave runs through the ground, the trees and the sky when a battle opens, at the strongest blows, at each jump of the crack in the sky and when a Pokémon evolves; the air trembles over fire and beams, and is pulled into a ball that catches. New setting: Screen Distortion.
+- Battles are faster: the HP bar goes down right when the move is seen hitting (its message no longer holds it up), messages stay as long as they take to read, and the pauses between moves are shorter. A normal turn takes a little over half the time it did. New setting: Battle Speed (Relaxed, Normal, Fast).
+- World weather in battles: a battle that starts in the rain, a sandstorm or a blizzard is fought in it. A move that changes the weather covers it for its turns, and then it's back. It can be turned off in the settings.
+- 40 more moves with their own animation: Acid Spray, Belch, Bug Bite, Gunk Shot, Poison Fang, Sandstorm, Sludge Wave, Stealth Rock, Toxic Spikes, Wide Guard, Bounce, Brave Bird, Gust, Hurricane, Leech Life, Mirror Move, Sky Attack, String Shot, Tailwind, U-turn, Counter, Dream Eater, Final Gambit, Future Sight, Misty Terrain, Play Rough, Quick Guard, Seismic Toss, Storm Throw, Vital Throw, Ancient Power, Dig, Drill Run, Earthquake, Fissure, Head Smash, Rollout, Sand Tomb, Spikes and Stone Edge.
+- When a ball fails, a wild Pokémon may run away, or get angry and start a battle. A caught one rolls back to you inside its ball. Fixed: Pokémon that broke free sometimes sank into the ground.
+
+### Brock's Gym
+
+- Brock's Gym is alive. Behind the arena there's a whole hall carved inside the mountain, with real depth: columns, stands and sunbeams move past each other as you walk, the fires light up one by one when you come in, and a crowd of Rock and Ground Pokémon jumps at every blow. New worlds get a bigger hall; in old ones the scenery fits the hall that's there, and the new one can be built from the test panel (F8). New setting: 3D Gym Scenery.
+- The rock around Brock's Gym holds the skeleton of a giant beast that goes all the way around the hall: you come in through its mouth, between two fires, past an old mural that can be read. New worlds have it. In old ones it can be built around the hall that's there from the test panel (F8, Gyms, Rebuild the hall): the dungeon, the chest and the way in stay as they are. In new worlds the gym is also closer to where you start.
+- The battle against Brock is told like a film. He shows you the arena, and when Geodude falls the mountain wakes up: the gate blows up and Onix comes out of the dark, runs around the hall and lands in front of you. Winning has its own ending, with the badge. Hold jump to skip. New setting: Gym Scenes.
+- Pressing the right key in time changes that battle: jump when Onix comes from below the ground, break the rocks it rains on you and send the biggest one back, and don't stop pushing when both meet head on. Doing well hurts Onix and cracks its armor. New setting: Keys in Time (Normal, Easy, Automatic).
+- Missing a key hurts for real: from a third to more than half of your Pokémon's HP, enough to knock it out, and being caught from below also costs the turn. On Easy it costs half of that and never knocks it out. If Onix wins the last one, your Pokémon brings a pillar down too.
+- Brock has more to say: about his gate, the bones in the rock, the sky at night, a name scratched off the wall... He knows if you lost to him before, if you already won, and if you bring his badge from another world.
+- When a Gym Leader's Pokémon falls, the leader calls it back to its ball and says something about it.
+- Brock's chest only opens after you beat him in that world, and gives one of each item.
+- The scenes of Brock's Gym play in full in each new world, even for someone who already has the badge.
+- Brock's dungeon (new worlds): a patch of cracked floor in the boulder corridor that a partner Pokémon that digs, or a very strong one, breaks open to a small cellar with a chest. It's optional.
+
+### The world and the story
+
+- The world doesn't stand still anymore. Leaves and petals ride the wind, gusts curl in the air, fireflies come out at night, light dances on the water and bubbles come up from under it, each biome has its own things in the air, and in dark caves something looks back at you. In a storm lightning strikes behind the mountains, and now and then a tornado passes far away.
+- Pokémon live in it too: flocks cross the sky depending on the hour, the biome and the weather, schools of fish swim in deep water, and every Pokémon lets out a little of its own type (embers, drops, leaves, sparks...). Once in a very long while, one of the legendary ones flies by, far away. New setting: Living World (Full, Light, Off).
+- The night the sky cracks: after reading the page "Crack in the sky", the next clear night lights up in green and purple and a crack opens in the sky, in front of the mountains. It comes back on some nights. Each world has its own sky.
+- Echoes: near the places of the diary's pages, a hooded figure made of light is seen for a few seconds, once.
+- Story scenes: short videos that play when a diary page is read for the first time. The first one is a draft of the prologue. Hold Space to skip; they can be watched again in the journal and turned off in the settings.
+- The mod's characters speak in balloons, with their face, their name and the options below, and the camera gets a little closer. They also greet you when you pass by, and trainers say something when a battle starts, when they send their last Pokémon and when it's over. New setting: Speech Balloons.
 - The journal's pages are written in an old book's lettering (IM Fell English), in ink on the paper.
-- Battles: the "Click to skip" hint while a turn plays is now a pulsing gold-framed button, easier to notice.
+
+### Pokédex and the rest
+
+- The Pokédex is a window of night sky now. Each Pokémon you obtain lights up a star, families that are complete are tied together, and the whole Pokédex draws a heart in the sky. A Pokémon's page shows it alive in the place where it lives, with a scene for each biome (click a habitat to go there), its evolutions with the level or the item each one takes, abilities, stats and moves. Yours, the shiny one and the world's are tabs, and types are picked from a tray.
+- Photosynthesis (Grass types) really heals in the sun now: 2 life a second by day on the surface, with a leafy sparkle while it works. It was being added at a point where the game threw it away.
+- A Pokémon that dozes off while its trainer stands around (AFK) now shows the floating z's too.
+- Running from a wild Pokémon now says that you got away, and using an item is told in the battle's box.
+- Test panel (F8): tools are in groups with a search, there's a switch for Pokémon to always obey, and "God Mode" is written the right way.
+
+### Fixed
+
+- Stat changes in battle never showed on the screen, and trainers didn't take them into account when choosing a move. Accuracy and evasion show too.
+- In a battle, your Pokémon could be hidden behind your character.
+- The level, EXP and max HP changed before their message in a battle, and moves that can't miss said "Accuracy 0".
+- When a Pokémon that ignored its orders knocked the foe out with a move of its own, the battle went on and asked for another move. It also doesn't use Struggle by itself anymore.
+- A hit that was endured (Sturdy, Endure, Focus Sash) was only seen landing after the message about it.
+- In some hilly worlds the Pokémon League wasn't built.
+- Snowscape had no message in battle, and the dungeon chest gave a single Oran and Sitrus Berry instead of the full amount.
 - Brock's dungeon chest: it only counts as used once you take something out of it, so dying to its trap before taking anything doesn't lose the loot.
+- A silent error each time a world was entered.
 
 ## 0.5.0
 

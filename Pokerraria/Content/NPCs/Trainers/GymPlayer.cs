@@ -14,6 +14,34 @@ public class GymPlayer : ModPlayer
     /// </summary>
     public HashSet<string> Badges { get; } = [];
 
+    // The worlds each trainer was beaten in, and those where this player lost to them, as "world|name"
+    private readonly HashSet<string> _wonIn = [], _lostIn = [];
+
+    private static string Here(string name) => $"{Main.ActiveWorldFileData?.UniqueId}|{name}";
+
+    /// <summary>
+    ///     Whether this player beat a trainer in the world they are in. Badges go along to every world; this doesn't, so
+    ///     each one has its scenes and its rewards again.
+    /// </summary>
+    public bool HasWonHere(string name) => _wonIn.Contains(Here(name));
+
+    /// <summary>
+    ///     This player beat a trainer in this world.
+    /// </summary>
+    /// <returns>Whether it's the first time here.</returns>
+    public bool WinHere(string name) => _wonIn.Add(Here(name));
+
+    /// <summary>
+    ///     Whether this player lost to a trainer in the world they are in.
+    /// </summary>
+    public bool HasLostHere(string name) => _lostIn.Contains(Here(name));
+
+    /// <summary>
+    ///     This player lost to a trainer in this world.
+    /// </summary>
+    /// <returns>Whether it's the first time here.</returns>
+    public bool LoseHere(string name) => _lostIn.Add(Here(name));
+
     /// <summary>
     ///     How many opponents of the current Elite Four run have been beaten (0 = no run going, 4 = only the
     ///     Champion left). Not saved: leaving the world ends the run, as does losing a battle.
@@ -51,6 +79,8 @@ public class GymPlayer : ModPlayer
     public void ResetLeague()
     {
         Badges.Clear();
+        _wonIn.Clear();
+        _lostIn.Clear();
         HallOfFame.Clear();
         LeagueRunProgress = 0;
         CancelScheduledSpawn();
@@ -71,17 +101,17 @@ public class GymPlayer : ModPlayer
 
     public override void SyncPlayer(int toWho, int fromWho, bool newPlayer)
     {
-        Mod.SendPacket(new LevelCapRpc((byte)Player.whoAmI, (byte)LevelCap.Compute(Player)), toWho, fromWho);
+        Mod.SendPacket(new LevelCapRpc((byte)Player.whoAmI, (byte)LevelCap.Of(Player)), toWho, fromWho);
     }
 
     public override void CopyClientState(ModPlayer targetCopy)
     {
-        ((GymPlayer)targetCopy).SyncedLevelCap = LevelCap.Compute(Player);
+        ((GymPlayer)targetCopy).SyncedLevelCap = LevelCap.Of(Player);
     }
 
     public override void SendClientChanges(ModPlayer clientPlayer)
     {
-        var cap = LevelCap.Compute(Player);
+        var cap = LevelCap.Of(Player);
         if (((GymPlayer)clientPlayer).SyncedLevelCap != cap)
             Mod.SendPacket(new LevelCapRpc((byte)Player.whoAmI, (byte)cap), -1, Main.myPlayer, true);
     }
@@ -89,6 +119,8 @@ public class GymPlayer : ModPlayer
     public override void SaveData(TagCompound tag)
     {
         tag["badges"] = Badges.ToList();
+        tag["wonIn"] = _wonIn.ToList();
+        tag["lostIn"] = _lostIn.ToList();
         if (HallOfFame.Count > 0)
         {
             tag["hallOfFame"] = HallOfFame
@@ -106,6 +138,14 @@ public class GymPlayer : ModPlayer
         Badges.Clear();
         foreach (var badge in tag.GetList<string>("badges"))
             Badges.Add(badge);
+
+        _wonIn.Clear();
+        foreach (var won in tag.GetList<string>("wonIn"))
+            _wonIn.Add(won);
+
+        _lostIn.Clear();
+        foreach (var lost in tag.GetList<string>("lostIn"))
+            _lostIn.Add(lost);
 
         HallOfFame.Clear();
         foreach (var entry in tag.GetList<TagCompound>("hallOfFame"))

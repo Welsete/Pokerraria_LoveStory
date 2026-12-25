@@ -1,4 +1,5 @@
 using Pokerraria.Content.NPCs.Trainers;
+using Pokerraria.Content.Tiles.Gym;
 using Terraria.DataStructures;
 using Terraria.IO;
 using Terraria.Localization;
@@ -45,6 +46,27 @@ public class BrockGymSystem : ModSystem
         ? BrockDungeon.Area(SurfaceEntrance.X, Interior.Bottom)
         : Rectangle.Empty;
 
+    /// <summary>
+    ///     How many tiles of the inside, from the left, are the low gallery people come in through. The arena opens after it.
+    ///     Halls from before 0.6 have none.
+    /// </summary>
+    public static int Gallery { get; internal set; }
+
+    /// <summary>
+    ///     The inside without its gallery: where the mountain is seen behind (see <see cref="Depth.GymDepth" />).
+    /// </summary>
+    public static Rectangle Arena => new(Interior.X + Gallery, Interior.Y, Interior.Width - Gallery, Interior.Height);
+
+    /// <summary>
+    ///     Whether the rock with the giant skeleton goes around the hall. Halls from before 0.6 have plain brick walls.
+    /// </summary>
+    public static bool HasFrame { get; internal set; }
+
+    /// <summary>
+    ///     The tiles of that rock, hall included (see <see cref="GymPicture" />), or empty if this hall has none.
+    /// </summary>
+    public static Rectangle Frame => HasFrame ? new Rectangle(Interior.X - GymPicture.InsideX, Interior.Y - GymPicture.InsideY, GymPicture.Wide, GymPicture.Tall) : Rectangle.Empty;
+
     // Whether a player was inside last time we looked, so Brock only shows up when someone walks in
     private static bool _occupied;
     private static int _checkTimer;
@@ -65,6 +87,8 @@ public class BrockGymSystem : ModSystem
         LeaderSpot = Point.Zero;
         SurfaceEntrance = Point.Zero;
         HasDungeon = false;
+        HasFrame = false;
+        Gallery = 0;
         _occupied = false;
     }
 
@@ -75,7 +99,7 @@ public class BrockGymSystem : ModSystem
         tag["brockGym"] = new[]
         {
             Interior.X, Interior.Y, Interior.Width, Interior.Height, LeaderSpot.X, LeaderSpot.Y, SurfaceEntrance.X,
-            SurfaceEntrance.Y, HasDungeon ? 1 : 0
+            SurfaceEntrance.Y, HasDungeon ? 1 : 0, Gallery, HasFrame ? 1 : 0
         };
     }
 
@@ -87,6 +111,8 @@ public class BrockGymSystem : ModSystem
             LeaderSpot = new Point(data[4], data[5]);
             SurfaceEntrance = data.Length >= 8 ? new Point(data[6], data[7]) : Point.Zero;
             HasDungeon = data.Length >= 9 && data[8] == 1;
+            Gallery = data.Length >= 10 ? data[9] : 0;
+            HasFrame = data.Length >= 11 && data[10] == 1;
         }
     }
 
@@ -101,6 +127,8 @@ public class BrockGymSystem : ModSystem
         writer.Write(SurfaceEntrance.X);
         writer.Write(SurfaceEntrance.Y);
         writer.Write(HasDungeon);
+        writer.Write((byte)Gallery);
+        writer.Write(HasFrame);
     }
 
     public override void NetReceive(BinaryReader reader)
@@ -109,6 +137,8 @@ public class BrockGymSystem : ModSystem
         LeaderSpot = new Point(reader.ReadInt32(), reader.ReadInt32());
         SurfaceEntrance = new Point(reader.ReadInt32(), reader.ReadInt32());
         HasDungeon = reader.ReadBoolean();
+        Gallery = reader.ReadByte();
+        HasFrame = reader.ReadBoolean();
     }
 
     public override void PostUpdateWorld()
@@ -235,53 +265,71 @@ public class BrockGymPass(string name, float loadWeight) : GenPass(name, loadWei
 
 public static class BrockGymBuilder
 {
-    // Outer size, shell included
-    public const int Width = 62;
-    public const int Height = 26;
+    // Size of the hall: 96 x 40 tiles inside, tall enough for the mountain behind it to be seen whole
+    public const int Width = 100;
+    public const int Height = 45;
     private const int Shell = 2;
+
+    // How much more rock there is over the hall, under it and at its right. At its left is the dungeon
+    public const int Over = GymPicture.InsideY - Shell;
+    public const int Under = GymPicture.Tall - Height - Over;
+    public const int Beside = GymPicture.Wide - Width;
+
+    private const int GalleryLength = 14;
+    private const int GalleryHeight = 8;
     private static readonly int EntranceGap = BrockDungeon.Length; // The dungeon between the rope shaft and the left door
-    private const int StageHeight = 3;
     private const int RopeAbove = 2; // How many rope tiles stick out of the shrine's floor at the entrance
     private const int ShrineHalf = 8; // Half width of the entrance shrine's floor and pillars
 
     private const byte NoPaint = 0;
 
-    // Lantern styles of TileID.HangingLanterns
-    private const int ChainLantern = 0;
-    private const int BrassLantern = 1;
-
     private const int GrayPressurePlate = 2; // Pressed by players only
 
     /// <summary>
     ///     Tries random spots underground, a short walk from spawn, and builds the gym in the first that fits. If
-    ///     nothing fits, the rules are loosened step by step (farther away, more open caves, more liquid around) so
-    ///     every world still gets its gym.
+    ///     nothing fits, the rules are loosened step by step (farther away, more open caves, small structures and then
+    ///     the odd chest in the way) so every world still gets its gym.
     /// </summary>
     public static bool TryPlaceNearSpawn()
     {
-        (int MaxOffset, int SolidPercent, bool StrictStructures)[] tiers =
+        (int MaxOffset, int SolidPercent, bool StrictStructures, bool OverChests)[] tiers =
         [
-            (200, 45, true),
-            (350, 30, true),
-            (500, 15, true),
-            (Main.maxTilesX / 2, 0, false)
+            (200, 45, true, false),
+            (350, 30, true, false),
+            (500, 15, true, false),
+            (800, 15, true, false),
+            (800, 0, false, false),
+            (800, 0, false, true),
+            (Main.maxTilesX / 2, 0, false, true)
         ];
 
-        var minDepth = (int)Main.worldSurface + 15;
+        // The hall is tall: it starts a little over the caverns, so its floor isn't too far down
+        var minDepth = (int)Main.worldSurface - 4 + Over;
         // Not too deep: the rope from the surface down to the dungeon should be a climb, not a fall of hundreds of tiles
         var maxDepth = Math.Max(minDepth + 10, Math.Min((int)Main.rockLayer + 60, minDepth + 60));
-        foreach (var (maxOffset, solidPercent, strictStructures) in tiers)
+        // The same as any structure of the game, and the crystals that grow in caves
+        var replaceable = (bool[])TileID.Sets.GeneralPlacementTiles.Clone();
+        replaceable[TileID.Heart] = replaceable[TileID.ManaCrystal] = true;
+        foreach (var (maxOffset, solidPercent, strictStructures, overChests) in tiers)
         {
             for (var attempt = 0; attempt < 1500; attempt++)
             {
                 var offset = WorldGen.genRand.Next(50, Math.Max(51, maxOffset));
                 var left = Main.spawnTileX + (WorldGen.genRand.NextBool() ? offset : -offset - Width);
                 var top = WorldGen.genRand.Next(minDepth, maxDepth);
-                if (!CanPlace(left, top, solidPercent, strictStructures))
+                if (!CanPlace(left, top, solidPercent, strictStructures ? replaceable : null, overChests))
                     continue;
 
+                var parts = Parts(left, top);
+                for (var i = 0; i < Main.maxChests; i++)
+                {
+                    if (Main.chest[i] is { } chest && parts.Any(part => part.Contains(chest.x, chest.y)))
+                        Main.chest[i] = null;
+                }
+
                 Build(left, top);
-                GenVars.structures?.AddProtectedStructure(Footprint(left, top), 4);
+                foreach (var part in parts)
+                    GenVars.structures?.AddProtectedStructure(part, 4);
                 GenVars.structures?.AddProtectedStructure(
                     BrockDigSite.Area(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.SurfaceEntrance.Y), 2);
                 Pokerraria.Instance.Logger.Info(
@@ -293,32 +341,37 @@ public static class BrockGymBuilder
         return false;
     }
 
-    private static Rectangle Footprint(int left, int top)
+    // The hall with the rock around it, and the dungeon next to it. Neither is as tall as the other
+    private static Rectangle[] Parts(int left, int top)
     {
-        // The dungeon reaches higher and lower than the hall
-        var floorY = top + Height - 1 - Shell;
-        var dungeon = BrockDungeon.Area(left - EntranceGap, floorY);
-        var hall = new Rectangle(left - EntranceGap - 4, top - 2, Width + EntranceGap + 8, Height + 4);
-        return Rectangle.Union(hall, new Rectangle(dungeon.X - 1, dungeon.Y - 2, dungeon.Width + 2, dungeon.Height + 4));
+        var dungeon = BrockDungeon.Area(left - EntranceGap, top + Height - 1 - Shell);
+        return
+        [
+            new Rectangle(left - 1, top - Over - 2, Width + Beside + 3, Height + Over + Under + 4),
+            new Rectangle(dungeon.X - 4, dungeon.Y - 2, left - dungeon.X + 4, dungeon.Height + 4)
+        ];
     }
 
-    private static bool CanPlace(int left, int top, int solidPercent, bool strictStructures)
+    private static Rectangle Footprint(int left, int top) => Parts(left, top).Aggregate(Rectangle.Union);
+
+    // With what it can take the place of, it stays away from other structures. Without it, only from what would be missed
+    private static bool CanPlace(int left, int top, int solidPercent, bool[] replaceable, bool overChests)
     {
         var area = Footprint(left, top);
         if (area.Left < 100 || area.Right > Main.maxTilesX - 100 || area.Bottom > Main.UnderworldLayer - 20)
             return false;
         if (Math.Abs(left + Width / 2 - Main.dungeonX) < 200)
             return false;
-        if (strictStructures && GenVars.structures != null && !GenVars.structures.CanPlace(area))
+        var parts = Parts(left, top);
+        if (replaceable != null && GenVars.structures != null && parts.Any(part => !GenVars.structures.CanPlace(part, replaceable)))
             return false;
 
-        // The shell is solid, so liquid can only get in through the tunnel and the rope shaft: keep those dry.
+        // The hall and the dungeon are closed by solid stone, so liquid can only get in through the rope shaft: keep it dry.
         // Liquid inside the footprint itself is drained when building.
         var shaftX = left - EntranceGap;
-        for (var x = shaftX - 4; x <= left + 2; x++)
+        for (var x = shaftX - 4; x <= shaftX + 4; x++)
         {
-            var fromY = x <= shaftX + 4 ? (int)(Main.worldSurface * 0.35) : top + Height - 9;
-            for (var y = fromY; y < top + Height + 2; y++)
+            for (var y = (int)(Main.worldSurface * 0.35); y < parts[1].Top + 4; y++)
             {
                 if (Main.tile[x, y].LiquidAmount > 0)
                     return false;
@@ -326,24 +379,28 @@ public static class BrockGymBuilder
         }
 
         // Mostly buried in natural ground (a cave running through it is fine), with nothing built in the way
-        var solid = 0;
-        for (var x = area.Left; x < area.Right; x++)
+        int solid = 0, all = 0;
+        foreach (var part in parts)
         {
-            for (var y = area.Top; y < area.Bottom; y++)
+            all += part.Width * part.Height;
+            for (var x = part.Left; x < part.Right; x++)
             {
-                var tile = Main.tile[x, y];
-                if (!tile.HasTile)
-                    continue;
-                if (TileID.Sets.BasicChest[tile.TileType] || tile.TileType is TileID.LihzahrdBrick
-                        or TileID.BlueDungeonBrick or TileID.GreenDungeonBrick or TileID.PinkDungeonBrick
-                        or TileID.Hive or TileID.LivingWood)
-                    return false;
-                if (Main.tileSolid[tile.TileType])
-                    solid++;
+                for (var y = part.Top; y < part.Bottom; y++)
+                {
+                    var tile = Main.tile[x, y];
+                    if (!tile.HasTile)
+                        continue;
+                    if ((TileID.Sets.BasicChest[tile.TileType] && !overChests) || tile.TileType is TileID.LihzahrdBrick
+                            or TileID.BlueDungeonBrick or TileID.GreenDungeonBrick or TileID.PinkDungeonBrick
+                            or TileID.Hive or TileID.LivingWood or TileID.SandstoneBrick)
+                        return false;
+                    if (Main.tileSolid[tile.TileType])
+                        solid++;
+                }
             }
         }
 
-        return solid * 100 >= area.Width * area.Height * solidPercent;
+        return solid * 100 >= all * solidPercent;
     }
 
     /// <summary>
@@ -364,10 +421,48 @@ public static class BrockGymBuilder
             ProtectedAreas.Bypass = bypass;
         }
 
-        Protect(left, top, BrockGymSystem.SurfaceEntrance);
+        Protect(BrockGymSystem.Frame, BrockGymSystem.SurfaceEntrance);
     }
 
-    private static void BuildHall(int left, int top)
+    /// <summary>
+    ///     Puts the hall up again where it already is, as it's built today. The dungeon, its chest and the way in stay as
+    ///     they are: the floor and the door on that side don't move.
+    /// </summary>
+    /// <returns>False when this world has no gym, or there's no room for today's.</returns>
+    public static bool Rebuild()
+    {
+        if (!BrockGymSystem.Exists)
+            return false;
+        var left = BrockGymSystem.Interior.X - Shell;
+        var top = BrockGymSystem.Interior.Bottom + Shell + 1 - Height;
+        if (!WorldGen.InWorld(left, top - Over, 45) || !WorldGen.InWorld(left + Width + Beside, top + Height + Under, 45))
+            return false;
+        var area = new Rectangle(left, top - Over, GymPicture.Wide, GymPicture.Tall);
+        if (Main.chest.Any(chest => chest != null && area.Contains(chest.x, chest.y)))
+            return false;
+        // What some pieces of furniture keep apart from their tiles goes with them
+        foreach (var piece in TileEntity.ByPosition.Values.Where(piece => area.Contains(piece.Position.X, piece.Position.Y)).ToArray())
+        {
+            TileEntity.ByID.Remove(piece.ID);
+            TileEntity.ByPosition.Remove(piece.Position);
+        }
+
+        var bypass = ProtectedAreas.Bypass;
+        ProtectedAreas.Bypass = true;
+        try
+        {
+            BuildHall(left, top, false);
+        }
+        finally
+        {
+            ProtectedAreas.Bypass = bypass;
+        }
+
+        Protect(BrockGymSystem.Frame, BrockGymSystem.SurfaceEntrance);
+        return true;
+    }
+
+    private static void BuildHall(int left, int top, bool wayIn = true)
     {
         var right = left + Width - 1;
         var bottom = top + Height - 1;
@@ -375,51 +470,29 @@ public static class BrockGymBuilder
         var inLeft = left + Shell;
         var inRight = right - Shell;
         var ceilingY = top + Shell;
-        var centerLeft = left + 17;
-        var centerRight = right - 17;
-        var stageLeft = centerRight + 2;
-        var stageTop = floorY - StageHeight;
-
-        // Shell: gray brick outside, a layer of stone slab inside, hollow in the middle
-        for (var x = left; x <= right; x++)
-        {
-            for (var y = top; y <= bottom; y++)
-            {
-                var tile = Main.tile[x, y];
-                tile.ClearEverything();
-                var inside = x >= inLeft && x <= inRight && y >= ceilingY && y < floorY;
-                if (inside)
-                    continue;
-                var outer = x == left || x == right || y == top || y == bottom;
-                PlaceBlock(x, y, outer ? TileID.GrayBrick : TileID.StoneSlab);
-            }
-        }
-
-        // The side halls have a lower ceiling than the arena, and the outer corners are sloped
-        for (var x = inLeft; x <= inRight; x++)
-        {
-            var sideHall = x < centerLeft || x > centerRight;
-            var ceiling = ceilingY + (sideHall ? 3 : 0) + Math.Max(0, 3 - Math.Min(x - inLeft, inRight - x));
-            for (var y = ceilingY; y < ceiling; y++)
-                PlaceBlock(x, y, y == ceiling - 1 ? TileID.GrayBrick : TileID.StoneSlab);
-        }
-
-        BuildWalls(inLeft, inRight, ceilingY, floorY, centerLeft, centerRight);
-        BuildArenaFloor(centerLeft - 3, stageLeft - 1, floorY);
-
-        // Brock's raised stage: gray brick with a stone slab top (low enough to jump onto)
-        for (var x = stageLeft; x <= inRight; x++)
-        {
-            for (var y = stageTop; y < floorY; y++)
-                PlaceBlock(x, y, y == stageTop ? TileID.StoneSlab : TileID.GrayBrick);
-        }
-
+        var arenaLeft = inLeft + GalleryLength;
+        var middle = (arenaLeft + inRight + 1) / 2;
 
         BrockGymSystem.Interior = new Rectangle(inLeft, ceilingY, inRight - inLeft + 1, floorY - ceilingY);
-        BrockGymSystem.LeaderSpot = new Point(inRight - 6, stageTop);
+        BrockGymSystem.Gallery = GalleryLength;
+        BrockGymSystem.HasFrame = true;
+        BuildRock(arenaLeft, floorY);
+        BuildWalls(arenaLeft, inRight, ceilingY, floorY, middle);
+
+        // Right in front of the great gate
+        BrockGymSystem.LeaderSpot = new Point(middle + 9, floorY);
 
         // The hall itself is done: a failing detail below shouldn't cost the whole gym
-        TryStep("doors", () => BuildDoors(left, right, floorY, stageTop));
+        TryStep("doors", () => BuildDoors(left, right, floorY));
+        TryStep("mural", () => BuildMural(middle - 15, ceilingY + 10));
+        TryStep("wall of the challengers", PlaceChallengers);
+        if (!wayIn)
+        {
+            var hall = BrockGymSystem.Frame;
+            WorldGen.RangeFrame(hall.Left - 1, hall.Top - 1, hall.Right + 1, hall.Bottom + 1);
+            return;
+        }
+
         BrockGymSystem.HasDungeon = false;
         TryStep("dungeon", () =>
         {
@@ -427,28 +500,75 @@ public static class BrockGymBuilder
             BrockGymSystem.HasDungeon = true;
         });
         TryStep("entrance", () => BuildEntrance(left, floorY));
-        TryStep("mural", () => BuildMural((centerLeft + centerRight) / 2 - 15, ceilingY + 1));
-        TryStep("decorations",
-            () => Decorate(inLeft, inRight, ceilingY, floorY, centerLeft, centerRight, stageLeft, stageTop));
 
         var footprint = Footprint(left, top);
         WorldGen.RangeFrame(footprint.Left, footprint.Top, footprint.Right, footprint.Bottom);
 
-        // After framing, so the boulders stay up in the ceiling until a trap drops them
-        TryStep("traps", () => BuildTraps(left, ceilingY, floorY, centerLeft, centerRight));
+        TryStep("traps", () => BuildTraps(left, floorY));
         if (BrockGymSystem.HasDungeon)
             TryStep("dungeon traps", () => BrockDungeon.BuildTraps(left - EntranceGap, floorY));
         BrockDungeonDarts.Reset();
     }
 
     /// <summary>
-    ///     Traps on the way to Brock: a dart trap behind whoever comes down the rope, and two boulders set in the arena's
-    ///     ceiling that drop when someone steps on the pressure plates under them. All wired with red wire, like the
-    ///     traps of Terraria's caves.
+    ///     The rock around the hall, with the gallery people come in through and the way out at the other end. At its sides it
+    ///     breaks into the ground around it little by little.
     /// </summary>
-    private static void BuildTraps(int left, int ceilingY, int floorY, int centerLeft, int centerRight)
+    private static void BuildRock(int arenaLeft, int floorY)
     {
-        // Dart trap at the far end of the entrance tunnel, shooting at the door
+        var (rock, wall) = ((ushort)ModContent.TileType<GymRock>(), (ushort)ModContent.WallType<GymWall>());
+        var (frame, inside) = (BrockGymSystem.Frame, BrockGymSystem.Interior);
+        for (var x = frame.Left; x < frame.Right; x++)
+        {
+            for (var y = frame.Top; y < frame.Bottom; y++)
+            {
+                var tile = Main.tile[x, y];
+                var arena = x >= arenaLeft && x < inside.Right && y >= inside.Top && y < floorY;
+                var gallery = x >= inside.Left && x < arenaLeft && y >= floorY - GalleryHeight && y < floorY;
+                var doorway = (x < inside.Left || x >= inside.Right) && y >= floorY - 3 && y < floorY;
+                if (arena || gallery || doorway)
+                {
+                    tile.ClearEverything();
+                    if (!arena)
+                        tile.WallType = wall;
+                    continue;
+                }
+
+                var edge = Math.Min(Math.Min(frame.Right - 1 - x, y - frame.Top), frame.Bottom - 1 - y);
+                if (edge < 2 && tile.HasTile && Main.tileSolid[tile.TileType] && !Main.tileFrameImportant[tile.TileType] && !Main.tileSand[tile.TileType] && WorldGen.genRand.Next(10) < (edge == 0 ? 7 : 3))
+                {
+                    tile.LiquidAmount = 0;
+                    continue;
+                }
+
+                tile.ClearEverything();
+                PlaceBlock(x, y, rock);
+            }
+        }
+    }
+
+    // What there is to read on the wall of the gallery
+    private static void PlaceChallengers()
+    {
+        var type = (ushort)ModContent.TileType<GymMural>();
+        for (var dx = 0; dx < GymMural.Wide; dx++)
+        {
+            for (var dy = 0; dy < GymMural.Tall; dy++)
+            {
+                var tile = Main.tile[BrockGymSystem.Frame.X + GymMural.X + dx, BrockGymSystem.Frame.Y + GymMural.Y + dy];
+                tile.HasTile = true;
+                tile.TileType = type;
+                (tile.TileFrameX, tile.TileFrameY) = ((short)(dx * 18), (short)(dy * 18));
+            }
+        }
+    }
+
+    /// <summary>
+    ///     A dart trap behind whoever comes down the rope, wired with red wire like the traps of Terraria's caves.
+    /// </summary>
+    private static void BuildTraps(int left, int floorY)
+    {
+        // At the far end of the entrance tunnel, shooting at the door
         var shaftX = left - EntranceGap;
         var dartX = shaftX - 1;
         var dart = Main.tile[dartX, floorY - 2];
@@ -459,30 +579,6 @@ public static class BrockGymBuilder
         dart.TileFrameY = 0; // Dart trap
         PressurePlate(shaftX + 2, floorY - 1);
         Wire(shaftX + 2, floorY - 1, dartX, floorY - 2);
-
-        // Boulders in a hollow of the ceiling, with a plate a little before and after each one
-        var mid = (centerLeft + centerRight) / 2;
-        foreach (var bx in new[] { mid - 5, mid + 4 })
-        {
-            for (var dx = 0; dx < 2; dx++)
-            {
-                for (var dy = 0; dy < 2; dy++)
-                {
-                    var tile = Main.tile[bx + dx, ceilingY - 2 + dy];
-                    tile.ClearTile();
-                    tile.HasTile = true;
-                    tile.TileType = TileID.Boulder;
-                    tile.TileFrameX = (short)(dx * 18);
-                    tile.TileFrameY = (short)(dy * 18);
-                }
-            }
-
-            foreach (var px in new[] { bx - 2, bx + 3 })
-            {
-                PressurePlate(px, floorY - 1);
-                Wire(px, floorY - 1, bx, ceilingY - 1);
-            }
-        }
     }
 
     private static void PressurePlate(int x, int y)
@@ -512,14 +608,15 @@ public static class BrockGymBuilder
     /// <summary>
     ///     Makes the gym, its tunnel and its rope shaft unbreakable (see <see cref="ProtectedAreas" />).
     /// </summary>
-    private static void Protect(int left, int top, Point surfaceEntrance)
+    private static void Protect(Rectangle hall, Point surfaceEntrance)
     {
-        var floorY = top + Height - 1 - Shell;
+        var left = hall.X;
+        var floorY = BrockGymSystem.Interior.Bottom;
         // Older worlds have their shaft only a few tiles from the gym: go by where the rope really is
         var shaftX = surfaceEntrance != Point.Zero
             ? surfaceEntrance.X
             : left - (BrockGymSystem.HasDungeon ? EntranceGap : 6); // 6: the tunnel of the first versions
-        ProtectedAreas.Add(new Rectangle(left, top, Width, Height));
+        ProtectedAreas.Add(hall);
         if (BrockGymSystem.HasDungeon)
             ProtectedAreas.Add(BrockDungeon.Area(shaftX, floorY));
         else
@@ -538,9 +635,9 @@ public static class BrockGymBuilder
     {
         if (!BrockGymSystem.Exists)
             return;
+        // Halls have had more than one size
         var interior = BrockGymSystem.Interior;
-        var left = interior.X - Shell;
-        Protect(left, interior.Y - Shell, BrockGymSystem.SurfaceEntrance);
+        Protect(BrockGymSystem.HasFrame ? BrockGymSystem.Frame : new Rectangle(interior.X - Shell, interior.Y - Shell, interior.Width + Shell * 2, interior.Height + Shell * 2 + 1), BrockGymSystem.SurfaceEntrance);
 
         // The sign used to stand a few tiles right of the shaft
         var entrance = BrockGymSystem.SurfaceEntrance;
@@ -627,15 +724,15 @@ public static class BrockGymBuilder
     }
 
     /// <summary>
-    ///     Carved cave walls, stone slab and palladium column pillars, and a slab band under the ceiling.
+    ///     Carved cave walls, stone slab and palladium column pillars, and a slab band under the ceiling of the arena:
+    ///     they're only seen by those who leave the mountain behind it out.
     /// </summary>
-    private static void BuildWalls(int inLeft, int inRight, int ceilingY, int floorY, int centerLeft,
-        int centerRight)
+    private static void BuildWalls(int arenaLeft, int inRight, int ceilingY, int floorY, int middle)
     {
         var cave = WallByName("Cave8Unsafe", WallID.Stone);
         var dirt = WallByName("Cave6Unsafe", WallID.DirtUnsafe);
-        var pillars = new[] { inLeft + 7, centerLeft - 1, centerRight + 1, inRight - 7 };
-        for (var x = inLeft; x <= inRight; x++)
+        var pillars = new[] { arenaLeft + 3, middle - 24, middle + 24, inRight - 3 };
+        for (var x = arenaLeft; x <= inRight; x++)
         {
             for (var y = ceilingY; y < floorY; y++)
             {
@@ -651,22 +748,9 @@ public static class BrockGymBuilder
                     tile.WallType = WallID.PalladiumColumn;
                     tile.WallColor = PaintID.GrayPaint;
                 }
-                else if (y <= ceilingY + 3 && (x < centerLeft || x > centerRight) || y == ceilingY)
+                else if (y <= ceilingY + 2 || y == floorY - 9)
                     tile.WallType = WallID.StoneSlab;
             }
-        }
-    }
-
-    /// <summary>
-    ///     The middle of the arena: flat ground of mixed stone, stone slab and mud or dirt.
-    /// </summary>
-    private static void BuildArenaFloor(int from, int to, int floorY)
-    {
-        var mud = WorldGen.genRand.NextBool() ? TileID.Mud : TileID.Dirt;
-        for (var x = from; x <= to; x++)
-        {
-            var roll = WorldGen.genRand.Next(10);
-            PlaceBlock(x, floorY, roll < 6 ? TileID.Stone : roll < 8 ? TileID.StoneSlab : (ushort)mud);
         }
     }
 
@@ -728,69 +812,22 @@ public static class BrockGymBuilder
         return (white, PaintID.GrayPaint);
     }
 
-    private static void BuildDoors(int left, int right, int floorY, int stageTop)
+    // The look of a door that goes with the stone around it
+    private static int StoneDoor => ItemID.Search.TryGetId("StoneDoor", out var id) || ItemID.Search.TryGetId("GraniteDoor", out id) ? ContentSamples.ItemsByType[id].placeStyle : 0;
+
+    private static void BuildDoors(int left, int right, int floorY)
     {
-        foreach (var (x, outer, doorFloor) in new[] { (left + 1, left, floorY), (right - 1, right, stageTop) })
+        foreach (var (x, outer) in new[] { (left + 1, left), (right - 1, right) })
         {
-            for (var y = doorFloor - 3; y < doorFloor; y++)
+            for (var y = floorY - 3; y < floorY; y++)
             {
                 Main.tile[x, y].ClearTile();
                 Main.tile[outer, y].ClearTile();
             }
 
             // For doors, PlaceTile takes the bottom tile of the opening and builds the door upwards from it
-            WorldGen.PlaceTile(x, doorFloor - 1, TileID.ClosedDoor, true, true);
+            WorldGen.PlaceTile(x, floorY - 1, TileID.ClosedDoor, true, true, -1, StoneDoor);
         }
-    }
-
-    private static void Decorate(int inLeft, int inRight, int ceilingY, int floorY, int centerLeft, int centerRight,
-        int stageLeft, int stageTop)
-    {
-        // Brass and chain lanterns hanging on chains
-        var arenaMid = (centerLeft + centerRight) / 2;
-        foreach (var (x, length, style) in new[]
-                 {
-                     (centerLeft + 2, 4, BrassLantern), (arenaMid - 9, 2, ChainLantern),
-                     (arenaMid + 9, 2, ChainLantern), (centerRight - 2, 4, BrassLantern)
-                 })
-            HangLantern(x, ceilingY, length, style);
-        foreach (var x in new[] { inLeft + 4, inLeft + 11, inRight - 4 })
-            HangLantern(x, ceilingY + 3, 2, BrassLantern);
-
-        // Torches on the pillars
-        foreach (var x in new[] { inLeft + 7, centerLeft - 1, centerRight + 1, inRight - 7 })
-            WorldGen.PlaceTile(x, x > centerRight ? stageTop - 4 : floorY - 4, TileID.Torches, true, false, -1, 0);
-
-        // Weapon racks on the side walls
-        WorldGen.PlaceObject(inLeft + 2, floorY - 5, TileID.WeaponsRack2, true);
-        WorldGen.PlaceObject(inRight - 2, stageTop - 5, TileID.WeaponsRack2, true);
-
-        // Clay pots along the walls and on the stage
-        foreach (var x in new[] { inLeft + 1, inLeft + 9, inLeft + 13 })
-            WorldGen.PlaceTile(x, floorY - 1, TileID.Pots, true, false, -1, WorldGen.genRand.Next(4));
-        foreach (var x in new[] { inRight - 1, stageLeft + 1 })
-            WorldGen.PlaceTile(x, stageTop - 1, TileID.Pots, true, false, -1, WorldGen.genRand.Next(4));
-    }
-
-    /// <summary>
-    ///     A chain from the ceiling with a lantern at its end. If the lantern doesn't hold on the chain, it goes right
-    ///     under the ceiling instead.
-    /// </summary>
-    private static void HangLantern(int x, int ceilingY, int chainLength, int style)
-    {
-        for (var y = ceilingY; y < ceilingY + chainLength; y++)
-        {
-            var chain = Main.tile[x, y];
-            chain.HasTile = true;
-            chain.TileType = TileID.Chain;
-        }
-
-        if (WorldGen.PlaceObject(x, ceilingY + chainLength, TileID.HangingLanterns, true, style))
-            return;
-
-        for (var y = ceilingY; y < ceilingY + chainLength; y++)
-            Main.tile[x, y].ClearTile();
-        WorldGen.PlaceObject(x, ceilingY, TileID.HangingLanterns, true, style);
     }
 
     /// <summary>

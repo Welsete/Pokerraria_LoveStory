@@ -35,7 +35,6 @@ public class UILinkManager : ILoadable
     {
         RemovePage(TerramonPageID.Party);
         RemovePage(TerramonPageID.PC);
-        RemovePage(TerramonPageID.HubUI);
         RemovePage(TerramonPageID.Pokedex);
         RemovePage(TerramonPageID.HackySwitchPageLeft);
         RemovePage(TerramonPageID.HackySwitchPageRight);
@@ -307,22 +306,9 @@ public class UILinkManager : ILoadable
         };
     }
 
-    //most of the logic + positioning for this page is handled in HubUI as it requires vars we don't have access to
+    //the positions for this page are handled in HubUI, as it's the one that knows where it draws everything
     private static void SetupHubUIPage()
     {
-        //Add new page to control HubUI items
-        var hubPage = new UILinkPage();
-        
-        hubPage.OnSpecialInteracts  += () => PlayerInput.BuildCommand(Lang.misc[53].Value, false, PlayerInput.ProfileGamepadUI.KeyStatus["MouseLeft"]); //select
-
-        hubPage.LinkMap.Add(TerramonPointID.HubTab0, new UILinkPoint(TerramonPointID.HubTab0, true, -1, TerramonPointID.HubTab1, -1, TerramonPointID.PokedexMin));
-        hubPage.LinkMap.Add(TerramonPointID.HubTab1, new UILinkPoint(TerramonPointID.HubTab1, true, TerramonPointID.HubTab0, TerramonPointID.HubTab2, -1, -1));
-        hubPage.LinkMap.Add(TerramonPointID.HubTab2, new UILinkPoint(TerramonPointID.HubTab2, true, TerramonPointID.HubTab1, TerramonPointID.HubTab3, -1, -1));
-        hubPage.LinkMap.Add(TerramonPointID.HubTab3, new UILinkPoint(TerramonPointID.HubTab3, true, TerramonPointID.HubTab2, -1, -1, -1));
-        
-        UILinkPointNavigator.RegisterPage(hubPage, TerramonPageID.HubUI);
-        
-
         //Add new page to control Pokédex items
         var pokedexPage = new UILinkPage();
         pokedexPage.PageOnLeft = TerramonPageID.HackySwitchPageLeft;
@@ -333,23 +319,48 @@ public class UILinkManager : ILoadable
                                                  + PlayerInput.BuildCommand(Lang.misc[53].Value, false, PlayerInput.ProfileGamepadUI.KeyStatus["MouseLeft"]); //select
 
         for (int i = TerramonPointID.PokedexMin; i <= TerramonPointID.PokedexMax; i++)
-            pokedexPage.LinkMap.Add(i, new UILinkPoint(i, true, i - 1, i + 1, i - 6, i + 6));
-        
-        //TODO: set up to TerramonPointID.HubTab0 when multiple functional tabs exist
-        pokedexPage.LinkMap.Add(TerramonPointID.PokedexLeft, new UILinkPoint(TerramonPointID.PokedexLeft, true,
-            -1, TerramonPointID.PokedexRight, -1, TerramonPointID.PokedexMin));
-        pokedexPage.LinkMap.Add(TerramonPointID.PokedexRight, new UILinkPoint(TerramonPointID.PokedexRight, true,
-            TerramonPointID.PokedexLeft, TerramonPointID.WorldDexToggle, -1, TerramonPointID.PokedexMin + 1));
-        pokedexPage.LinkMap.Add(TerramonPointID.WorldDexToggle, new UILinkPoint(TerramonPointID.WorldDexToggle, true,
-            TerramonPointID.PokedexRight, -1, -1, TerramonPointID.PokedexMin + 5));
+            pokedexPage.LinkMap.Add(i, new UILinkPoint(i, true, -1, -1, -1, -1));
+
+        //from top to bottom: the three kinds of Pokédex, the three filters, the list and the two page buttons. The sections of a Pokémon's page are to the right of the filters
+        for (int i = 0; i < 3; i++)
+        {
+            Add(TerramonPointID.HubTab0 + i, i > 0 ? TerramonPointID.HubTab0 + i - 1 : -1, i < 2 ? TerramonPointID.HubTab0 + i + 1 : -1, -1, TerramonPointID.PokedexFilter0 + i);
+            Add(TerramonPointID.PokedexFilter0 + i, i > 0 ? TerramonPointID.PokedexFilter0 + i - 1 : -1, i < 2 ? TerramonPointID.PokedexFilter0 + i + 1 : TerramonPointID.PokedexSection0, TerramonPointID.HubTab0 + i, TerramonPointID.PokedexMin + i * 2);
+            Add(TerramonPointID.PokedexSection0 + i, i > 0 ? TerramonPointID.PokedexSection0 + i - 1 : TerramonPointID.PokedexMin + 5, i < 2 ? TerramonPointID.PokedexSection0 + i + 1 : -1, TerramonPointID.PokedexFilter0 + 2, -1);
+        }
+
+        Add(TerramonPointID.PokedexLeft, -1, TerramonPointID.PokedexRight, TerramonPointID.PokedexMin, -1);
+        Add(TerramonPointID.PokedexRight, TerramonPointID.PokedexLeft, -1, TerramonPointID.PokedexMin + 5, -1);
         
         UILinkPointNavigator.RegisterPage(pokedexPage, TerramonPageID.Pokedex);
+
+        void Add(int id, int left, int right, int up, int down) => pokedexPage.LinkMap.Add(id, new UILinkPoint(id, true, left, right, up, down));
     }
 
-    public static void ResetPokedexSlots()
+    /// <summary>
+    ///     Links the Pokémon of the Pokédex's list to each other, as many as there are in the current page, and to the sections
+    ///     of a Pokémon's page while one is open.
+    /// </summary>
+    public static void LinkPokedexSlots(int count, int columns, bool sections)
     {
-        for (int i = TerramonPointID.PokedexMin; i <= TerramonPointID.PokedexMax; i++)
-            UILinkPointNavigator.Pages[TerramonPageID.Pokedex].LinkMap[i] = new UILinkPoint(i, true, i - 1, i + 1, i - 6, i + 6);
+        if (!UILinkPointNavigator.Pages.TryGetValue(TerramonPageID.Pokedex, out var page))
+            return;
+        count = Math.Min(count, TerramonPointID.PokedexMax - TerramonPointID.PokedexMin + 1);
+        var right = sections ? TerramonPointID.PokedexSection0 : -1;
+        page.LinkMap[TerramonPointID.PokedexFilter0 + 2].Right = right;
+        for (int i = 0; i < count; i++)
+        {
+            var link = page.LinkMap[TerramonPointID.PokedexMin + i];
+            var column = i % columns;
+            link.Left = column > 0 ? link.ID - 1 : -1;
+            link.Right = column < columns - 1 && i + 1 < count ? link.ID + 1 : right;
+            link.Up = i >= columns ? link.ID - columns : TerramonPointID.PokedexFilter0 + column / 2;
+            link.Down = i + columns < count ? link.ID + columns : column < columns / 2 ? TerramonPointID.PokedexLeft : TerramonPointID.PokedexRight;
+        }
+
+        var last = TerramonPointID.PokedexMin + Math.Max(0, (count - 1) / columns * columns);
+        page.LinkMap[TerramonPointID.PokedexLeft].Up = last;
+        page.LinkMap[TerramonPointID.PokedexRight].Up = Math.Min(last + columns - 1, TerramonPointID.PokedexMin + Math.Max(0, count - 1));
     }
 
     private static void UpdateInventory()
@@ -493,14 +504,11 @@ public static class TerramonPointID
     public const int PCColorH = 9644;
     public const int PCColorS = 9645;
     public const int PCColorV = 9646;
-    public const int HubTab0 = 9650;
-    public const int HubTab1 = 9651;
-    public const int HubTab2 = 9652;
-    public const int HubTab3 = 9653;
+    public const int HubTab0 = 9650; //the three kinds of Pokédex
     public const int PokedexMin = 9654; //Pokédex is allowed to span 9654-9754
     public const int PokedexMax = 9754;
     public const int PokedexLeft = 9755;
     public const int PokedexRight = 9756;
-    public const int WorldDexToggle = 9757;
-    public const int PokedexScrollbar = 9758;
+    public const int PokedexFilter0 = 9757; //the three filters
+    public const int PokedexSection0 = 9760; //the three sections of a Pokémon's page
 }

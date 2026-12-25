@@ -376,14 +376,6 @@ GUI: {
 
 			[c/FFE745:由 {0} 遇见]
 			'''
-		Completion: "{0}% 完成度"
-		PlayerDexFilter: 显示 {0} 的宝可梦图鉴
-		PlayerShinyDexFilter: 显示 {0} 的闪光图鉴
-		WorldDexFilter: 显示世界图鉴
-		ShinyWorldDexFilter: 显示闪光世界图鉴
-		Height: 身高
-		Weight: 体重
-		Entry: 图鉴介绍
 	}
 
 	TurnBased: {

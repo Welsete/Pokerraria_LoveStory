@@ -1,61 +1,88 @@
 using Pokerraria.Content.GUI.Common;
 using Pokerraria.Content.Commands;
 using Pokerraria.Content.Configs;
-using Pokerraria.Content.Items;
-using Pokerraria.Content.Items.PokeBalls;
-using Pokerraria.Content.LoveStory;
-using Pokerraria.Content.NPCs;
-using Pokerraria.Content.NPCs.Trainers;
-using Pokerraria.Content.WorldGeneration;
-using Pokerraria.Core.Battling;
-using Pokerraria.Core.Battling.BattlePackets.Messages;
-using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
-using Pokerraria.ID;
 using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
-using Terraria.ModLoader.UI.Elements;
+using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.UI;
 
 namespace Pokerraria.Content.GUI;
 
 /// <summary>
-///     A panel of shortcuts for testing the mod (healing, levels, items, trainers...). Only opens with Debug Mode on.
+///     A panel of shortcuts for testing the mod (healing, levels, items, trainers, scenes...). Only opens with Debug Mode on.
+///     What it can do is kept by subject, on the left; every page has its sections, the search looks through all of them at
+///     once, and the line at the bottom tells what the button under the mouse does. This half is only how it looks: what
+///     there is in it and what each thing does is in <c>AdminPanelTools.cs</c>.
 /// </summary>
-public sealed class AdminPanelUI : SmartUIState
+public sealed partial class AdminPanelUI : SmartUIState
 {
+    private const float PanelWidth = 884f, PanelHeight = 560f;
+    private const float SideWidth = 174f, HeaderHeight = 42f, FooterHeight = 88f;
+    private const float RowHeight = 34f, Gap = 6f, Scroll = 26f;
     private const int Columns = 3;
-    private const float ButtonWidth = 190f;
-    private const float ButtonHeight = 36f;
-    private const float Gap = 8f;
-    private const float GridTop = 76f;
 
-    private DragPanel _panel;
+    // Inside its edges
+    private const float InnerWidth = PanelWidth - 24f, InnerHeight = PanelHeight - 24f;
+    private const float PageLeft = SideWidth + 12f, PageWidth = InnerWidth - PageLeft;
 
-    /// <summary>
-    ///     Every trainer in League order, for the trainer spawn button.
-    /// </summary>
-    private static readonly string[] AllTrainers = [..League.GymLeaders, ..League.EliteFourAndChampion];
+    private static readonly Color Quiet = new(46, 60, 118), Over = new(88, 110, 200), Lit = new(44, 112, 92), Gold = new(255, 214, 110);
 
-    private static int _trainerIndex;
-    private UITextPanel<LocalizedText> _trainerButton;
+    // How many of the last buttons used stay at hand
+    private const int Remembered = 4;
 
     // Where the player dragged the panel to; null until it's moved (then it opens centered)
     private static Vector2? _position;
-    private static int _tab;
-    private readonly List<UIElement> _buttons = [];
-    private readonly List<UITextPanel<LocalizedText>> _tabButtons = [];
+    private static int _page;
+    private static readonly List<Tool> Recent = [];
 
-    private void UpdateTrainerButton()
-        => _trainerButton?.SetText(Label("SpawnTrainer")
-            .WithFormatArgs(Lang.GetNPCNameValue(League.TrainerType(AllTrainers[_trainerIndex]))));
+    private Page[] _pages;
+    private DragPanel _panel;
+    private UIList _list;
+    private UITextField _search;
+    private SearchBox _searchBox;
+    private UIElement _recentRow;
+    private string _filter = "";
+    private Tool _under; // What the mouse is over
 
     private static string Text(string key, params object[] args)
         => Language.GetTextValue("Mods.Pokerraria.GUI.AdminPanel." + key, args);
 
-    // LocalizedText (not string) so the labels follow the game language
-    private static LocalizedText Label(string key) => Language.GetText("Mods.Pokerraria.GUI.AdminPanel." + key);
+    /// <summary>
+    ///     Something the panel does.
+    /// </summary>
+    /// <param name="key">The name of its texts.</param>
+    private sealed class Tool(string key, Action run)
+    {
+        public readonly string Key = key;
+        public readonly Action Run = run;
+
+        /// <summary>
+        ///     For those that turn something on and off: whether it's on.
+        /// </summary>
+        public Func<bool> On;
+
+        /// <summary>
+        ///     What a right click does, if anything.
+        /// </summary>
+        public Action Next;
+
+        /// <summary>
+        ///     Its name, when it isn't just its text.
+        /// </summary>
+        public Func<string> Named;
+
+        public string Name => Named?.Invoke() ?? Text(Key);
+
+        public string Help => Text("Help." + Key);
+    }
+
+    private readonly record struct Section(string Key, Tool[] Tools);
+
+    /// <param name="Icon">The item drawn next to its name.</param>
+    private readonly record struct Page(string Key, int Icon, Section[] Sections);
 
     public static void Toggle()
     {
@@ -66,247 +93,187 @@ public sealed class AdminPanelUI : SmartUIState
             return;
         }
 
+        ui.StopTyping();
         ui.Visible = !ui.Visible;
         SoundEngine.PlaySound(ui.Visible ? SoundID.MenuOpen : SoundID.MenuClose);
+    }
+
+    private void StopTyping()
+    {
+        if (_search?.IsTyping == true)
+            _search.SetNotTyping();
     }
 
     public override int InsertionIndex(List<GameInterfaceLayer> layers)
         => layers.FindIndex(layer => layer.Name.Equals("Vanilla: Mouse Text"));
 
-    /// <summary>
-    ///     The buttons of each tab: Pokémon, League and Terraria.
-    /// </summary>
-    private static (string Tab, (string Key, Action Action)[] Actions)[] Tabs =>
-    [
-        ("TabPokemon", [
-            ("HealParty", HealParty),
-            ("LevelUp1", () => LevelUpActive(1)),
-            ("LevelUp5", () => LevelUpActive(5)),
-            ("LevelUp10", () => LevelUpActive(10)),
-            ("EvolveActive", EvolveActive),
-            ("FaintActive", FaintActive),
-            ("PerfectIVs", PerfectIVs),
-            ("ToggleShiny", ToggleShiny),
-            ("GiveItems", GiveItems),
-            ("GiveHeldItems", GiveHeldItems),
-            ("GiveStones", GiveEvolutionStones),
-            ("SpawnWild", SpawnWild),
-            ("SpawnOnix", SpawnOnix),
-            ("SpawnLucario", SpawnLucario),
-            ("SpawnVulpix", SpawnVulpix),
-            ("GiveLucario", GiveLucario),
-            ("ClearWild", ClearWild),
-            ("ClearBattles", ClearBattles)
-        ]),
-        ("TabLeague", [
-            ("SpawnTrainer", SpawnSelectedTrainer),
-            ("NextBoss", AdvanceBossProgress),
-            ("GiveBadges", GiveAllBadges),
-            ("LeagueItems", GiveLeagueItems),
-            ("ResetBadges", ResetBadges),
-            ("TeleportBrockGym", TeleportToBrockGym),
-            ("TeleportBrockDungeon", TeleportToBrockDungeon),
-            ("BuildBrockGym", BuildBrockGymHere),
-            ("TeleportMistyGym", TeleportToMistyGym),
-            ("BuildMistyGym", BuildMistyGymHere),
-            ("TeleportPokemonCenter", TeleportToPokemonCenter),
-            ("BuildPokemonCenter", BuildPokemonCenterHere),
-            ("CallOak", CallProfessorOak),
-            ("GiveDiaryPages", GiveDiaryPages),
-            ("ResetJournal", ResetJournal)
-        ]),
-        ("TabTerraria", [
-            ("ToggleTime", ToggleTime),
-            ("ToggleRain", ToggleRain),
-            ("GodMode", ToggleGodMode),
-            ("HealPlayer", HealPlayer),
-            ("TeleportSpawn", TeleportToSpawn),
-            ("TeleportCursor", TeleportToCursor),
-            ("KillHostiles", KillHostiles),
-            ("GiveMoney", GiveMoney),
-            ("GiveGear", GiveGear),
-            ("GiveBossItems", GiveBossItems),
-            ("RevealMap", RevealMap),
-            ("TeleportOnMap", ToggleTeleportOnMap)
-        ]),
-        ("TabMoves", []), // Every move with a drawn animation, see BuildMoveGrid
-        ("TabItems", []) // A grid of every item of the mod, see BuildItemGrid
-    ];
-
     public override void OnInitialize()
     {
-        var tabs = Tabs;
-        var rows = tabs.Max(t => (t.Actions.Length + 1 + Columns - 1) / Columns); // +1 for Close
-        _panel = new DragPanel();
-        _panel.Width.Pixels = Columns * (ButtonWidth + Gap) + Gap + _panel.PaddingLeft + _panel.PaddingRight;
-        _panel.Height.Pixels = GridTop + rows * (ButtonHeight + Gap) + _panel.PaddingTop + _panel.PaddingBottom;
+        _pages = MakePages();
+        _panel = new DragPanel { BackgroundColor = new Color(27, 34, 72) * 0.96f, BorderColor = new Color(12, 14, 34) };
+        _panel.SetPadding(12f);
+        _panel.Width.Pixels = PanelWidth;
+        _panel.Height.Pixels = PanelHeight;
         Append(_panel);
 
-        _panel.Append(new UIText(Label("Title"), 0.8f)
-        {
-            HAlign = 0.5f,
-            IgnoresMouseInteraction = true // Dragging works from the title too
-        });
+        _panel.Append(new Words(() => Text("Title"), 1.05f, Gold) { IgnoresMouseInteraction = true }.At(4f, 0f, 380f, 30f));
 
-        var tabWidth = (Columns * (ButtonWidth + Gap) - Gap - (tabs.Length - 1) * Gap) / tabs.Length;
-        for (var i = 0; i < tabs.Length; i++)
-        {
-            var tabIndex = i;
-            var tab = new UITextPanel<LocalizedText>(Label(tabs[i].Tab), 0.85f);
-            tab.Width.Pixels = tabWidth;
-            tab.Height.Pixels = ButtonHeight - 4f;
-            tab.Left.Pixels = Gap + i * (tabWidth + Gap);
-            tab.Top.Pixels = 30f;
-            tab.OnLeftClick += (_, _) =>
-            {
-                SoundEngine.PlaySound(SoundID.MenuTick);
-                _tab = tabIndex;
-                ShowTab();
-            };
-            _tabButtons.Add(tab);
-            _panel.Append(tab);
-        }
+        _search = new UITextField(30);
+        _search.Width.Pixels = _search.Height.Pixels = 0f;
+        _panel.Append(_search);
+        _searchBox = new SearchBox(this);
+        _panel.Append(_searchBox.At(InnerWidth - 322f, 0f, 282f, 30f));
+        _panel.Append(new CloseButton().At(InnerWidth - 30f, 0f, 30f, 30f));
 
-        ShowTab();
-    }
+        for (var i = 0; i < _pages.Length; i++)
+            _panel.Append(new PageButton(this, i).At(0f, HeaderHeight + i * 42f, SideWidth, 38f));
 
-    private void ShowTab()
-    {
-        if (_moveSearchField?.IsTyping == true)
-            _moveSearchField.SetNotTyping();
-        foreach (var button in _buttons)
-            button.Remove();
-        _buttons.Clear();
-        _trainerButton = null;
-
-        for (var i = 0; i < _tabButtons.Count; i++)
-        {
-            _tabButtons[i].BackgroundColor = i == _tab ? new Color(90, 115, 200) : new Color(44, 57, 105) * 0.9f;
-            _tabButtons[i].BorderColor = i == _tab ? Color.Gold : Color.Black;
-        }
-
-        if (Tabs[_tab].Tab == "TabItems")
-        {
-            BuildItemGrid();
-            _panel.Recalculate();
-            return;
-        }
-
-        if (Tabs[_tab].Tab == "TabMoves")
-        {
-            BuildMoveGrid();
-            _panel.Recalculate();
-            return;
-        }
-
-        (string Key, Action Action)[] actions = [..Tabs[_tab].Actions, ("Close", (Action)Toggle)];
-        for (var i = 0; i < actions.Length; i++)
-        {
-            var (key, action) = actions[i];
-            var button = new UITextPanel<LocalizedText>(Label(key), 0.8f);
-            if (key == "SpawnTrainer")
-            {
-                // Right click picks which trainer the button spawns
-                _trainerButton = button;
-                UpdateTrainerButton();
-                button.OnRightClick += (_, _) =>
-                {
-                    SoundEngine.PlaySound(SoundID.MenuTick);
-                    _trainerIndex = (_trainerIndex + 1) % AllTrainers.Length;
-                    UpdateTrainerButton();
-                };
-            }
-
-            button.Width.Pixels = ButtonWidth;
-            button.Height.Pixels = ButtonHeight;
-            button.Left.Pixels = Gap + i % Columns * (ButtonWidth + Gap);
-            button.Top.Pixels = GridTop + i / Columns * (ButtonHeight + Gap);
-            button.OnMouseOver += (_, el) => ((UIPanel)el).BackgroundColor = new Color(73, 94, 171);
-            button.OnMouseOut += (_, el) => ((UIPanel)el).BackgroundColor = new Color(63, 82, 151) * 0.7f;
-            button.OnLeftClick += (_, _) =>
-            {
-                SoundEngine.PlaySound(SoundID.MenuTick);
-                action();
-            };
-            _buttons.Add(button);
-            _panel.Append(button);
-        }
-
-        _panel.Recalculate();
-    }
-
-    /// <summary>
-    ///     Every item of the mod in a scrollable grid: left click gives one, right click a full stack.
-    /// </summary>
-    private UIGrid _itemGrid;
-
-    private void BuildItemGrid()
-    {
-        var hint = new UIText(Label("ItemsHint"), 0.75f) { HAlign = 0.5f };
-        hint.Top.Pixels = GridTop - 4f;
-        _buttons.Add(hint);
-        _panel.Append(hint);
-
-        var grid = new UIGrid { ListPadding = 4f };
-        grid.Left.Pixels = Gap;
-        grid.Top.Pixels = GridTop + 20f;
-        grid.Width.Pixels = Columns * (ButtonWidth + Gap) - Gap - 24f;
-        grid.Height.Set(-(GridTop + 20f), 1f);
-
+        _list = new UIList { ListPadding = Gap, ManualSortMethod = _ => { } };
+        _panel.Append(_list.At(PageLeft, HeaderHeight, PageWidth - Scroll, InnerHeight - HeaderHeight - FooterHeight));
         var scrollbar = new UIScrollbar();
-        scrollbar.Left.Pixels = Gap + grid.Width.Pixels + 6f;
-        scrollbar.Top.Pixels = GridTop + 26f;
-        scrollbar.Height.Set(-(GridTop + 32f), 1f);
-        grid.SetScrollbar(scrollbar);
+        _panel.Append(scrollbar.At(InnerWidth - 20f, HeaderHeight + 6f, 20f, InnerHeight - HeaderHeight - FooterHeight - 12f));
+        _list.SetScrollbar(scrollbar);
 
-        foreach (var item in ModContent.GetContent<ModItem>()
-                     .Where(i => i.Mod == Pokerraria.Instance)
-                     .OrderBy(i => i.Type))
-            grid.Add(new ItemCell(item.Type));
+        _recentRow = new UIElement();
+        _panel.Append(_recentRow.At(PageLeft, InnerHeight - RowHeight, PageWidth, RowHeight));
+        _panel.Append(new Foot(this).At(0f, InnerHeight - FooterHeight + 8f, InnerWidth, FooterHeight - 8f));
 
-        _itemGrid = grid;
-        _buttons.Add(grid);
-        _buttons.Add(scrollbar);
-        _panel.Append(grid);
-        _panel.Append(scrollbar);
+        Fill();
+        FillRecent();
     }
 
-    /// <summary>
-    ///     One item of the item grid, drawn like an inventory slot, with the item's tooltip on hover.
-    /// </summary>
-    private sealed class ItemCell : UIElement
+    #region What's on it
+
+    private void Turn(int page)
     {
-        private const float Scale = 0.8f;
-        private Item _item;
+        _page = page;
+        _search.SetCurrentText(_filter = "");
+        StopTyping();
+        Fill();
+        _list.ViewPosition = 0f;
+    }
 
-        public ItemCell(int type)
+    // The page that's open, or what the search finds in all of them
+    private void Fill()
+    {
+        _list.Clear();
+        var filter = Plain(_filter);
+        if (filter.Length > 0)
         {
-            _item = new Item(type);
-            Width.Pixels = Height.Pixels = 52f * Scale;
-            OnLeftClick += (_, _) => Give(1);
-            OnRightClick += (_, _) => Give(_item.maxStack);
+            Find(filter);
+            _list.Recalculate();
+            return;
         }
 
-        private void Give(int amount)
+        var page = _pages[_page];
+        foreach (var section in page.Sections)
+            Add(section);
+        switch (page.Key)
         {
-            SoundEngine.PlaySound(SoundID.Grab);
-            var player = Main.LocalPlayer;
-            player.QuickSpawnItem(player.GetSource_GiftOrReward(), _item.type, Math.Max(1, amount));
+            case "TabMoves":
+                _list.Add(new Title(Text("SectionMoves")));
+                AddRows(SpriteMoves.Select(MoveTool).ToArray());
+                break;
+            case "TabItems":
+                _list.Add(new Title(Text("SectionItems")));
+                AddItems(Items);
+                break;
         }
 
-        protected override void DrawSelf(SpriteBatch spriteBatch)
-        {
-            var oldScale = Main.inventoryScale;
-            Main.inventoryScale = Scale;
-            ItemSlot.Draw(spriteBatch, ref _item, ItemSlot.Context.ChestItem, GetDimensions().Position());
-            Main.inventoryScale = oldScale;
+        _list.Recalculate();
+    }
 
-            if (!IsMouseHovering)
-                return;
-            Main.HoverItem = _item.Clone();
-            Main.hoverItemName = _item.Name;
+    private void Find(string filter)
+    {
+        bool Has(string name) => Plain(name).Contains(filter);
+
+        foreach (var page in _pages)
+        {
+            var found = page.Sections.SelectMany(section => section.Tools).Where(tool => Has(tool.Name) || Has(tool.Help)).ToArray();
+            if (found.Length == 0)
+                continue;
+            _list.Add(new Title(Text(page.Key)));
+            AddRows(found);
+        }
+
+        var moves = SpriteMoves.Where(move => Has(MoveLearnUI.MoveName(move) + " " + move)).ToArray();
+        if (moves.Length > 0)
+        {
+            _list.Add(new Title(Text("TabMoves")));
+            AddRows(moves.Select(MoveTool).ToArray());
+        }
+
+        var items = Items.Where(type => Has(Lang.GetItemNameValue(type))).ToArray();
+        if (items.Length > 0)
+        {
+            _list.Add(new Title(Text("TabItems")));
+            AddItems(items);
+        }
+
+        if (_list.Count == 0)
+            _list.Add(new Title(Text("NothingFound")));
+    }
+
+    private void Add(Section section)
+    {
+        _list.Add(new Title(Text(section.Key)));
+        AddRows(section.Tools);
+    }
+
+    private void AddRows(IReadOnlyList<Tool> tools)
+    {
+        const float wide = (PageWidth - Scroll - (Columns - 1) * Gap) / Columns;
+        for (var i = 0; i < tools.Count; i += Columns)
+        {
+            var row = new UIElement();
+            row.Width.Set(0f, 1f);
+            row.Height.Pixels = RowHeight;
+            for (var j = 0; j < Columns && i + j < tools.Count; j++)
+                row.Append(new ToolButton(this, tools[i + j]).At(j * (wide + Gap), 0f, wide, RowHeight));
+            _list.Add(row);
         }
     }
+
+    private void AddItems(IReadOnlyList<int> types)
+    {
+        const float size = 52f * ItemCell.Scale;
+        const int across = (int)((PageWidth - Scroll + 4f) / (size + 4f));
+        for (var i = 0; i < types.Count; i += across)
+        {
+            var row = new UIElement();
+            row.Width.Set(0f, 1f);
+            row.Height.Pixels = size;
+            for (var j = 0; j < across && i + j < types.Count; j++)
+                row.Append(new ItemCell(types[i + j]).At(j * (size + 4f), 0f, size, size));
+            _list.Add(row);
+        }
+    }
+
+    private void Use(Tool tool)
+    {
+        SoundEngine.PlaySound(SoundID.MenuTick);
+        // Those that stay at hand don't change places, or they'd run away from the mouse
+        if (tool.Named == null && !Recent.Contains(tool))
+        {
+            Recent.Insert(0, tool);
+            if (Recent.Count > Remembered)
+                Recent.RemoveAt(Remembered);
+            FillRecent();
+        }
+
+        tool.Run();
+    }
+
+    private void FillRecent()
+    {
+        _recentRow.RemoveAllChildren();
+        const float label = 92f, wide = (PageWidth - label - (Remembered - 1) * Gap) / Remembered;
+        for (var i = 0; i < Recent.Count; i++)
+            _recentRow.Append(new ToolButton(this, Recent[i]).At(label + i * (wide + Gap), 3f, wide, RowHeight - 4f));
+        _recentRow.Recalculate();
+    }
+
+    #endregion
 
     public override void SafeUpdate(GameTime gameTime)
     {
@@ -330,29 +297,273 @@ public sealed class AdminPanelUI : SmartUIState
             _panel.Recalculate();
         }
 
-        // Move search: follow what's typed
-        if (_moveSearchField?.Parent != null)
+        // Follow what's typed. A click anywhere else is the end of it
+        if (_search.IsTyping && Main.mouseLeft && Main.mouseLeftRelease && !_searchBox.ContainsPoint(Main.MouseScreen))
+            StopTyping();
+        if (_search.CurrentValue != _filter)
         {
-            if (_moveSearchField.CurrentValue != _moveFilter)
-            {
-                _moveFilter = _moveSearchField.CurrentValue;
-                FilterMoveGrid();
-            }
-
-            _moveSearchBox.SetText(SearchLabel());
+            _filter = _search.CurrentValue;
+            Fill();
+            _list.ViewPosition = 0f;
         }
 
-        // The grid only moves its items when it's laid out again, so scrolling needs this every frame
-        if (_itemGrid?.Parent != null)
-            _itemGrid.Recalculate();
-
-        // Don't use items or click the world through the panel
+        // Don't use items, click the world or change the item in hand through the panel
         if (_panel.ContainsPoint(Main.MouseScreen))
+        {
             Main.LocalPlayer.mouseInterface = true;
+            PlayerInput.LockVanillaMouseScroll("Pokerraria/AdminPanel");
+        }
 
         // Close if Debug Mode gets turned off
         if (!GameplayConfig.Instance.DebugMode)
+        {
+            StopTyping();
             Visible = false;
+        }
+    }
+
+    public override void Draw(SpriteBatch spriteBatch)
+    {
+        _under = null;
+        base.Draw(spriteBatch);
+    }
+
+    #region Its parts
+
+    private static void Box(SpriteBatch batch, Rectangle area, Color color) => Utils.DrawInvBG(batch, area, color);
+
+    private static void Fill(SpriteBatch batch, int x, int y, int width, int height, Color color)
+        => batch.Draw(TextureAssets.MagicPixel.Value, new Rectangle(x, y, width, height), new Rectangle(0, 0, 1, 1), color);
+
+    // Centered on a line at this height. It shrinks to fit
+    private static float Write(SpriteBatch batch, string text, float x, float y, float scale, Color color, float room, float align = 0f)
+    {
+        var width = FontAssets.MouseText.Value.MeasureString(text).X * scale;
+        if (width > room)
+        {
+            scale *= room / width;
+            width = room;
+        }
+
+        Utils.DrawBorderString(batch, text, new Vector2(x, y), color, scale, align, 0.4f);
+        return width;
+    }
+
+    private static void Switch(SpriteBatch batch, int right, int middle, bool on)
+    {
+        const int wide = 30, tall = 14;
+        int x = right - wide, y = middle - tall / 2;
+        Fill(batch, x + 2, y - 2, wide - 4, tall + 4, Color.Black * 0.75f);
+        Fill(batch, x, y, wide, tall, Color.Black * 0.75f);
+        Fill(batch, x + 2, y, wide - 4, tall, on ? new Color(84, 206, 122) : new Color(86, 84, 108));
+        Fill(batch, x + (on ? wide - 14 : 2), y, 12, tall, on ? Color.White : new Color(188, 188, 204));
+    }
+
+    private sealed class Words(Func<string> text, float scale, Color color) : UIElement
+    {
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions();
+            Write(spriteBatch, text(), area.X, area.Y + area.Height / 2f, scale, color, area.Width);
+        }
+    }
+
+    /// <summary>
+    ///     The name of a section, with a line up to the end of the page.
+    /// </summary>
+    private sealed class Title : UIElement
+    {
+        private readonly string _text;
+
+        public Title(string text)
+        {
+            _text = text;
+            Width.Set(0f, 1f);
+            Height.Pixels = 26f;
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            var width = Write(spriteBatch, _text, area.X + 2, area.Center.Y + 2, 0.92f, Gold, area.Width);
+            var from = area.X + (int)width + 14;
+            Fill(spriteBatch, from, area.Center.Y + 1, area.Right - from, 2, new Color(96, 112, 190) * 0.55f);
+        }
+    }
+
+    private sealed class PageButton : UIElement
+    {
+        private readonly AdminPanelUI _ui;
+        private readonly int _index;
+
+        public PageButton(AdminPanelUI ui, int index)
+        {
+            (_ui, _index) = (ui, index);
+            OnLeftClick += (_, _) =>
+            {
+                SoundEngine.PlaySound(SoundID.MenuTick);
+                ui.Turn(index);
+            };
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            var page = _ui._pages[_index];
+            var open = _index == _page && _ui._filter.Length == 0;
+            Box(spriteBatch, area, open ? new Color(92, 116, 214) : IsMouseHovering ? Over * 0.9f : Quiet * 0.8f);
+            if (open)
+                Fill(spriteBatch, area.X + 5, area.Y + 8, 3, area.Height - 16, Gold);
+            Main.instance.LoadItem(page.Icon);
+            var picture = TextureAssets.Item[page.Icon].Value;
+            var frame = Main.itemAnimations[page.Icon]?.GetFrame(picture) ?? picture.Frame();
+            var scale = Math.Min(1f, 24f / Math.Max(frame.Width, frame.Height));
+            spriteBatch.Draw(picture, new Vector2(area.X + 26, area.Center.Y), frame, Color.White, 0f, frame.Size() / 2f, scale, SpriteEffects.None, 0f);
+            Write(spriteBatch, Text(page.Key), area.X + 46, area.Center.Y, 0.95f, open ? Color.White : new Color(214, 220, 244), area.Width - 56);
+        }
+    }
+
+    private sealed class ToolButton : UIElement
+    {
+        private readonly AdminPanelUI _ui;
+        private readonly Tool _tool;
+
+        public ToolButton(AdminPanelUI ui, Tool tool)
+        {
+            (_ui, _tool) = (ui, tool);
+            OnLeftClick += (_, _) => ui.Use(tool);
+            OnRightClick += (_, _) =>
+            {
+                if (tool.Next == null)
+                    return;
+                SoundEngine.PlaySound(SoundID.MenuTick);
+                tool.Next();
+            };
+        }
+
+        public override void MouseOver(UIMouseEvent evt)
+        {
+            base.MouseOver(evt);
+            SoundEngine.PlaySound(SoundID.MenuTick with { Volume = 0.35f });
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            var on = _tool.On?.Invoke();
+            if (IsMouseHovering)
+                _ui._under = _tool;
+            Box(spriteBatch, area, IsMouseHovering ? Over : on == true ? Lit : Quiet);
+            var room = area.Width - 16 - (on == null ? 0 : 36);
+            if (on is { } state)
+            {
+                Write(spriteBatch, _tool.Name, area.X + 8, area.Center.Y, 0.82f, Color.White, room);
+                Switch(spriteBatch, area.Right - 8, area.Center.Y, state);
+            }
+            else
+                Write(spriteBatch, _tool.Name, area.Center.X, area.Center.Y, 0.82f, Color.White, room, 0.5f);
+        }
+    }
+
+    private sealed class SearchBox : UIElement
+    {
+        private readonly AdminPanelUI _ui;
+
+        public SearchBox(AdminPanelUI ui)
+        {
+            _ui = ui;
+            OnLeftClick += (_, _) =>
+            {
+                SoundEngine.PlaySound(SoundID.MenuTick);
+                if (ui._search.IsTyping)
+                    ui._search.SetNotTyping();
+                else
+                    ui._search.SetTyping();
+            };
+            OnRightClick += (_, _) => ui._search.SetCurrentText("");
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            var typing = _ui._search.IsTyping;
+            Box(spriteBatch, area, typing ? new Color(58, 74, 146) : new Color(18, 22, 50));
+            var text = _ui._search.CurrentValue;
+            if (text.Length == 0 && !typing)
+                Write(spriteBatch, Text("Search"), area.X + 10, area.Center.Y, 0.82f, new Color(150, 158, 196), area.Width - 20);
+            else
+                Write(spriteBatch, text + (typing && Main.GameUpdateCount % 40 < 20 ? "|" : ""), area.X + 10, area.Center.Y, 0.86f, Color.White, area.Width - 20);
+        }
+    }
+
+    private sealed class CloseButton : UIElement
+    {
+        public CloseButton() => OnLeftClick += (_, _) => Toggle();
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            Box(spriteBatch, area, IsMouseHovering ? new Color(206, 78, 92) : new Color(122, 48, 70));
+            Write(spriteBatch, "X", area.Center.X, area.Center.Y, 0.9f, Color.White, area.Width, 0.5f);
+        }
+    }
+
+    /// <summary>
+    ///     What the button under the mouse does, and the last ones used.
+    /// </summary>
+    private sealed class Foot : UIElement
+    {
+        private readonly AdminPanelUI _ui;
+
+        public Foot(AdminPanelUI ui) => (_ui, IgnoresMouseInteraction) = (ui, true);
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var area = GetDimensions().ToRectangle();
+            Fill(spriteBatch, area.X, area.Y - 2, area.Width, 2, new Color(96, 112, 190) * 0.55f);
+            var tool = _ui._under;
+            string name = tool?.Name ?? Text(_ui._filter.Length > 0 ? "SearchHelp" : _ui._pages[_page].Key), help = tool?.Help ?? Text(_ui._filter.Length > 0 ? "SearchTip" : "Help." + _ui._pages[_page].Key);
+            Write(spriteBatch, name, area.X + 6, area.Y + 20, 0.95f, Gold, SideWidth - 6f);
+            Write(spriteBatch, help, area.X + PageLeft, area.Y + 20, 0.85f, Color.White, PageWidth);
+            if (Recent.Count > 0)
+                Write(spriteBatch, Text("Recent"), area.X + PageLeft, area.Bottom - RowHeight / 2f + 1f, 0.78f, new Color(170, 178, 214), 86f);
+        }
+    }
+
+    /// <summary>
+    ///     One item of the item page, drawn like an inventory slot, with the item's tooltip on hover.
+    /// </summary>
+    private sealed class ItemCell : UIElement
+    {
+        public const float Scale = 0.8f;
+        private Item _item;
+
+        public ItemCell(int type)
+        {
+            _item = new Item(type);
+            OnLeftClick += (_, _) => Give(1);
+            OnRightClick += (_, _) => Give(_item.maxStack);
+        }
+
+        private void Give(int amount)
+        {
+            SoundEngine.PlaySound(SoundID.Grab);
+            var player = Main.LocalPlayer;
+            player.QuickSpawnItem(player.GetSource_GiftOrReward(), _item.type, Math.Max(1, amount));
+        }
+
+        protected override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            var oldScale = Main.inventoryScale;
+            Main.inventoryScale = Scale;
+            ItemSlot.Draw(spriteBatch, ref _item, ItemSlot.Context.ChestItem, GetDimensions().Position());
+            Main.inventoryScale = oldScale;
+
+            if (!IsMouseHovering)
+                return;
+            Main.HoverItem = _item.Clone();
+            Main.hoverItemName = _item.Name;
+        }
     }
 
     /// <summary>
@@ -388,775 +599,20 @@ public sealed class AdminPanelUI : SmartUIState
         }
     }
 
-    private static void Say(string key, params object[] args)
-        => Main.NewText(Text(key, args), TerramonCommand.ChatColorYellow);
-
-    private static PokemonData GetActiveOrWarn()
-    {
-        var active = TerramonPlayer.LocalPlayer.GetActivePokemon();
-        if (active == null)
-            Main.NewText(Language.GetTextValue("Mods.Pokerraria.Misc.NoActivePokemon"), TerramonCommand.ChatColorRed);
-        return active;
-    }
-
-    private static void GiveDiaryPages()
-    {
-        var player = Main.LocalPlayer;
-        foreach (var id in Journal.Pages)
-            player.QuickSpawnItem(player.GetSource_GiftOrReward(), DiaryPage.ItemType(id));
-        Say("DiaryPagesGiven", Journal.Pages.Length);
-    }
-
-    private static void ResetJournal()
-    {
-        Main.LocalPlayer.GetModPlayer<JournalPlayer>().Reset();
-        Say("JournalReset");
-    }
-
-    private static void HealParty()
-    {
-        var healed = 0;
-        foreach (var data in TerramonPlayer.LocalPlayer.Party)
-        {
-            if (data == null)
-                continue;
-            data.HP = data.MaxHP;
-            data.Status = NonVolatileStatus.None;
-            data.RestorePP();
-            healed++;
-        }
-
-        Main.NewText(Language.GetTextValue("Mods.Pokerraria.Commands.Heal.Success", healed), TerramonCommand.ChatColorYellow);
-    }
-
-    private static void LevelUpActive(int levels)
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        for (var i = 0; i < levels && data.LevelUp(); i++)
-        {
-        }
-
-        Main.NewText(Language.GetTextValue("Mods.Pokerraria.Misc.RareCandyUse", data.DisplayName, data.Level),
-            TerramonCommand.ChatColorYellow);
-        // The party growth check then evolves it (if it reached its level) and teaches the new moves
-    }
-
-    /// <summary>
-    ///     Evolves the active Pokémon into its next level-up evolution, whatever its level.
-    /// </summary>
-    private static void EvolveActive()
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        var evolution = data.Schema.Evolution;
-        if (evolution == null || evolution.ID == data.ID)
-        {
-            Say("NoEvolution", data.DisplayName);
-            return;
-        }
-
-        // The evolution sequence says what it evolved into once the new form is revealed
-        data.EvolveInto(evolution.ID);
-        TerramonPlayer.LocalPlayer.UpdatePokedex(evolution.ID, PokedexEntryStatus.Registered, shiny: data.IsShiny);
-        SoundEngine.PlaySound(SoundID.Item4);
-    }
-
-    private static void PerfectIVs()
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        var oldMaxHP = data.MaxHP;
-        data.IVs = new PokemonIVs(31, 31, 31, 31, 31, 31);
-        data.HP = (ushort)Math.Clamp(data.HP + data.MaxHP - oldMaxHP, 0, data.MaxHP);
-        Say("PerfectIVsDone", data.DisplayName);
-    }
-
-    /// <summary>
-    ///     Every move that has its own drawn animation (Assets/Moves), by name.
-    /// </summary>
-    private static MoveID[] SpriteMoves => Enum.GetValues<MoveID>()
-        .Where(m => m != MoveID.None && (ModContent.HasAsset($"Pokerraria/Assets/Moves/{m}") ||
-                                         ModContent.HasAsset($"Pokerraria/Assets/Moves/Charge/{m}")))
-        .Distinct()
-        .OrderBy(m => MoveLearnUI.MoveName(m))
-        .ToArray();
-
-    private static bool _showcaseFromFoe;
-
-    /// <summary>
-    ///     The side the test animations are played from: yours, or the foe's to see them going the other way.
-    /// </summary>
-    private static BattleSide ShowcaseSideOrWarn()
-    {
-        var side = TerramonPlayer.LocalPlayer.BattleClient?.Side;
-        if (side?.Provider == null || side.Opposite?.Provider == null)
-        {
-            Main.NewText(Text("MovesNeedBattle"), TerramonCommand.ChatColorRed);
-            return null;
-        }
-
-        return _showcaseFromFoe ? side.Opposite : side;
-    }
-
-    private static void PlaySpriteMoves(IReadOnlyList<MoveID> moves)
-    {
-        if (ShowcaseSideOrWarn() is not { } side)
-            return;
-        MoveVisuals.PlayShowcase(side, moves.Select((m, i) =>
-            ((ushort)m, moves.Count == 1 ? MoveLearnUI.MoveName(m) : $"{MoveLearnUI.MoveName(m)} ({i + 1}/{moves.Count})")));
-    }
-
-    private static void TeachSpriteMove(MoveID move)
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        data.SetMove(0, move);
-        Say("TeachSpriteMoveDone", data.DisplayName, MoveLearnUI.MoveName(move));
-    }
-
-    /// <summary>
-    ///     A button for each move with a drawn animation: left click plays it right away in the current battle, right click
-    ///     teaches it in the first slot. The buttons on top play all of them in a row, stop, or switch who uses them.
-    /// </summary>
-    private void BuildMoveGrid()
-    {
-        var hint = new UIText(Label("MovesHint"), 0.75f) { HAlign = 0.5f };
-        hint.Top.Pixels = GridTop - 4f;
-        _buttons.Add(hint);
-        _panel.Append(hint);
-
-        var moves = SpriteMoves;
-        UITextPanel<LocalizedText> sideButton = null;
-        (LocalizedText Text, Action Action)[] top =
-        [
-            (Label("PlayAllMoves").WithFormatArgs(moves.Length), () => PlaySpriteMoves(moves)),
-            (Label("StopMoves"), MoveVisuals.StopShowcase),
-            (Label(_showcaseFromFoe ? "MovesFromFoe" : "MovesFromYou"), () =>
-            {
-                _showcaseFromFoe = !_showcaseFromFoe;
-                sideButton?.SetText(Label(_showcaseFromFoe ? "MovesFromFoe" : "MovesFromYou"));
-            })
-        ];
-        for (var i = 0; i < top.Length; i++)
-        {
-            var (text, action) = top[i];
-            var button = MakeButton(text, action);
-            button.Left.Pixels = Gap + i * (ButtonWidth + Gap);
-            button.Top.Pixels = GridTop + 20f;
-            button.BackgroundColor = new Color(120, 90, 40) * 0.8f;
-            if (i == 2)
-                sideButton = button;
-            _buttons.Add(button);
-            _panel.Append(button);
-        }
-
-        // Search by name: click the box and type; Esc or a click on the box again stops typing
-        _moveSearchField = new UITextField(30);
-        _moveSearchField.Width.Pixels = 0f;
-        _moveSearchField.Height.Pixels = 0f;
-        _moveSearchField.SetCurrentText(_moveFilter);
-        _moveSearchBox = new UITextPanel<string>(SearchLabel(), 0.8f);
-        _moveSearchBox.Left.Pixels = Gap;
-        _moveSearchBox.Top.Pixels = GridTop + 20f + ButtonHeight + Gap;
-        _moveSearchBox.Width.Pixels = Columns * (ButtonWidth + Gap) - Gap;
-        _moveSearchBox.Height.Pixels = ButtonHeight;
-        _moveSearchBox.TextHAlign = 0f;
-        _moveSearchBox.BackgroundColor = new Color(30, 40, 80) * 0.95f;
-        _moveSearchBox.OnLeftClick += (_, _) =>
-        {
-            SoundEngine.PlaySound(SoundID.MenuTick);
-            if (_moveSearchField.IsTyping)
-                _moveSearchField.SetNotTyping();
-            else
-                _moveSearchField.SetTyping();
-        };
-        _moveSearchBox.OnRightClick += (_, _) =>
-        {
-            _moveSearchField.SetCurrentText("");
-            _moveFilter = "";
-            FilterMoveGrid();
-        };
-        _buttons.Add(_moveSearchBox);
-        _buttons.Add(_moveSearchField);
-        _panel.Append(_moveSearchBox);
-        _panel.Append(_moveSearchField);
-
-        var gridTop = GridTop + 20f + 2 * (ButtonHeight + Gap);
-        var grid = new UIGrid { ListPadding = 4f };
-        grid.Left.Pixels = Gap;
-        grid.Top.Pixels = gridTop;
-        grid.Width.Pixels = Columns * (ButtonWidth + Gap) - Gap - 24f;
-        grid.Height.Set(-gridTop, 1f);
-
-        var scrollbar = new UIScrollbar();
-        scrollbar.Left.Pixels = Gap + grid.Width.Pixels + 6f;
-        scrollbar.Top.Pixels = gridTop + 6f;
-        scrollbar.Height.Set(-(gridTop + 12f), 1f);
-        grid.SetScrollbar(scrollbar);
-
-        var cellWidth = (grid.Width.Pixels - 2 * grid.ListPadding) / Columns - 1f;
-        _moveButtons.Clear();
-        foreach (var move in moves)
-        {
-            var button = MakeButton(Language.GetText($"Mods.Pokerraria.Moves.{move}.DisplayName"), () => PlaySpriteMoves([move]));
-            button.OnRightClick += (_, _) =>
-            {
-                SoundEngine.PlaySound(SoundID.MenuTick);
-                TeachSpriteMove(move);
-            };
-            button.Width.Pixels = cellWidth;
-            button.Height.Pixels = ButtonHeight - 6f;
-            _moveButtons.Add((Plain(MoveLearnUI.MoveName(move) + " " + move), button));
-        }
-
-        _itemGrid = grid;
-        FilterMoveGrid();
-        _buttons.Add(grid);
-        _buttons.Add(scrollbar);
-        _panel.Append(grid);
-        _panel.Append(scrollbar);
-    }
-
-    private UITextField _moveSearchField;
-    private UITextPanel<string> _moveSearchBox;
-    private static string _moveFilter = "";
-    private readonly List<(string Name, UIElement Button)> _moveButtons = [];
-
-    private string SearchLabel()
-    {
-        var typing = _moveSearchField?.IsTyping == true && Main.GameUpdateCount % 40 < 20 ? "|" : "";
-        return Text("SearchMoves") + " " + _moveFilter + typing;
-    }
-
-    /// <summary>
-    ///     Shows only the moves whose name (in the game's language or in English) has the typed text, ignoring case and
-    ///     accents.
-    /// </summary>
-    private void FilterMoveGrid()
-    {
-        if (_itemGrid == null)
-            return;
-        var filter = Plain(_moveFilter);
-        _itemGrid.Clear();
-        foreach (var (name, button) in _moveButtons)
-        {
-            if (filter.Length == 0 || name.Contains(filter))
-                _itemGrid.Add(button);
-        }
-
-        _itemGrid.Recalculate();
-    }
-
-    private static string Plain(string text)
-    {
-        var decomposed = (text ?? "").ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
-        return new string(decomposed.Where(c =>
-            System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark &&
-            c != '-' && c != ' ').ToArray());
-    }
-
-    private static UITextPanel<LocalizedText> MakeButton(LocalizedText text, Action action)
-    {
-        var button = new UITextPanel<LocalizedText>(text, 0.8f);
-        button.Width.Pixels = ButtonWidth;
-        button.Height.Pixels = ButtonHeight;
-        button.BackgroundColor = new Color(63, 82, 151) * 0.7f;
-        button.OnMouseOver += (_, el) => ((UIPanel)el).BackgroundColor = new Color(73, 94, 171);
-        button.OnMouseOut += (_, el) => ((UIPanel)el).BackgroundColor = new Color(63, 82, 151) * 0.7f;
-        button.OnLeftClick += (_, _) =>
-        {
-            SoundEngine.PlaySound(SoundID.MenuTick);
-            action();
-        };
-        return button;
-    }
-
-    private static void ToggleShiny()
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        data.IsShiny = !data.IsShiny;
-        Say(data.IsShiny ? "ShinyOn" : "ShinyOff", data.DisplayName);
-    }
-
-    private static void GiveHeldItems()
-    {
-        var player = Main.LocalPlayer;
-        foreach (var item in ModContent.GetContent<BattleHeldItem>())
-            player.QuickSpawnItem(player.GetSource_GiftOrReward(), item.Type);
-        Say("HeldItemsGiven");
-    }
-
-    private static void GiveEvolutionStones()
-    {
-        var player = Main.LocalPlayer;
-        foreach (var item in ModContent.GetContent<EvolutionaryItem>())
-            player.QuickSpawnItem(player.GetSource_GiftOrReward(), item.Type, 3);
-        Say("StonesGiven");
-    }
-
-    #region Terraria
-
-    private static void ToggleTime()
-    {
-        // Jump to 4:30 in the morning or 7:30 at night
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-        {
-            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        Main.dayTime = !Main.dayTime;
-        Main.time = 0;
-        Say(Main.dayTime ? "NowDay" : "NowNight");
-    }
-
-    private static void ToggleRain()
-    {
-        if (Main.raining)
-            Main.StopRain();
-        else
-            Main.StartRain();
-        Say(Main.raining ? "RainOn" : "RainOff");
-    }
-
-    private static void ToggleGodMode()
-    {
-        var cheats = Main.LocalPlayer.GetModPlayer<AdminCheatPlayer>();
-        cheats.GodMode = !cheats.GodMode;
-        Say(cheats.GodMode ? "GodModeOn" : "GodModeOff");
-    }
-
-    private static void HealPlayer()
-    {
-        var player = Main.LocalPlayer;
-        player.statLife = player.statLifeMax2;
-        player.statMana = player.statManaMax2;
-        for (var i = 0; i < Player.MaxBuffs; i++)
-        {
-            if (player.buffType[i] > 0 && Main.debuff[player.buffType[i]])
-                player.DelBuff(i--);
-        }
-
-        player.HealEffect(player.statLifeMax2);
-        Say("PlayerHealed");
-    }
-
-    private static void TeleportTo(Vector2 worldPosition)
-    {
-        var player = Main.LocalPlayer;
-        var position = worldPosition - new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    private static void TeleportToSpawn()
-    {
-        var player = Main.LocalPlayer;
-        var spawn = player.SpawnX >= 0 && player.SpawnY >= 0
-            ? new Point(player.SpawnX, player.SpawnY)
-            : new Point(Main.spawnTileX, Main.spawnTileY);
-        TeleportTo(spawn.ToWorldCoordinates(8f, 0f));
-    }
-
-    /// <summary>
-    ///     The next click in the world teleports there (see <see cref="AdminCheatPlayer" />).
-    /// </summary>
-    private static void TeleportToCursor()
-    {
-        Main.LocalPlayer.GetModPlayer<AdminCheatPlayer>().TeleportOnClick = true;
-        Say("ClickToTeleport");
-    }
-
-    public static void TeleportPlayerTo(Vector2 worldPosition) => TeleportTo(worldPosition);
-
-    private static void KillHostiles()
-    {
-        var killed = 0;
-        foreach (var npc in Main.ActiveNPCs)
-        {
-            if (npc.friendly || npc.townNPC || npc.dontTakeDamage || npc.ModNPC is PokemonNPC or TrainerNPC ||
-                npc.Distance(Main.LocalPlayer.Center) > 16f * 120f)
-                continue;
-            npc.SimpleStrikeNPC(npc.lifeMax * 10, 0, noPlayerInteraction: true);
-            killed++;
-        }
-
-        Say("HostilesKilled", killed);
-    }
-
-    private static void GiveMoney()
-    {
-        var player = Main.LocalPlayer;
-        player.QuickSpawnItem(player.GetSource_GiftOrReward(), ItemID.PlatinumCoin, 10);
-        Say("MoneyGiven");
-    }
-
-    private static void GiveGear()
-    {
-        var player = Main.LocalPlayer;
-        var source = player.GetSource_GiftOrReward();
-        foreach (var type in new[]
-                 {
-                     ItemID.Shellphone, ItemID.LunarHook, ItemID.TerrasparkBoots, ItemID.FishronWings,
-                     ItemID.LaserDrill, ItemID.Torch
-                 })
-            player.QuickSpawnItem(source, type, type == ItemID.Torch ? 99 : 1);
-        Say("GearGiven");
-    }
-
-    private static void GiveBossItems()
-    {
-        var player = Main.LocalPlayer;
-        var source = player.GetSource_GiftOrReward();
-        foreach (var type in new[]
-                 {
-                     ItemID.SlimeCrown, ItemID.SuspiciousLookingEye, ItemID.WormFood, ItemID.BloodySpine,
-                     ItemID.Abeemination, ItemID.DeerThing, ItemID.GuideVoodooDoll, ItemID.QueenSlimeCrystal,
-                     ItemID.MechanicalEye, ItemID.MechanicalWorm, ItemID.MechanicalSkull, ItemID.LihzahrdPowerCell,
-                     ItemID.TruffleWorm, ItemID.CelestialSigil
-                 })
-            player.QuickSpawnItem(source, type);
-        Say("BossItemsGiven");
-    }
-
-    private static void RevealMap()
-    {
-        for (var x = 0; x < Main.maxTilesX; x++)
-        {
-            for (var y = 0; y < Main.maxTilesY; y++)
-            {
-                if (WorldGen.InWorld(x, y))
-                    Main.Map.Update(x, y, 255);
-            }
-        }
-
-        Main.refreshMap = true;
-        Say("MapRevealed");
-    }
-
-    /// <summary>
-    ///     While on, a right click on the full screen map teleports there (see <see cref="AdminMapSystem" />).
-    /// </summary>
-    private static void ToggleTeleportOnMap()
-    {
-        AdminMapSystem.TeleportOnMap = !AdminMapSystem.TeleportOnMap;
-        Say(AdminMapSystem.TeleportOnMap ? "MapTeleportOn" : "MapTeleportOff");
-    }
-
     #endregion
+}
 
-    private static void FaintActive()
-    {
-        var data = GetActiveOrWarn();
-        if (data == null)
-            return;
-        data.HP = 0;
-        data.Faint();
-    }
-
-    private static void GiveItems()
-    {
-        var player = Main.LocalPlayer;
-        var source = player.GetSource_GiftOrReward();
-        player.QuickSpawnItem(source, ModContent.ItemType<PokeBallItem>(), 10);
-        player.QuickSpawnItem(source, ModContent.ItemType<UltraBallItem>(), 5);
-        player.QuickSpawnItem(source, ModContent.ItemType<MasterBallItem>());
-        player.QuickSpawnItem(source, ModContent.ItemType<Potion>(), 5);
-        player.QuickSpawnItem(source, ModContent.ItemType<Revive>(), 5);
-        player.QuickSpawnItem(source, ModContent.ItemType<RareCandy>(), 10);
-        Say("ItemsGiven");
-    }
-
-    private static Vector2 InFrontOfPlayer()
-    {
-        var player = Main.LocalPlayer;
-        return player.Bottom + new Vector2(player.direction * 64f, 0f);
-    }
-
-    private static void SpawnWild()
-    {
-        var types = PokemonEntityLoader.IDToNPCType.Values.ToArray();
-        if (types.Length == 0)
-            return;
-        var pos = InFrontOfPlayer();
-        NPC.NewNPC(Main.LocalPlayer.GetSource_FromThis(), (int)pos.X, (int)pos.Y, Main.rand.Next(types));
-    }
-
-    private static void SpawnOnix()
-    {
-        if (!PokemonEntityLoader.IDToNPCType.TryGetValue(NationalDexID.Onix, out var type))
-            return;
-        var pos = InFrontOfPlayer();
-        NPC.NewNPC(Main.LocalPlayer.GetSource_FromThis(), (int)pos.X, (int)pos.Y, type);
-    }
-
-    private static void SpawnVulpix()
-    {
-        if (!PokemonEntityLoader.IDToNPCType.TryGetValue(NationalDexID.Vulpix, out var type))
-            return;
-        var pos = InFrontOfPlayer();
-        NPC.NewNPC(Main.LocalPlayer.GetSource_FromThis(), (int)pos.X, (int)pos.Y, type);
-    }
-
-    private static void SpawnLucario()
-    {
-        if (!PokemonEntityLoader.IDToNPCType.TryGetValue(NationalDexID.Lucario, out var type))
-            return;
-        var pos = InFrontOfPlayer();
-        NPC.NewNPC(Main.LocalPlayer.GetSource_FromThis(), (int)pos.X, (int)pos.Y, type);
-    }
-
-    private static void GiveLucario()
-    {
-        var player = TerramonPlayer.LocalPlayer;
-        var data = PokemonData.Create(NationalDexID.Lucario, 30).CaughtBy(player.Player).Build();
-        Say(player.AddPartyPokemon(data, out _) ? "LucarioGiven" : "PartyFull");
-    }
-
-    private static void ClearWild()
-    {
-        foreach (var npc in Main.ActiveNPCs)
-        {
-            if (npc.ModNPC is PokemonNPC { BattleClient.Foe: null })
-                npc.active = false;
-        }
-    }
-
-    private static void SpawnSelectedTrainer()
-    {
-        // Goes through the server in multiplayer, like the challenge items
-        League.RequestSpawn(Main.LocalPlayer, League.TrainerType(AllTrainers[_trainerIndex]));
-    }
-
+internal static class AdminPanelLayout
+{
     /// <summary>
-    ///     The bosses that unlock each step of the League, in order. Only changes this game's flags (meant for
-    ///     singleplayer testing).
+    ///     Puts an element somewhere in the one it's going into, in pixels.
     /// </summary>
-    private static readonly (string Key, Func<bool> IsDowned, Action Down)[] BossSteps =
-    [
-        ("EyeOfCthulhu", () => NPC.downedBoss1, () => NPC.downedBoss1 = true),
-        ("EvilBoss", () => NPC.downedBoss2, () => NPC.downedBoss2 = true),
-        ("Skeletron", () => NPC.downedBoss3, () => NPC.downedBoss3 = true),
-        ("WallOfFlesh", () => Main.hardMode, () => Main.hardMode = true),
-        ("AnyMech", () => NPC.downedMechBossAny, () => NPC.downedMechBoss1 = NPC.downedMechBossAny = true),
-        ("AllMechs", () => NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3,
-            () => NPC.downedMechBoss1 = NPC.downedMechBoss2 = NPC.downedMechBoss3 = NPC.downedMechBossAny = true),
-        ("Plantera", () => NPC.downedPlantBoss, () => NPC.downedPlantBoss = true),
-        ("Golem", () => NPC.downedGolemBoss, () => NPC.downedGolemBoss = true),
-        ("Cultist", () => NPC.downedAncientCultist, () => NPC.downedAncientCultist = true),
-        ("MoonLord", () => NPC.downedMoonlord, () => NPC.downedMoonlord = true)
-    ];
-
-    private static void AdvanceBossProgress()
+    public static T At<T>(this T element, float x, float y, float width, float height) where T : UIElement
     {
-        foreach (var (key, isDowned, down) in BossSteps)
-        {
-            if (isDowned())
-                continue;
-            down();
-            Say("BossDowned", Text("Boss." + key));
-            return;
-        }
-
-        // Everything was already defeated: start over
-        NPC.downedBoss1 = NPC.downedBoss2 = NPC.downedBoss3 = Main.hardMode = false;
-        NPC.downedMechBoss1 = NPC.downedMechBoss2 = NPC.downedMechBoss3 = NPC.downedMechBossAny = false;
-        NPC.downedPlantBoss = NPC.downedGolemBoss = NPC.downedAncientCultist = NPC.downedMoonlord = false;
-        Say("BossesReset");
-    }
-
-    private static void GiveAllBadges()
-    {
-        var player = Main.LocalPlayer;
-        var badges = player.GetModPlayer<GymPlayer>().Badges;
-        foreach (var name in League.GymLeaders)
-        {
-            badges.Add(name);
-
-            // Hand over the badge items too, so the Badge Case can be checked
-            var badgeType = BadgeTypeOf(name);
-            if (badgeType > 0 && !player.HasItem(badgeType))
-                player.QuickSpawnItem(player.GetSource_GiftOrReward(), badgeType);
-        }
-
-        Say("BadgesGiven");
-    }
-
-    private static int BadgeTypeOf(string leader) => leader switch
-    {
-        "Brock" => ModContent.ItemType<BoulderBadge>(),
-        "Misty" => ModContent.ItemType<CascadeBadge>(),
-        "LtSurge" => ModContent.ItemType<ThunderBadge>(),
-        "Erika" => ModContent.ItemType<RainbowBadge>(),
-        "Koga" => ModContent.ItemType<SoulBadge>(),
-        "Sabrina" => ModContent.ItemType<MarshBadge>(),
-        "Blaine" => ModContent.ItemType<VolcanoBadge>(),
-        "Giovanni" => ModContent.ItemType<EarthBadge>(),
-        _ => 0
-    };
-
-    private static void GiveLeagueItems()
-    {
-        var player = Main.LocalPlayer;
-        foreach (var item in ModContent.GetContent<ChallengeItem>())
-            player.QuickSpawnItem(player.GetSource_GiftOrReward(), item.Type);
-        Say("LeagueItemsGiven");
-    }
-
-    private static void ResetBadges()
-    {
-        Main.LocalPlayer.GetModPlayer<GymPlayer>().ResetLeague();
-        Say("BadgesReset");
-    }
-
-    private static void ClearBattles()
-    {
-        new ResetEverythingStatement().Send();
-        Say("BattlesCleared");
-    }
-
-    /// <summary>
-    ///     Forgets that the player met Professor Oak and calls him over, to test his welcome.
-    /// </summary>
-    private static void CallProfessorOak()
-    {
-        Main.LocalPlayer.GetModPlayer<OakPlayer>().MetOak = false;
-        ProfessorOak.RequestVisit(Main.LocalPlayer, test: true);
-        Say("OakCalled");
-    }
-
-    private static void TeleportToBrockGym()
-    {
-        if (!BrockGymSystem.Exists)
-        {
-            Main.NewText(Text("NoBrockGym"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var position = BrockGymSystem.EntranceSpot - new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    private static void TeleportToBrockDungeon()
-    {
-        if (!BrockGymSystem.Exists || !BrockGymSystem.HasDungeon)
-        {
-            Main.NewText(Text("NoBrockDungeon"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var position = BrockGymSystem.DungeonSpot - new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    /// <summary>
-    ///     Builds Brock's Gym around the player, for worlds made before it existed. Singleplayer only, since the
-    ///     tiles it changes aren't sent to other players.
-    /// </summary>
-    private static void BuildBrockGymHere()
-    {
-        if (Main.netMode != NetmodeID.SinglePlayer)
-        {
-            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var feet = player.Bottom.ToTileCoordinates();
-        var left = Math.Clamp(feet.X - 8, 60, Main.maxTilesX - BrockGymBuilder.Width - 60);
-        var top = Math.Clamp(feet.Y - BrockGymBuilder.Height + 4, 60, Main.maxTilesY - BrockGymBuilder.Height - 60);
-        BrockGymBuilder.Build(left, top);
-        TeleportToBrockGym();
-        Say("BrockGymBuilt");
-    }
-
-    private static void TeleportToMistyGym()
-    {
-        if (!MistyGymSystem.Exists)
-        {
-            Main.NewText(Text("NoMistyGym"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var position = MistyGymSystem.EntranceSpot - new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    /// <summary>
-    ///     Builds Misty's Gym with its floor where the player stands. Singleplayer only, like Brock's.
-    /// </summary>
-    private static void BuildMistyGymHere()
-    {
-        if (Main.netMode != NetmodeID.SinglePlayer)
-        {
-            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var feet = Main.LocalPlayer.Bottom.ToTileCoordinates();
-        var left = Math.Clamp(feet.X - MistyGymBuilder.Width / 2, 60, Main.maxTilesX - MistyGymBuilder.Width - 60);
-        var top = Math.Clamp(feet.Y - 29, 60, Main.maxTilesY - MistyGymBuilder.Height - 60);
-        MistyGymBuilder.Build(left, top);
-        TeleportToMistyGym();
-        Say("MistyGymBuilt");
-    }
-
-    private static void TeleportToPokemonCenter()
-    {
-        if (!PokemonCenterSystem.Exists)
-        {
-            Main.NewText(Text("NoPokemonCenter"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var inside = PokemonCenterSystem.Interior;
-        var position = new Point(inside.X + 3, inside.Bottom).ToWorldCoordinates(8f, 0f) -
-                       new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    /// <summary>
-    ///     Builds the Pokémon Center with its floor under the player's feet, for worlds made before it existed.
-    ///     Singleplayer only, like Brock's Gym.
-    /// </summary>
-    private static void BuildPokemonCenterHere()
-    {
-        if (Main.netMode != NetmodeID.SinglePlayer)
-        {
-            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var feet = Main.LocalPlayer.Bottom.ToTileCoordinates();
-        var left = Math.Clamp(feet.X - PokemonCenterBuilder.Width / 2, 60, Main.maxTilesX - PokemonCenterBuilder.Width - 60);
-        var floor = Math.Clamp(feet.Y, PokemonCenterBuilder.Height + 60, Main.maxTilesY - 100);
-        PokemonCenterBuilder.Build(left, floor);
-        TeleportToPokemonCenter();
-        Say("PokemonCenterBuilt");
+        element.Left.Pixels = x;
+        element.Top.Pixels = y;
+        element.Width.Set(width, 0f);
+        element.Height.Set(height, 0f);
+        return element;
     }
 }

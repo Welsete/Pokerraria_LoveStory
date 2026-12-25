@@ -37,7 +37,8 @@ public sealed class MoveVisuals : ModSystem
         public int Time;
         public int Duration;
         public MoveSprite Sprite;
-        public Vector2 From, To;
+        public ushort Move;
+        public Vector2 From, To, Last;
     }
 
     private sealed class MoveSprite
@@ -206,6 +207,7 @@ public sealed class MoveVisuals : ModSystem
             Type = move.Type,
             Category = move.Category,
             Miss = miss,
+            Move = moveId,
             Sprite = SpriteFor(moveId)
         };
         effect.Duration = effect.Category switch
@@ -221,6 +223,7 @@ public sealed class MoveVisuals : ModSystem
             return;
         SoundEngine.PlaySound(SoundFor(effect.Type, effect.Category), from);
         Effects.Add(effect);
+        MoveShows.Begin(effect.User, effect.Target, moveId, move.Type, move.Category, miss, ImpactTicks(moveId, move.Category));
     }
 
     /// <summary>
@@ -240,6 +243,7 @@ public sealed class MoveVisuals : ModSystem
             Sprite = sprite,
             Duration = sprite.Duration
         });
+        MoveShows.Gather(userSide.Provider, type, sprite.Duration);
         SoundEngine.PlaySound(SoundID.Item4, from);
     }
 
@@ -318,6 +322,15 @@ public sealed class MoveVisuals : ModSystem
 
         if (effect.Sprite is { } sprite)
         {
+            // What flies leaves something of its type behind
+            if (effect.Time > sprite.ChargeTime && effect.Time < sprite.HitTime)
+            {
+                var at = SpritePosition(effect, sprite);
+                if (effect.Last != Vector2.Zero)
+                    MoveShows.Flying(effect.Type, at, at - effect.Last);
+                effect.Last = at;
+            }
+
             // Its own animation: flying frames, then the rest on the target (drawn in DrawSpritesOverDust)
             if (effect.Time == sprite.HitTime && !effect.ChargeTurn)
             {
@@ -358,6 +371,9 @@ public sealed class MoveVisuals : ModSystem
                     var position = Vector2.Lerp(from, to, progress) + arc;
                     for (var k = 0; k < 3; k++)
                         Spawn(position + Main.rand.NextVector2Circular(6f, 6f), dust, Vector2.Zero, 1.5f);
+                    if (effect.Last != Vector2.Zero)
+                        MoveShows.Flying(effect.Type, position, position - effect.Last);
+                    effect.Last = position;
                     Lighting.AddLight(position, color.ToVector3());
                 }
                 else if (effect.Time == TravelTicks + 1)
@@ -419,6 +435,13 @@ public sealed class MoveVisuals : ModSystem
     private static void DrawSpritesOverDust(On_Main.orig_DrawDust orig, Main self)
     {
         orig(self);
+        DrawSprites();
+        // The impacts and numbers of a battle go over the moves
+        BattleStage.DrawFront();
+    }
+
+    private static void DrawSprites()
+    {
         if (Effects.Count == 0 || !Effects.Exists(e => e.Sprite != null))
             return;
 
@@ -433,6 +456,8 @@ public sealed class MoveVisuals : ModSystem
             var width = texture.Width / sprite.Frames;
             var travelling = effect.Time >= sprite.ChargeTime && effect.Time < sprite.HitTime;
             var frame = sprite.FrameAt(effect.Time);
+            if (!effect.ChargeTurn && MoveShows.Replaces(effect.Move, frame >= sprite.BeamFrom && frame <= sprite.BeamTo))
+                continue;
             var source = new Rectangle(frame * width, 0, width, texture.Height);
             var origin = new Vector2(width, texture.Height) * 0.5f;
             if (!travelling && frame >= sprite.BeamFrom && frame <= sprite.BeamTo)
@@ -466,7 +491,7 @@ public sealed class MoveVisuals : ModSystem
     ///     Where a battle participant's Pokémon is in the world: a player's companion, the wild Pokémon itself, or the
     ///     trainer standing there.
     /// </summary>
-    private static Vector2? Position(IBattleProvider provider)
+    internal static Vector2? Position(IBattleProvider provider)
     {
         switch (provider)
         {

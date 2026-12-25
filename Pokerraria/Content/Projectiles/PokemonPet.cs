@@ -23,7 +23,8 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
 {
     public delegate void CustomFindFrame(PokemonPet proj);
 
-    public const float DistanceFromFoe = 128f;
+    // How far from its foe it stands in a battle. Big ones stand a little further, so they don't cover each other
+    private const float DistanceFromFoe = 128f, FurthestFromFoe = 188f;
 
     private static readonly Asset<Texture2D> ResourceBarStartTexture;
     private static readonly Asset<Texture2D> ResourceBarMiddleTexture;
@@ -60,7 +61,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
     // Coming out of the ball, like in the games: the ball flies from the trainer to the spot and pops open, then the
     // Pokémon grows out of a white flash. Counted on every client from when the pet appears there, so other players
     // see it too (pets are synced on their own).
-    private const int BallFlight = 14;
+    internal const int BallFlight = 14;
     private const int GrowTime = 20;
     private int _sendOutTime;
     private bool _skipSendOut;
@@ -194,6 +195,8 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
 
     public override bool PreDraw(ref Color lightColor)
     {
+        if (!Projectile.isAPreviewDummy)
+            lightColor = BattleStage.Lit(Main.player[Projectile.owner].Pokerraria(), lightColor);
         lightColor = StatusVisuals.Tint(Data != null ? BattlePlayback.ShownStatus(Data) : NonVolatileStatus.None, lightColor);
         _mainTexture ??= PokemonEntityLoader.RequestTexture(this);
 
@@ -376,6 +379,9 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
     /// <summary>Whether the pet was last drawn flipped (facing right), to draw it the same way elsewhere.</summary>
     internal bool DrawnFlipped => _lastEffects == SpriteEffects.FlipHorizontally;
 
+    /// <summary>Where the pet's feet are drawn (world coordinates).</summary>
+    internal Vector2 Feet => Projectile.Bottom + new Vector2(0f, Projectile.gfxOffY + DrawOriginOffsetY + 1f);
+
     /// <summary>How tall the pet was last drawn, in world pixels (0 before it's drawn).</summary>
     internal float DrawnHeight => _lastSource.Height * _lastScale;
 
@@ -466,7 +472,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
             return;
         // What the battle turn being shown says, so it doesn't fall asleep before the move that puts it to sleep
         // Also when it dozes off while its trainer stands around (AFK)
-        if (!Projectile.isAPreviewDummy && Data != null &&
+        if (!Projectile.isAPreviewDummy && Data != null && !BattleMood.Shows(Main.player[Projectile.owner].Pokerraria()) &&
             (BattlePlayback.ShownStatus(Data) == NonVolatileStatus.Slp || PokemonAnimations.IsDozing(AnimOwner)))
             StatusVisuals.DrawSleepZ(Main.spriteBatch, Projectile.Top, Main.screenPosition, Projectile.whoAmI);
 
@@ -610,7 +616,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
         var activePokemon = modPlayer.GetActivePokemon();
         UpdateSendOut(owningPlayer);
 
-        if (Data != null && !Projectile.isAPreviewDummy)
+        if (Data != null && !Projectile.isAPreviewDummy && !BattleMood.Shows(modPlayer))
             StatusVisuals.SpawnDust(BattlePlayback.ShownStatus(Data), Projectile.Hitbox);
 
         var isShiny = Data is { IsShiny: true };
@@ -628,7 +634,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
             activePokemon == Data && activePokemon.ID == _cachedID) Projectile.timeLeft = 2;
 
         // Attacking NPCs (disabled during battles and while evolving)
-        if (!modPlayer.BattleClient.BattleOngoing && !IsHeldByEvolution)
+        if (modPlayer.BattleClient is not { BattleOngoing: true } && !IsHeldByEvolution)
         {
             const float maxDetectRadius = 400f;
             const float maxAttackRadius = 500f;
@@ -938,9 +944,41 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
             Projectile.Bottom = evolution.Feet;
         }
 
+        // In some battles everyone has a place
+        if (!Projectile.isAPreviewDummy && BattleGround.PlaceOf(this) is { } place)
+            TakePlace(place);
+
+        // In a battle it's drawn in front of its trainer (see DrawBehind), who may be standing right there
+        Projectile.hide = !Projectile.isAPreviewDummy && Main.player[Projectile.owner].Pokerraria().BattleClient is { BattleOngoing: true };
+
         // Call FindFrame delegate to determine the frame of the pet (set by behaviour components)
         FindFrame?.Invoke(this);
     }
+
+    /// <summary>
+    ///     Goes to its place in a battle: there at once when it's coming out of its ball or from far away, walking otherwise.
+    /// </summary>
+    /// <param name="feet">Its place, on the floor.</param>
+    internal void TakePlace(Vector2 feet)
+    {
+        if (BattleGround.Hovers(ID))
+            feet.Y -= BattleGround.Height;
+        Projectile.tileCollide = false;
+        Projectile.rotation = Projectile.gfxOffY = 0f;
+        Projectile.spriteDirection = Projectile.direction = -BattleGround.Way;
+        var way = feet - Projectile.Bottom;
+        var far = way.Length();
+        if (_sendOutTime <= BallFlight || far > 240f)
+        {
+            Projectile.Bottom = feet;
+            Projectile.velocity = Vector2.Zero;
+        }
+        else
+            Projectile.velocity = far < 3f ? way : way * (3f / far);
+    }
+
+    public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs,
+        List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI) => overPlayers.Add(index);
 
     public void ConfrontFoe(BattleClient battle)
     {
@@ -969,7 +1007,15 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
         if (battle.Foe is NPCs.Trainers.TrainerNPC { BattlePokemonCenter: { } trainerMon })
             foePos = trainerMon;
 
-        var xTarget = foePos.X + (foeDir * DistanceFromFoe);
+        var foe = battle.Foe switch
+        {
+            NPCs.Trainers.TrainerNPC trainer => trainer.BattlePokemon,
+            NPCs.PokemonNPC wild => wild.Data,
+            TerramonPlayer rival => rival.ActivePetProjectile?.Data,
+            _ => null
+        };
+        var apart = MathHelper.Clamp(PokemonAnimations.ReachOf(Data) + PokemonAnimations.ReachOf(foe) + 12f, DistanceFromFoe, FurthestFromFoe);
+        var xTarget = foePos.X + (foeDir * apart);
         CustomTargetPosition = new Vector2(xTarget, foePos.Y);
     }
 

@@ -372,14 +372,6 @@ GUI: {
 
 			[c/FFE745:Visto por {0}]
 			'''
-		Completion: "{0}% completado"
-		PlayerDexFilter: Mostrar la Pokédex de {0}
-		PlayerShinyDexFilter: Mostrar la Shiny Dex de {0}
-		WorldDexFilter: Mostrar la World Dex
-		ShinyWorldDexFilter: Mostrar la Shiny World Dex
-		Height: Talla
-		Weight: Peso
-		Entry: Entrada
 	}
 
 	TurnBased: {

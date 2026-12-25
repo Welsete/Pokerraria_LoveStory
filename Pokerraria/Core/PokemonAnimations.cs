@@ -108,6 +108,12 @@ public sealed class PokemonAnimations : ModSystem
         /// <summary>The scale to draw it at in the world.</summary>
         public float WorldScale => Scale * Size;
 
+        /// <summary>See <see cref="ReachOf" />. 0 until it's measured.</summary>
+        public float Reach;
+
+        /// <summary>How tall its idle pose is from its feet, in its own pixels. 0 until the Pokédex measures it.</summary>
+        public float Standing;
+
         /// <summary>
         ///     For floating Pokémon: how far above <see cref="Ground" /> its lowest pixel stays. Pokémon that fly around
         ///     (and have no ground under them) are drawn from there instead.
@@ -447,16 +453,42 @@ public sealed class PokemonAnimations : ModSystem
     }
 
     /// <summary>
-    ///     Draws a Pokémon's animation in a UI (summary, Pokédex...), standing on <paramref name="feet" /> (in screen
-    ///     pixels). Pokémon without an animation set draw the first frame of their normal sprite sheet instead.
-    ///     <paramref name="state" /> loops; pass a different one to show attacks, sleeping, etc.
-    /// </summary>
-    /// <summary>
     ///     How much bigger or smaller a Pokémon is in the world than its sprite (see <see cref="AnimSet.Size" />).
     /// </summary>
     public static float SizeOf(ushort id)
         => Get(Pokerraria.DatabaseV2.GetPokemon(id)?.Identifier)?.Size ?? 1f;
 
+    /// <summary>
+    ///     How far a Pokémon reaches in front of where it stands, in world pixels. 0 for those without an animation set.
+    /// </summary>
+    public static float ReachOf(PokemonData data)
+    {
+        if (Get(data?.Schema.Identifier, data) is not { } set)
+            return 0f;
+        if (set.Reach > 0f || !TryGetPicture(data, out var texture, out var source, out _))
+            return set.Reach;
+        var pixels = new Color[source.Width * source.Height];
+        texture.GetData(0, source, pixels, 0, pixels.Length);
+        // They all look to the left
+        var front = 0;
+        while (front < source.Width / 2 - 1 && Empty(front))
+            front++;
+        return set.Reach = (source.Width / 2f - front) * set.WorldScale;
+
+        bool Empty(int x)
+        {
+            for (var y = 0; y < source.Height; y++)
+                if (pixels[y * source.Width + x].A != 0)
+                    return false;
+            return true;
+        }
+    }
+
+    /// <summary>
+    ///     Draws a Pokémon's animation in a UI (summary, Pokédex...), standing on <paramref name="feet" /> (in screen
+    ///     pixels). Pokémon without an animation set draw the first frame of their normal sprite sheet instead.
+    ///     <paramref name="state" /> loops; pass a different one to show attacks, sleeping, etc.
+    /// </summary>
     public static void DrawInUI(SpriteBatch spriteBatch, ushort id, bool shiny, Vector2 feet, float scale,
         PokemonAnimState state = PokemonAnimState.Idle, bool facingRight = false, Color? color = null)
     {
@@ -498,6 +530,46 @@ public sealed class PokemonAnimations : ModSystem
         spriteBatch.Draw(texture, feet, new Rectangle(index * anim.FrameWidth, 0, anim.FrameWidth, anim.FrameHeight),
             color ?? Color.White, 0f, new Vector2(anim.FrameWidth / 2f, anim.FrameHeight / 2f + (anim.Ground ?? set.Ground)),
             scale * set.Scale, effects, 0f);
+    }
+
+    /// <summary>
+    ///     The picture of a Pokémon at a moment of one of its animations, for those who keep their own time (the scenes of
+    ///     the Gyms). <paramref name="origin" /> is the point of it that goes on its feet. False while it's still loading.
+    /// </summary>
+    /// <param name="tick">How long it has been at it.</param>
+    /// <param name="once">Whether it stays on the last frame instead of starting over.</param>
+    public static bool TryGetMoment(AnimSet set, PokemonAnimState state, float tick, bool once, bool shiny, out Texture2D texture, out Rectangle source, out Vector2 origin)
+    {
+        (texture, source, origin) = (null, Rectangle.Empty, Vector2.Zero);
+        if (set == null || !TryGet(set, ref state, out var anim) || !(shiny && anim.ShinyTexture != null ? anim.ShinyTexture : anim.Texture).IsLoaded)
+            return false;
+        var t = once ? Math.Clamp((int)tick, 0, anim.Total - 1) : ((int)tick % anim.Total + anim.Total) % anim.Total;
+        var frame = 0;
+        while (frame < anim.Durations.Length - 1 && t >= anim.Durations[frame])
+            t -= anim.Durations[frame++];
+        texture = TextureOf(set, anim, shiny);
+        source = new Rectangle(frame * anim.FrameWidth, 0, anim.FrameWidth, anim.FrameHeight);
+        origin = new Vector2(anim.FrameWidth / 2f, anim.FrameHeight / 2f + (anim.Ground ?? set.Ground));
+        return true;
+    }
+
+    /// <summary>
+    ///     The first frame of a Pokémon standing, from its animation set, and how far down the frame its feet are. False if
+    ///     it has no set (see <see cref="TryGetSheetFrame" />).
+    /// </summary>
+    public static bool TryGetPicture(PokemonData data, out Texture2D texture, out Rectangle source, out int feet)
+    {
+        texture = null;
+        source = Rectangle.Empty;
+        feet = 0;
+        if (Main.dedServ || Get(data?.Schema.Identifier, data) is not { } set || !set.Anims.TryGetValue(PokemonAnimState.Idle, out var anim))
+            return false;
+        // Loaded right away: it's shown at once
+        Pokerraria.Instance.Assets.Request<Texture2D>(anim.Texture.Name, AssetRequestMode.ImmediateLoad);
+        texture = TextureOf(set, anim, data.IsShiny);
+        source = new Rectangle(0, 0, anim.FrameWidth, anim.FrameHeight);
+        feet = anim.FrameHeight / 2 + (anim.Ground ?? set.Ground);
+        return true;
     }
 
     /// <summary>

@@ -10,6 +10,7 @@ Battle: {
 	TieTakeback: "{0} não quer mais o empate"
 	Started: "{0} começou uma batalha contra {1}!"
 	Forfeited: "{0} desistiu da batalha contra {1}!"
+	Fled: "{0} fugiu em segurança!"
 	Defeated: "{0} derrotou {1}!"
 	TieRegular: "A batalha entre {0} e {1} terminou empatada!"
 	TieAgreed: "{0} e {1} combinaram um empate!"
@@ -17,14 +18,36 @@ Battle: {
 	Fainted: "{0} desmaiou!"
 	FledAfterCatch: "{0} acordou e fugiu!"
 	StillKnockedOut: "{0} continua desmaiado. Tente de novo antes que ele acorde!"
+	BrokeFreeAndFled: "{0} se soltou e fugiu!"
+	BrokeFreeAngry: "{0} se soltou e ficou furioso!"
 	MoveInfo: {
 		Physical: Físico
 		Special: Especial
 		Status: Status
 		Dynamic: Variável
 		Stats: "Poder {0}  ·  Prec. {1}  ·  PP {2}/{3}"
+		Power: Poder {0}
+		PowerVaries: Poder varia
+		Accuracy: Prec. {0}
+		NeverMisses: Nunca erra
 	}
 
+	Opening: {
+		Wild: selvagem apareceu!
+		Trainer: quer batalhar!
+		With: com {0}
+	}
+
+	Result: {
+		Won: Vitória!
+		Lost: Derrota...
+		Caught: Capturado!
+	}
+
+	LevelLabel: Nv.
+	WaitingFoe: Esperando {0}...
+	ThrewBall: "{0} jogou {1}!"
+	BallShaking: A Poké Bola está balançando...
 	MissPopup: Errou!
 	MoveDisabled: Desativado
 	MoveDisabledTurns: "Faltam {0} turno(s)"
@@ -61,7 +84,97 @@ Battle: {
 			Sandstorm: "Uma tempestade de areia começou!"
 			Hail: "Começou a cair granizo!"
 			Snow: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
+			Snowscape: "Começou a nevar!"
 			none: "O tempo voltou ao normal."
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
+		}
+		WorldWeather: {
+			RainDance: "Está chovendo!"
+			Sandstorm: "Há uma tempestade de areia!"
+			Snowscape: "Está nevando!"
 		}
 		Side: {
 			Reflect: "Reflect protege a equipe de {0} contra golpes físicos!"
@@ -117,6 +230,7 @@ Battle: {
 			frz: "{0} está congelado!"
 			flinch: "{0} recuou e não conseguiu se mover!"
 			recharge: "{0} precisa recarregar!"
+			dazed: "{0} ainda está zonzo e não conseguiu agir!"
 			disobey: "{0} não quer obedecer!"
 			loaf: "{0} está vadiando!"
 			nap: "{0} resolveu tirar um cochilo!"
@@ -145,6 +259,51 @@ LoveStory: {
 	PageMissing: "Você ainda não encontrou esta página."
 	NewPage: "Nova página no diário: {0} (aperte J para abrir o diário)"
 	FirstPageHint: "Tem uma página de diário na sua mochila. Você não lembra de ter guardado ela ali."
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
+	RiftOpens: "O céu está rachando..."
+	SkipCutscene: "Segure Espaço para pular"
+	WatchAgain: "Rever a cena"
 	PageItem: "Página do diário: {0}"
 	PageItemTooltip:
 		'''
@@ -164,6 +323,126 @@ LoveStory: {
 		Misty: {
 			Next: "Vença a Misty no Ginásio da praia e ganhe a Insígnia Cascata."
 			Done: "Você venceu a Misty e ganhou a Insígnia Cascata."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "Se esta página chegou até você, a passagem ainda está aberta."
+			Line2: "Toda noite o céu acende em cores que não existem em Kanto."
+			Line3: "Não me procure. Ainda não. Primeiro fique forte."
 		}
 	}
 
@@ -369,6 +648,196 @@ Configs: {
 			Tooltip: Se deve aparecer uma mensagem no chat quando um novo Pokémon for registrado na Pokédex
 		}
 
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		BattleSpeed: {
+			Label: Velocidade da Batalha
+			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
+		}
+
+		AuroraBattles: {
+			Label: Noite de Aurora nas Batalhas
+			Tooltip: Se o céu vira a noite com aurora da LoveStory durante as batalhas. Só você vê, e o mundo não muda
+		}
+
+		BattleCourt: {
+			Label: Campo de Batalha
+			Tooltip: Se as lutas acontecem num campo plano, feito do chão onde você está, com o cenário atrás. Desligado, elas acontecem no terreno como ele é. Só um jogador
+		}
+
+		StoryCutscenes: {
+			Label: Cenas da História
+			Tooltip: Se as cenas em vídeo da história devem tocar. Dá para rever cada uma no diário (J)
+		}
+
+		ScreenWarps: {
+			Label: Distorção da Tela
+			Tooltip: Se a imagem do mundo entorta por um instante em golpes fortes, capturas, evoluções e cenas da história. Só você vê
+		}
+
+		SpeechBalloons: {
+			Label: Balões de Fala
+			Tooltip: Se os personagens do mod falam num balão ao lado deles, em vez da janela de conversa do Terraria
+		}
+
+		LivingWorld: {
+			Label: Mundo Vivo
+			Tooltip: Vento, folhas, vaga-lumes, cardumes e bandos de Pokémon passando ao longe. Diminua se o jogo ficar pesado
+		}
+
+		GymScenery: {
+			Label: Cenário 3D do Ginásio
+			Tooltip: Se o salão do Brock mostra a arena da montanha em profundidade no lugar das paredes. Só você vê, e o mundo não muda
+		}
+
+		GymScenes: {
+			Label: Cenas do Ginásio
+			Tooltip: Cenas de cinema na luta contra o Brock, com momentos de apertar a tecla na hora certa. Sem elas, a luta é a de sempre
+		}
+
+		GymKeys: {
+			Label: Teclas na Hora Certa
+			Tooltip: Quanta precisão essas cenas pedem. No automático elas se resolvem sozinhas
+		}
+
 		LegacyStarterSelectUI: {
 			Label: (Escolha do Inicial) Usar Interface Antiga
 			Tooltip: Usa a interface de escolha do Pokémon inicial das versões anteriores do mod
@@ -385,8 +854,8 @@ Configs: {
 		}
 
 		ReducedMotion: {
-			Label: (Espaços do Inventário) Movimento Reduzido
-			Tooltip: Desativa a animação de deslizar ao mostrar ou esconder os espaços da equipe no inventário
+			Label: Movimento Reduzido
+			Tooltip: Menos movimento na tela: as batalhas ficam sem tremida, clarões e câmera se inclinando, e os espaços da equipe no inventário aparecem sem deslizar
 		}
 
 		ShowPetNameOnHover: {
@@ -478,6 +947,81 @@ Configs: {
 			Tooltip: "Seu Pokémon ativo (que te segue) dá pequenos bônus conforme a espécie e os tipos, como luz dos tipos Fogo ou Lucario sentindo minérios"
 		}
 
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
+		WorldWeatherInBattles: {
+			Label: Clima do Mundo nas Batalhas
+			Tooltip: Se a chuva, a tempestade de areia e a nevasca do mundo valem dentro das batalhas
+		}
+
 		DebugMode: {
 			Label: Permitir Comandos de Trapaça
 			Tooltip:
@@ -485,6 +1029,329 @@ Configs: {
 				Permite usar comandos de trapaça (por exemplo, /pokeclear) no chat
 				[c/F2A754:Pode atrapalhar o jogo normal]
 				'''
+		}
+	}
+
+	LivingWorldAmount: {
+		Tooltip: ""
+
+		Off: {
+			Label: Desligado
+			Tooltip: ""
+		}
+
+		Light: {
+			Label: Leve
+			Tooltip: ""
+		}
+
+		Full: {
+			Label: Completo
+			Tooltip: ""
+		}
+	}
+
+	GymKeyDemand: {
+		Tooltip: ""
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Easy: {
+			Label: Fácil
+			Tooltip: ""
+		}
+
+		Automatic: {
+			Label: Automático
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Tranquila
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Rápida
+			Tooltip: ""
 		}
 	}
 
@@ -520,7 +1387,7 @@ GUI: {
 		YourPokemon: Seu Pokémon
 		Opponent: Oponente
 		Empty: Nada aconteceu na batalha ainda.
-		Turn: "— Turno {0} —"
+		Turn: "· Turno {0} ·"
 		Level: Nv. {0}
 		HP: PS: {0} / {1}
 		StatusLabel: "Status: {0}"
@@ -551,69 +1418,333 @@ GUI: {
 			SpA: AtE
 			SpD: DfE
 			Spe: Vel
+			Accuracy: Pre
+			Evasion: Eva
 		}
 	}
 	AdminPanel: {
-		Title: Painel de Testes (depuração) - arraste para mover; clique direito no botão do treinador para trocar
-		HealParty: Curar equipe
-		LevelUp1: Ativo +1 nível
-		LevelUp5: Ativo +5 níveis
-		FaintActive: Desmaiar Pokémon ativo
-		GiveItems: Dar itens de teste
-		SpawnWild: Chamar Pokémon selvagem
-		ClearWild: Remover selvagens
+		Title: "Painel de testes"
+		Search: "Buscar em tudo..."
+		SearchHelp: "Busca"
+		SearchTip: "Procura em todas as páginas, nos golpes e nos itens. Botão direito na caixa limpa."
+		NothingFound: "Nada com esse nome"
+		Recent: "Usados agora:"
+		NeedsTurn: "Isso só funciona durante uma luta, na sua vez de escolher o golpe."
+		TabPokemon: "Pokémon"
+		TabBattle: "Batalha"
+		TabGyms: "Ginásios"
+		TabStory: "História"
+		TabWorld: "Mundo"
+		TabPlayer: "Jogador"
+		TabMoves: "Golpes"
+		TabItems: "Itens"
+		SectionTeam: "Equipe"
+		SectionWild: "Selvagens"
+		SectionGive: "Ganhar"
+		SectionRules: "Regras do teste"
+		SectionFight: "A luta de agora"
+		SectionStatus: "Condições"
+		SectionStats: "Atributos"
+		SectionArena: "Clima e terreno"
+		SectionSides: "No lado de um deles"
+		SectionMusic: "Músicas (para ouvir fora da luta)"
+		SectionBrock: "Ginásio do Brock"
+		SectionBrockScenes: "Cenas do Brock (sem precisar lutar)"
+		SectionMisty: "Ginásio da Misty"
+		SectionLeague: "Treinadores e Liga"
+		SectionDiary: "Diário"
+		SectionEvents: "Acontecimentos"
+		SectionTime: "Hora e clima"
+		SectionSky: "No céu"
+		SectionCenter: "Centro Pokémon"
+		SectionAround: "Por perto"
+		SectionMe: "Vida"
+		SectionGo: "Ir para"
+		SectionPlayMoves: "Tocar as animações"
+		SectionMoves: "Todos os que têm animação"
+		SectionItems: "Todos os itens do mod"
+		HealParty: "Curar equipe"
+		LevelUp1: "+1 nível"
+		LevelUp5: "+5 níveis"
+		LevelUp10: "+10 níveis"
+		EvolveActive: "Evoluir"
+		PerfectIVs: "Genes perfeitos"
+		ToggleShiny: "Shiny"
+		FaintActive: "Desmaiar"
+		SpawnWild: "Chamar qualquer um"
+		SpawnOnix: "Chamar Onix"
+		SpawnLucario: "Chamar Lucario"
+		SpawnVulpix: "Chamar Vulpix"
+		ClearWild: "Remover todos"
+		GiveItems: "Bolas, poções e doces"
+		GiveHeldItems: "Itens de segurar"
+		GiveStones: "Pedras de evolução"
+		GiveLucario: "Lucario nível 30"
+		AlwaysObey: "Sempre obedecem"
+		NeverFaints: "Não desmaiam"
+		OneBlow: "Um golpe resolve"
+		HealBoth: "Curar os dois"
+		WeakFoe: "Inimigo com 1 de vida"
+		ClearBattles: "Encerrar luta travada"
+		OnFoe: "No inimigo"
+		StatusBurn: "Queimar"
+		StatusPoison: "Envenenar"
+		StatusParalysis: "Paralisar"
+		StatusSleep: "Dormir"
+		StatusFreeze: "Congelar"
+		StatusConfusion: "Confundir"
+		StatusSeed: "Sementes sugadoras"
+		StatusCure: "Tirar condições"
+		StatsUp: "Subir tudo"
+		StatsDown: "Baixar tudo"
+		AttackUp: "Ataque sobe muito"
+		DefenseUp: "Defesa sobe muito"
+		SpeedUp: "Velocidade sobe muito"
+		AttackDown: "Ataque desce"
+		DefenseDown: "Defesa desce"
+		SpeedDown: "Velocidade desce"
+		AccuracyDown: "Precisão desce"
+		EvasionUp: "Evasão sobe"
+		ArenaSun: "Sol forte"
+		ArenaRain: "Chuva"
+		ArenaSand: "Tempestade de areia"
+		ArenaSnow: "Neve"
+		ArenaElectric: "Terreno Elétrico"
+		ArenaGrassy: "Terreno de Grama"
+		ArenaMisty: "Terreno Enevoado"
+		ArenaPsychic: "Terreno Psíquico"
+		ArenaClear: "Limpar a arena"
+		SideReflect: "Refletir"
+		SideLightScreen: "Tela de Luz"
+		SideTailwind: "Vento a favor"
+		SideSafeguard: "Salvaguarda"
+		SideRocks: "Pedras flutuando"
+		SideSpikes: "Espinhos"
+		SideToxicSpikes: "Espinhos de veneno"
+		SideWeb: "Teia"
+		MusicMuted: "A música do jogo está em 0%. Clique em \"Música\" aqui em cima para ligar."
+		MusicInBattle: "Durante uma luta toca a música dela."
+		MusicVolume: "Música: {0}%"
+		HearWild: "Selvagem"
+		HearTrainer: "Treinador"
+		HearLeader1: "Líder: começo"
+		HearLeader2: "Líder: o último"
+		HearLeader3: "Líder: reta final"
+		HearVictory: "Vitória"
+		HearBadge: "Insígnia"
+		HearGym: "Dentro do ginásio"
+		TeleportBrockGym: "Ir ao ginásio"
+		TeleportBrockDungeon: "Ir à masmorra"
+		TeleportCrackedFloor: "Ir ao chão rachado"
+		RebuildBrockGym: "Reformar o salão"
+		BuildBrockGym: "Construir aqui"
+		SceneChallenge: "Desafio"
+		SceneEntrance: "Entrada do Onix"
+		SceneRain: "Chuva de pedras"
+		SceneClash: "Disputa de força"
+		SceneVictory: "Vitória e insígnia"
+		TeleportMistyGym: "Ir ao ginásio"
+		BuildMistyGym: "Construir aqui"
 		SpawnTrainer: "Chamar: {0}"
-		NextBoss: Derrotar próximo chefe da Liga
-		GiveBadges: Dar as 8 insígnias
-		LeagueItems: Dar itens de desafio
-		ResetBadges: Zerar insígnias
-		ClearBattles: Encerrar batalhas travadas
-		TeleportBrockGym: Ir ao Ginásio do Brock
-		BuildBrockGym: Construir Ginásio do Brock aqui
-		TeleportMistyGym: Ir ao Ginásio da Misty
-		BuildMistyGym: Construir Ginásio da Misty aqui
+		NextBoss: "Derrotar o próximo chefe"
+		GiveBadges: "Ganhar as 8 insígnias"
+		LeagueItems: "Itens de desafio"
+		ResetBadges: "Zerar insígnias"
+		GiveDiaryPages: "Ganhar as páginas"
+		ResetJournal: "Zerar o diário"
+		TestCutscene: "Testar cena (vídeo)"
+		ToggleSkyRift: "Rachadura no céu (liga/desliga)"
+		ShowEcho: "Mostrar eco"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
+		TestCutscene: "Testar cena (vídeo)"
+		ToggleSkyRift: "Rachadura no céu (liga/desliga)"
+		ShowEcho: "Mostrar eco"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
+		TestCutscene: "Testar cena (vídeo)"
+		ToggleSkyRift: "Rachadura no céu (liga/desliga)"
+		ShowEcho: "Mostrar eco"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
+		TestCutscene: "Testar cena (vídeo)"
+		ToggleSkyRift: "Rachadura no céu (liga/desliga)"
+		ShowEcho: "Mostrar eco"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
+		TestCutscene: "Testar cena (vídeo)"
+		ToggleSkyRift: "Rachadura no céu (liga/desliga)"
+		ShowEcho: "Mostrar eco"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
+		TestCutscene: "Ver a primeira cena"
+		ToggleSkyRift: "Rachadura no céu"
+		EchoWatches: "Eco que observa"
+		EchoHides: "Eco que esconde a página"
+		CallOak: "Chamar o Professor Carvalho"
+		ToggleTime: "Noite"
+		ToggleRain: "Chuva"
+		CallFlock: "Bando de Pokémon"
+		CallLegend: "Lendário"
+		CallTornado: "Tornado ao longe"
+		TeleportPokemonCenter: "Ir ao Centro Pokémon"
+		BuildPokemonCenter: "Construir aqui"
+		KillHostiles: "Matar monstros"
+		RevealMap: "Revelar o mapa"
+		GodMode: "Modo Deus"
+		HealPlayer: "Curar"
+		TeleportSpawn: "Ponto de nascimento"
+		TeleportCursor: "No próximo clique"
+		TeleportOnMap: "Pelo mapa"
+		GiveMoney: "10 de platina"
+		GiveGear: "Equipamento"
+		GiveBossItems: "Invocadores de chefe"
+		PlayAllMoves: "Tocar todos"
+		StopMoves: "Parar"
+		MovesFromFoe: "O inimigo usa"
+		Move: "Golpe"
+		Help: {
+			TabPokemon: "A sua equipe, os selvagens e os itens deles. Passe o mouse num botão para ver o que ele faz."
+			TabBattle: "Regras para testar lutas e efeitos para ligar no meio de uma. Os efeitos funcionam na sua vez de jogar."
+			TabGyms: "Ginásios, cenas do Brock, insígnias e Liga."
+			TabStory: "O diário da LoveStory e o que acontece por causa dele."
+			TabWorld: "Hora, clima, céu e o que existe no mundo."
+			TabPlayer: "O seu personagem: vida, viagens e equipamento."
+			TabMoves: "Clique toca o golpe na luta de agora. Botão direito ensina no 1º espaço do seu Pokémon."
+			TabItems: "Clique dá um. Botão direito dá uma pilha cheia."
+			HealParty: "Devolve a vida, os PP e tira os problemas de todos."
+			LevelUp1: "Sobe 1 nível do Pokémon que está fora da bola."
+			LevelUp5: "Sobe 5 níveis do Pokémon que está fora da bola."
+			LevelUp10: "Sobe 10 níveis do Pokémon que está fora da bola."
+			EvolveActive: "Evolui o Pokémon que está fora da bola, em qualquer nível."
+			PerfectIVs: "Põe 31 em todos os IVs do Pokémon que está fora da bola."
+			ToggleShiny: "Troca as cores do Pokémon que está fora da bola."
+			FaintActive: "Zera a vida do Pokémon que está fora da bola."
+			SpawnWild: "Um Pokémon selvagem sorteado aparece na sua frente."
+			SpawnOnix: "Um Onix selvagem aparece na sua frente."
+			SpawnLucario: "Um Lucario selvagem aparece na sua frente."
+			SpawnVulpix: "Um Vulpix selvagem aparece na sua frente."
+			ClearWild: "Tira do mundo os selvagens que não estão lutando."
+			GiveItems: "O básico para capturar, curar e subir de nível."
+			GiveHeldItems: "Um de cada item que os Pokémon podem segurar."
+			GiveStones: "Três de cada item de evolução."
+			GiveLucario: "Põe um Lucario na sua equipe."
+			AlwaysObey: "Seus Pokémon obedecem em qualquer nível, mesmo sem insígnia. Já vem ligado e vale até no meio da luta."
+			NeverFaints: "Na luta, seus Pokémon ficam sempre com pelo menos 1 de vida."
+			OneBlow: "Na luta, qualquer golpe seu tira toda a vida que o inimigo ainda tem."
+			HealBoth: "Devolve toda a vida dos dois Pokémon em campo."
+			WeakFoe: "Deixa o inimigo no fim, para testar captura e vitória."
+			ClearBattles: "Fecha todas as lutas, se alguma ficou presa."
+			OnFoe: "Ligado: os botões abaixo valem para o inimigo. Desligado: valem para o seu Pokémon."
+			StatusBurn: "Queimadura: perde vida todo turno e ataca mais fraco."
+			StatusPoison: "Veneno forte: tira cada vez mais vida."
+			StatusParalysis: "Fica mais lento e às vezes não se mexe."
+			StatusSleep: "Dorme por alguns turnos."
+			StatusFreeze: "Fica preso no gelo até derreter."
+			StatusConfusion: "Pode se machucar sozinho."
+			StatusSeed: "Perde vida todo turno para o outro lado."
+			StatusCure: "Tira todas as condições."
+			StatsUp: "Todos os atributos sobem um nível."
+			StatsDown: "Todos os atributos descem um nível."
+			AttackUp: "O Ataque sobe dois níveis."
+			DefenseUp: "A Defesa sobe dois níveis."
+			SpeedUp: "A Velocidade sobe dois níveis."
+			AttackDown: "O Ataque desce um nível."
+			DefenseDown: "A Defesa desce um nível."
+			SpeedDown: "A Velocidade desce um nível."
+			AccuracyDown: "A precisão desce um nível, como depois de um Sand Attack."
+			EvasionUp: "A evasão sobe um nível, como depois de um Double Team."
+			ArenaSun: "O sol fica forte por 5 turnos."
+			ArenaRain: "Chove por 5 turnos."
+			ArenaSand: "Areia por 5 turnos."
+			ArenaSnow: "Neva por 5 turnos."
+			ArenaElectric: "Faíscas no chão por 5 turnos."
+			ArenaGrassy: "Flores no chão por 5 turnos."
+			ArenaMisty: "Névoa no chão por 5 turnos."
+			ArenaPsychic: "Energia psíquica no chão por 5 turnos."
+			ArenaClear: "Tira o clima, o terreno e o que estiver nos dois lados."
+			SideReflect: "Parede contra golpes físicos."
+			SideLightScreen: "Parede contra golpes especiais."
+			SideTailwind: "O vento deixa esse lado mais rápido."
+			SideSafeguard: "Protege esse lado de condições."
+			SideRocks: "Pedras que machucam quem entrar desse lado."
+			SideSpikes: "Espinhos que machucam quem entrar. Até três vezes."
+			SideToxicSpikes: "Envenenam quem entrar. Até duas vezes."
+			SideWeb: "Teia que deixa lento quem entrar."
+			MusicVolume: "O volume da música do jogo inteiro. Em 0% as lutas também ficam sem música."
+			HearWild: "A música das lutas contra selvagens."
+			HearTrainer: "A música das lutas contra treinadores."
+			HearLeader1: "Toca enquanto o Brock ainda tem o Geodude."
+			HearLeader2: "Entra quando o Onix explode o portão."
+			HearLeader3: "Entra na chuva de pedras e vai até o fim."
+			HearVictory: "Toca quando você vence ou captura."
+			HearBadge: "Toca quando você vence um líder."
+			HearGym: "Toca baixinho no Ginásio do Brock."
+			TeleportBrockGym: "Leva você para dentro do Ginásio do Brock."
+			TeleportBrockDungeon: "Leva você para o começo da masmorra antes do ginásio."
+			TeleportCrackedFloor: "Leva você ao chão que só alguns Pokémon conseguem abrir."
+			RebuildBrockGym: "Deixa o salão deste mundo com a cara nova, no mesmo lugar. A masmorra e o baú não mudam."
+			BuildBrockGym: "Constrói o Ginásio do Brock em volta de você. Troca os blocos do lugar!"
+			SceneChallenge: "Brock mostra a arena antes da luta."
+			SceneEntrance: "O portão explode e o Onix ataca por baixo da terra."
+			SceneRain: "Cada pedra tem uma tecla. A maior volta para o Onix."
+			SceneClash: "Quem empurrar mais ganha."
+			SceneVictory: "O Onix cai e a insígnia desce."
+			TeleportMistyGym: "Leva você para dentro do Ginásio da Misty."
+			BuildMistyGym: "Constrói o Ginásio da Misty onde você está. Troca os blocos do lugar!"
+			SpawnTrainer: "Clique chama o treinador. Botão direito troca qual é."
+			NextBoss: "O próximo chefe que libera um ginásio passa a contar como derrotado."
+			GiveBadges: "Você passa a ter todas as insígnias."
+			LeagueItems: "Os itens que chamam cada treinador da Liga."
+			ResetBadges: "Tira as insígnias, o desafio da Liga e o Hall da Fama."
+			GiveDiaryPages: "Todas as páginas do diário para a sua mochila."
+			ResetJournal: "Esquece todas as páginas lidas."
+			TestCutscene: "Toca o vídeo da primeira página."
+			ToggleSkyRift: "Abre a rachadura agora, só até o fim da noite. Sozinha ela só aparece no mundo onde a página foi lida."
+			EchoWatches: "Alguém aparece ao longe, olhando para você."
+			EchoHides: "Alguém aparece perto e guarda uma página."
+			CallOak: "Ele vem e conta a história de novo."
+			ToggleTime: "Troca entre o dia e a noite."
+			ToggleRain: "Começa ou para a chuva do mundo."
+			CallFlock: "Um bando passa voando ao longe."
+			CallLegend: "Um lendário passa pelo céu."
+			CallTornado: "Um tornado se forma lá no horizonte."
+			TeleportPokemonCenter: "Leva você para dentro do Centro Pokémon."
+			BuildPokemonCenter: "Constrói o Centro Pokémon onde você está. Troca os blocos do lugar!"
+			KillHostiles: "Mata os monstros do Terraria que estão por perto."
+			RevealMap: "Mostra o mapa inteiro. Pode travar por alguns segundos."
+			GodMode: "Nada machuca você."
+			HealPlayer: "Recupera vida e mana e tira os efeitos ruins."
+			TeleportSpawn: "Leva você para casa."
+			TeleportCursor: "O próximo clique no mundo leva você até lá."
+			TeleportOnMap: "Ligado: botão direito no mapa grande leva você até lá."
+			GiveMoney: "Dinheiro para testar as lojas."
+			GiveGear: "Asas, gancho, botas, broca, telefone e tochas."
+			GiveBossItems: "O item que chama cada chefe do Terraria."
+			PlayAllMoves: "Toca todas as animações em sequência. Precisa estar numa luta."
+			StopMoves: "Para a sequência."
+			MovesFromFoe: "Ligado: as animações saem do inimigo para o seu Pokémon."
+			Move: "Clique toca agora na luta. Botão direito ensina no 1º espaço do seu Pokémon."
+		}
 		NoBrockGym: Este mundo não tem Ginásio do Brock. Crie um mundo novo ou use "Construir Ginásio do Brock aqui".
 		NoMistyGym: "Este mundo não tem Ginásio da Misty. Crie um mundo novo ou use \"Construir Ginásio da Misty aqui\"."
 		MistyGymBuilt: O Ginásio da Misty foi construído onde você estava.
 		SingleplayerOnly: Isso só funciona no modo de um jogador.
 		BrockGymBuilt: O Ginásio do Brock foi construído ao seu redor.
-		TeleportPokemonCenter: Ir ao Centro Pokémon
-		BuildPokemonCenter: Construir Centro Pokémon aqui
+		BrockGymRebuilt: "O salão do Brock foi reformado. A masmorra e o baú continuam como estavam."
+		BrockGymNotRebuilt: "Não deu para reformar: você está numa luta, falta mundo em volta ou tem um baú no caminho."
 		NoPokemonCenter: Este mundo não tem Centro Pokémon. Crie um mundo novo ou use "Construir Centro Pokémon aqui".
 		PokemonCenterBuilt: O Centro Pokémon foi construído onde você estava.
-		SpawnOnix: Chamar Onix selvagem
-		CallOak: Chamar o Professor Carvalho
-		TeleportBrockDungeon: "TP masmorra do Brock"
+		NoCrackedFloor: "Não há chão rachado fechado neste mundo. Ele existe em mundos novos, ou depois de \"Construir Ginásio do Brock aqui\"."
 		ChargeTurn: "(turno de carga)"
-		GiveDiaryPages: "Dar páginas do diário"
-		ResetJournal: "Zerar diário"
+		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
+		SkyRiftOff: "Rachadura no céu desligada."
 		OakCalled: O Professor Carvalho está chegando (dá para ouvir a história de novo).
-		SpawnLucario: Chamar Lucario selvagem
-		SpawnVulpix: Chamar Vulpix selvagem
-		GiveLucario: Ganhar Lucario (Nv. 30)
 		LucarioGiven: Um Lucario entrou na sua equipe.
 		PartyFull: Sua equipe está cheia.
-		TabPokemon: Pokémon
-		TabLeague: Liga
-		TabTerraria: Terraria
-		LevelUp10: Ativo +10 níveis
-		EvolveActive: Evoluir Pokémon ativo
-		PerfectIVs: IVs perfeitos (ativo)
-		ToggleShiny: Alternar shiny (ativo)
-		GiveHeldItems: Dar itens de segurar
-		GiveStones: Dar pedras de evolução
-		ToggleTime: Dia / noite
-		ToggleRain: Chuva liga / desliga
-		GodMode: Modo deus
-		HealPlayer: Curar jogador
-		TeleportSpawn: Ir para o spawn
-		TeleportCursor: Teleportar no próximo clique
-		KillHostiles: Matar monstros por perto
-		GiveMoney: Dar 10 de platina
-		GiveGear: Dar equipamentos
-		GiveBossItems: Dar invocadores de chefe
-		RevealMap: Revelar mapa
-		TeleportOnMap: TP pelo mapa (liga/desliga)
+		LookUp: Olhe para o céu, atrás das árvores.
+		LookUpOutside: Suba para a superfície para ver o céu.
+		LivingWorldOff: A opção "Mundo Vivo" está desligada nas configurações do mod.
 		NoEvolution: "{0} não evolui por nível."
 		PerfectIVsDone: "{0} agora tem 31 em todos os IVs."
 		TeachSpriteMoveDone: "{0} aprendeu {1} no 1º espaço."
@@ -625,8 +1756,6 @@ GUI: {
 		NowNight: Agora é noite.
 		RainOn: Começou a chover.
 		RainOff: A chuva parou.
-		GodModeOn: Modo deus ligado: nada te machuca.
-		GodModeOff: Modo deus desligado.
 		PlayerHealed: Vida e mana recuperadas, efeitos negativos removidos.
 		ClickToTeleport: Clique em qualquer lugar do mundo para teleportar.
 		HostilesKilled: "{0} monstros derrotados."
@@ -634,27 +1763,20 @@ GUI: {
 		GearGiven: Você recebeu Concha-celular, Gancho Lunar, Botas Terrafaísca, Asas de Peixe-dragão, Broca Laser e tochas.
 		BossItemsGiven: Você recebeu o item de invocar de cada chefe.
 		MapRevealed: O mapa inteiro foi revelado.
-		MapTeleportOn: TP pelo mapa ligado: abra o mapa e clique com o botão direito onde quiser ir.
-		MapTeleportOff: TP pelo mapa desligado.
 		MapTeleportHint: Botão direito: teleportar para cá
 		DebugGymPedestal: Pedestal dos Ginásios
 		DebugLeaguePedestal: Pedestal da Liga Pokémon
-		TabMoves: Golpes
-		MovesHint: "Clique esquerdo: tocar agora na batalha · Direito: ensinar no 1º espaço"
-		SearchMoves: Buscar golpe (clique e digite, direito limpa):
-		PlayAllMoves: Tocar todos ({0})
-		StopMoves: Parar
-		MovesFromYou: "Quem usa: seu Pokémon"
-		MovesFromFoe: "Quem usa: o inimigo"
 		MovesNeedBattle: "Comece uma batalha antes: as animações tocam entre os dois Pokémon."
-		TabItems: Itens
-		ItemsHint: Clique esquerdo: 1 · Clique direito: pilha cheia
-		Close: Fechar
 		ItemsGiven: Você recebeu Poké Bolas, Poções, Reviveres e Doces Raros
 		BossDowned: "{0}: agora conta como derrotado"
 		BossesReset: Todos os chefes da Liga agora contam como não derrotados
 		BadgesGiven: Você recebeu as 8 insígnias de ginásio
 		LeagueItemsGiven: Você recebeu todos os itens de desafio e o Convite da Liga
+		BadgesReset: Insígnias, desafio da Liga e Hall da Fama foram zerados
+		NoBrockDungeon: "Este mundo não tem a masmorra do Brock (mundo antigo)"
+		DiaryPagesGiven: "Você recebeu {0} páginas do diário"
+		JournalReset: "Diário zerado (a primeira página volta na próxima vez que entrar no mundo)"
+		BattlesCleared: Todas as batalhas foram encerradas
 		Boss: {
 			EyeOfCthulhu: Olho de Cthulhu
 			EvilBoss: Devorador de Mundos / Cérebro de Cthulhu
@@ -667,11 +1789,6 @@ GUI: {
 			Cultist: Cultista Lunático
 			MoonLord: Senhor da Lua
 		}
-		BadgesReset: Insígnias, desafio da Liga e Hall da Fama foram zerados
-		NoBrockDungeon: "Este mundo não tem a masmorra do Brock (mundo antigo)"
-		DiaryPagesGiven: "Você recebeu {0} páginas do diário"
-		JournalReset: "Diário zerado (a primeira página volta na próxima vez que entrar no mundo)"
-		BattlesCleared: Todas as batalhas foram encerradas
 	}
 
 	Inventory: {
@@ -792,6 +1909,8 @@ GUI: {
 			SpA: At. Esp.
 			SpD: Def. Esp.
 			Spe: Veloc.
+			Accuracy: Precis.
+			Evasion: Evasão
 		}
 		StatLong: {
 			HP: PS
@@ -937,16 +2056,31 @@ GUI: {
 
 	Pokedex: {
 		NumberPrefix: Nº
+		ModeMine: Minha
+		ModeShiny: Shiny
+		ModeWorld: Do mundo
+		FilterShow: Ver
+		SeenOnly: Visto, mas ainda não obtido
+		NoneFound: Nenhum Pokémon passa por esses filtros.
+		PageKeys: As teclas Z e X também viram a página.
+		SkyMine: O céu de {0}
+		SkyShiny: O céu brilhante de {0}
+		SkyWorld: O céu deste mundo
+		SkyHint: Cada Pokémon obtido acende uma estrela.
+		SkyFull: O céu inteiro está aceso.
+		SkyBack: Voltar para o céu
+		SectionAbout: Sobre
+		SectionStats: Atributos
+		SectionMoves: Golpes
+		Male: Macho {0}%
+		Female: Fêmea {0}%
 		ShowingRange: Mostrando {$GUI.Pokedex.NumberPrefix} {0}-{1} ({2})
 		ShowingFiltered: "Mostrando {0}-{1} de {2}"
 		FilterAll: Todos
-		FilterType: "Tipo: {0}"
-		FilterStatus: "Mostrar: {0}"
 		FilterStatus0: Todos
 		FilterStatus1: Obtidos
 		FilterStatus2: Só vistos
 		FilterStatus3: Não vistos
-		SortBy: "Ordem: {0}"
 		SortNumber: Número
 		SortName: Nome
 		Obtained: Obtidos
@@ -961,21 +2095,9 @@ GUI: {
 
 			[c/FFE745:Visto por {0}]
 			'''
-		Completion: "{0}% Completa"
-		PlayerDexFilter: Mostrar a Pokédex de {0}
-		PlayerShinyDexFilter: Mostrar a Dex Shiny de {0}
-		WorldDexFilter: Mostrar a Dex do Mundo
-		ShinyWorldDexFilter: Mostrar a Dex Shiny do Mundo
-		Height: Altura
-		Weight: Peso
-		Entry: Registro
 		Type: Tipo
-		Info: Dados da Pokédex
-		BaseStats: Atributos Base
-		Moves: Golpes por Nível
 		SeenHint: Capture este Pokémon para ver suas habilidades, atributos base e os golpes que aprende.
 		NoMoves: Não aprende golpes subindo de nível.
-		MovesHint: Passe o mouse sobre um golpe para ler o que ele faz.
 		LevelShort: Nv. {0}
 		EvolutionMove: Evo.
 		MoveStats: "Poder {0}  ·  Prec. {1}  ·  PP {2}"
@@ -993,17 +2115,13 @@ GUI: {
 			Dynamic: Var.
 		}
 		Abilities: Habilidades
-		HiddenAbility: "{0} (oculta)"
 		CatchRate: Captura
 		GrowthRate: Crescimento
 		Gender: Gênero
 		Genderless: Sem gênero
-		GenderRatio: "Macho {0}% · Fêmea {1}%"
 		Habitat: Habitat
 		Evolution: Evolução
-		EvolvesInto: "Evolui para {0} no Nv. {1}"
-		EvolvesFrom: "Evolui de {0} no Nv. {1}"
-		NoEvolution: Não evolui subindo de nível
+		NoEvolution: Não evolui
 		Total: Total
 		EVYield: EVs dados
 		Stats: {
@@ -1047,8 +2165,6 @@ GUI: {
 			Graveyard: Cemitério
 			Night: Noite
 		}
-		AnimState: "< {0} >"
-		AnimHint: "Animação: {0}\nClique esquerdo: próxima  ·  Clique direito: anterior"
 		AnimStates: {
 			Idle: Parado
 			Walk: Andando
@@ -1755,6 +2871,7 @@ Tiles: {
 	MusicBoxWildBattle.MapEntry: Caixa de Música
 	PCWhite.MapEntry: PC
 	PCRed.MapEntry: PC
+	GymMural.MapEntry: "Mural dos desafiantes"
 }
 
 Types: {
@@ -1791,6 +2908,59 @@ NPCs: {
 			Locked: Você ainda não está pronto para uma batalha de ginásio. Volte quando tiver derrotado o Olho de Cthulhu!
 			Rematch: Voltou para mais uma rodada? Meus Pokémon estão sempre prontos!
 			Defeated: Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha!
+			Again: "De novo? Ótimo. Pedra nunca quebra na primeira pancada. Nem na segunda. Mas uma hora quebra."
+			Stranger: "Espera. Essa insígnia é minha. Eu faço cada uma com as minhas mãos e lembro de todo mundo que levou. De você eu não lembro."
+		}
+
+		Talks: {
+			Stranger1: {
+				Ask: "Ganhei de você"
+				Say: "Então foi em outro lugar. Ou em outra hora. Do jeito que o céu anda, eu não duvido de mais nada. Só tem um jeito de eu saber: me mostre de novo."
+			}
+			Before1: {
+				Ask: "E aquele portão?"
+				Say: "Não fui eu que fiz. Quando escavei este salão ele já estava aí, trancado por dentro. Um dia alguém bateu do outro lado. Era o Onix."
+			}
+			Before2: {
+				Ask: "E esses ossos?"
+				Say: "Estavam aqui antes da montanha. O bicho deu a volta inteira e parou com a cauda na boca. Quem me ensinou a escavar dizia que é assim que se desenha o tempo."
+			}
+			Before3: {
+				Ask: "Você vê o céu à noite?"
+				Say: "Todo mundo vê. Verde e roxo, bem em cima da montanha. Nessas noites nenhum Pokémon meu dorme. O Onix fica olhando para cima, como quem espera alguém voltar."
+			}
+			Before4: {
+				Ask: "E o nome riscado no mural?"
+				Say: "Eu gravo o nome de cada pessoa que me desafia. Aquele eu não gravei. Apareceu numa manhã, com uma data que ainda não chegou. Risquei, e no outro dia estava lá de novo."
+			}
+			Before5: {
+				Ask: "Isso não te assusta?"
+				Say: "Menos que o sonho. É sempre o mesmo: alguém cai nesta arena, e lá na arquibancada outra pessoa ri até perder o ar. Uma risada boa."
+			}
+			Before6: {
+				Ask: "Quem são?"
+				Say: "No sonho eu sei. Aí acordo e os rostos somem. Fica só a risada."
+			}
+			Before7: {
+				Ask: "E o baú lá embaixo?"
+				Say: "Deixaram comigo, com um pedido: só abrir para quem vencer aqui. Vinha de capuz e não disse o nome. Só disse que alguém ia pensar em olhar lá."
+			}
+			After1: {
+				Ask: "O baú abriu"
+				Say: "Então era para você. Sabe o que é estranho? Quem deixou aquilo não disse \"se alguém vencer\". Disse \"quando\". Falava de você como quem conta uma lembrança."
+			}
+			After2: {
+				Ask: "E o sonho?"
+				Say: "Parou. Na noite em que você venceu eu dormi até tarde. E acordei com saudade daquela risada. Já sentiu falta de uma coisa que ainda não aconteceu?"
+			}
+			After3: {
+				Ask: "Já"
+				Say: "Então você entende. Cuide bem de quem ri com você. Montanha dá para escavar de novo. Gente, não."
+			}
+			After4: {
+				Ask: "Para onde eu vou agora?"
+				Say: "Para o mar. A Misty cuida do ginásio da praia, e foi lá perto que o céu rachou pela primeira vez. Quem deixou o baú pediu para te dizer: se você vir, não fuja."
+			}
 		}
 	}
 
@@ -2268,13 +3438,101 @@ Discoveries: {
 BrockGym: {
 	ChestOnce: "Pegue o que quiser: depois que você tirar algo daqui, este baú não abre mais para você."
 	ChestDone: "Você já pegou o que tinha neste baú."
+	ChestLocked: "Trancado. A fechadura tem o formato da Insígnia Rocha: só abre para quem já venceu o Brock neste mundo."
+	CrackedFloor: "O chão aqui soa oco. Um Pokémon que cava, ou um bem forte, conseguiria abrir."
+	FloorBroken: "{0} quebrou o chão rachado! Tem alguma coisa lá embaixo."
 	DungeonSign1: "Estas paredes são mais antigas que o Ginásio. Alguém já passou por aqui antes de você."
 	DungeonSign2: "Três alavancas. Um só caminho."
-	Welcome: "{0} está te esperando no palco. Fale com ele para desafiar o Ginásio de Pewter!"
+	Welcome: "{0} está te esperando na arena. Fale com ele para desafiar o Ginásio de Pewter!"
 	Sign: Ginásio de Pewter. Líder: Brock, o treinador Pokémon duro como pedra! Ele usa Pokémon do tipo Pedra: os tipos Água e Planta levam vantagem. Para desafiá-lo é preciso ter derrotado o Olho de Cthulhu. Desça pela corda.
 	Announce: "O Ginásio do Brock fica nas cavernas, a {0} blocos a {1} do ponto de nascimento. Procure uma colina de rocha com o fóssil de uma criatura gigante e a entrada de uma mina, ou a Insígnia Rocha no mapa."
 	MapName: Ginásio do Brock (Pewter)
+	Mural: {
+		Name: "Mural dos desafiantes"
+		Title: "Mural dos desafiantes. O Brock grava aqui o nome de cada pessoa que luta nesta arena."
+		Won: "{0}. Venceu."
+		Lost: "{0}. Ainda vai voltar."
+		Room: "Embaixo sobrou espaço para mais um nome."
+		Scratched: "Um nome foi riscado com força. Embaixo dá para ler: perdeu, na primeira vez. E uma data que ainda não chegou."
+		Drawing: "Do lado do nome riscado, com outra letra, alguém desenhou um rosto rindo."
+	}
 	MapEntrance: Entrada do Ginásio do Brock
+	Scenes: {
+		Skip: "Segure {0} para pular"
+		Hall1: "Esta arena foi escavada dentro da montanha, pedra por pedra."
+		Hall2: "Ouviu isso? Tem alguém atrás daquele portão, e ele acordou com vontade de lutar."
+		Hall3: "Me mostre que você merece conhecê-lo!"
+		Onix1: "Geodude, descanse. Você lutou bem."
+		Onix2: "Agora quem vai lutar é a própria montanha!"
+		Onix: {
+			Line: "O guardião da montanha"
+		}
+		Dive: "Onix, por baixo da terra!"
+		Rain: "Onix, faça chover pedra!"
+		Clash: "Onix, com toda a força da montanha!"
+		Fell: "O Onix... caiu."
+		Win: "Até a pedra mais dura se rende a quem não desiste. Você mereceu!"
+		Badge: {
+			Line: "Você venceu o Ginásio de Pewter!"
+		}
+		Jump: "Pule!"
+		Break: "Quebre as pedras!"
+		Return: "Devolva!"
+		Push: "Não recue!"
+		Guides: {
+			Dive: "Aperte {0} quando o anel fechar na tecla!"
+			Rain: "Aperte a tecla de cada pedra quando o anel fechar!"
+			Return: "A maior de todas! Aperte {0} quando o anel fechar!"
+			Clash: "Aperte {0} sem parar até empurrar o Onix!"
+		}
+		Stakes: {
+			Dive: "Se errar: perde um terço da vida e a vez"
+			Rain: "Cada pedra que passar tira vida"
+			Return: "Se errar: perde quase um terço da vida"
+			Clash: "Se perder: lá se vai metade da vida"
+			Easy: "Errar tira um pouco de vida"
+		}
+		Perfect: "Perfeito!"
+		Good: "Bom!"
+		Miss: "Errou!"
+		Early: "Cedo demais!"
+		Keys: {
+			Space: "ESPAÇO"
+			Up: "CIMA"
+			Down: "BAIXO"
+			Left: "ESQ."
+			Right: "DIR."
+			LeftShift: "SHIFT"
+			RightShift: "SHIFT"
+			LeftControl: "CTRL"
+			RightControl: "CTRL"
+			LeftAlt: "ALT"
+			RightAlt: "ALT"
+			LeftShoulder: "LB"
+			RightShoulder: "RB"
+			LeftTrigger: "LT"
+			RightTrigger: "RT"
+		}
+	}
+	Moments: {
+		Entrance: {
+			Perfect: "{0} pulou na hora certa e acertou a cabeça do Onix! A couraça dele rachou!"
+			Good: "{0} escapou por pouco!"
+			Miss: "O Onix pegou {0} em cheio por baixo da terra!"
+		}
+		Rain: {
+			Perfect: "{0} quebrou todas as pedras e devolveu a maior! A couraça do Onix rachou!"
+			Good: "{0} devolveu a pedra gigante para o Onix!"
+			Miss: "A pedra gigante caiu em cima de {0}!"
+			Rock: "Uma das pedras acertou {0}!"
+			Rocks: "{1} pedras acertaram {0}!"
+		}
+		Clash: {
+			Perfect: "{0} venceu a disputa de força! O Onix ficou atordoado!"
+			Good: "{0} venceu a disputa de força! O Onix ficou atordoado!"
+			Miss: "A força do Onix jogou {0} longe!"
+		}
+	}
 }
 
 MistyGym: {
@@ -2505,4 +3763,139 @@ NPCs.CenterBlissey: {
 	Chat1: Blissey! ♪ (A Blissey cantarola enquanto arruma o balcão.)
 	Chat2: Bliss-ey! (A Blissey dá um sorriso caloroso para {0}.)
 	Chat3: Blissey... (A Blissey parece orgulhosa do trabalho no Centro.)
+}
+
+// Falas curtas dos personagens, em balões (Content/GUI/Balloons/Talk.cs). Hail: ao passar por perto; {0} é o nome do jogador.
+// LastPokemon: {0} é o Pokémon
+NPCs.Brock.Barks: {
+	Hail1: "Cuidado com as pedras soltas!"
+	Hail2: "Só passa daqui quem é firme!"
+	Hail3: "O céu acendeu de novo ontem à noite."
+	Hail4: "Ouviu? O Onix está acordado hoje."
+	HailAfter1: "Olha só quem voltou!"
+	HailAfter2: "O Onix sentiu a sua falta. Do jeito dele."
+	HailAfter3: "Dormi bem hoje. Sonho nenhum."
+	HailStranger1: "Essa insígnia... de onde ela veio?"
+	BattleStart1: "Meus Pokémon são duros como pedra!"
+	BattleStart2: "Firme os pés. A montanha vai tremer!"
+	LastPokemon: "Ainda não acabou! {0}, mostre a sua força!"
+	Recall1: "{0}, volta. Você segurou firme."
+	Recall2: "Descanse, {0}. Até pedra cansa."
+	TheirsFell1: "{0} lutou como pedra. Quem vem agora?"
+	TheirsFell2: "Deixe {0} descansar. Eu espero."
+	Victory1: "Faltou firmeza. Treine e volte!"
+	Victory2: "A montanha não sai do lugar. Volte quando quiser."
+	FirstVictory: "Estranho. Eu juro que já vi isso acontecer."
+}
+
+NPCs.Misty.Barks: {
+	Hail1: "A água hoje está ótima!"
+	Hail2: "Ei, nada de correr perto da piscina!"
+	BattleStart: "Pode vir, a água está gelada!"
+	LastPokemon: "{0}, agora é com você!"
+	Recall: "{0}, volta! Você nadou muito bem!"
+	Victory: "Essa onda foi minha! Quer tentar de novo?"
+}
+
+NPCs.LtSurge.Barks: {
+	Hail1: "Sentido, recruta!"
+	BattleStart: "Prepare-se para o choque, garoto!"
+	LastPokemon: "{0}, potência máxima!"
+	Recall: "{0}, recuar! Bom trabalho!"
+	Victory: "Curto-circuito! Volte quando aguentar a voltagem!"
+}
+
+NPCs.Erika.Barks: {
+	Hail1: "Ah... que tarde agradável..."
+	BattleStart: "Vamos com calma, sim?"
+	LastPokemon: "{0}, floresça!"
+	Recall: "{0}, pode descansar. Que coragem..."
+	Victory: "Oh... já acabou? Posso voltar a cochilar."
+}
+
+NPCs.Koga.Barks: {
+	Hail1: "Um ninja sempre ouve passos."
+	BattleStart: "Sinta o veneno!"
+	LastPokemon: "{0}, das sombras!"
+	Recall: "{0}, de volta às sombras."
+	Victory: "Fwahaha! Você caiu na névoa!"
+}
+
+NPCs.Sabrina.Barks: {
+	Hail1: "Eu sabia que você viria agora."
+	BattleStart: "Eu já vi o fim desta batalha."
+	LastPokemon: "{0}, abra a sua mente."
+	Recall: "{0}, volte. Isso eu também vi."
+	Victory: "Foi exatamente como eu vi."
+}
+
+NPCs.Blaine.Barks: {
+	Hail1: "Está quente por aqui, não?"
+	BattleStart: "Hora de esquentar as coisas!"
+	LastPokemon: "{0}, queime tudo!"
+	Recall: "{0}, vá esfriar a cabeça. Deixa comigo!"
+	Victory: "Rá! Virou cinza!"
+}
+
+NPCs.Giovanni.Barks: {
+	Hail1: "Fale rápido. Meu tempo é caro."
+	BattleStart: "Não me faça perder tempo."
+	LastPokemon: "{0}, acabe com isso."
+	Recall: "{0}, volte. Falamos disso depois."
+	Victory: "Era o esperado."
+}
+
+NPCs.Lorelei.Barks: {
+	Hail1: "Bem-vindo à Liga Pokémon."
+	BattleStart: "Vai fazer frio aqui dentro."
+	LastPokemon: "{0}, congele tudo!"
+	Recall: "{0}, volte. O gelo também derrete."
+	Victory: "Você congelou na hora errada."
+}
+
+NPCs.Bruno.Barks: {
+	Hail1: "Hu-rá!"
+	BattleStart: "Mostre a força dos seus golpes!"
+	LastPokemon: "{0}, com tudo! Hu-rá!"
+	Recall: "{0}, volte! Que bela luta!"
+	Victory: "Treine mais o corpo e a mente!"
+}
+
+NPCs.Agatha.Barks: {
+	Hail1: "Chegue mais perto, criança..."
+	BattleStart: "Cuidado com as sombras, criança!"
+	LastPokemon: "{0}, assombre todos eles!"
+	Recall: "{0}, volte para o seu cantinho escuro."
+	Victory: "Oh ho! Ainda falta muito, criança."
+}
+
+NPCs.Lance.Barks: {
+	Hail1: "Você ouve as asas deles?"
+	BattleStart: "Encare a fúria dos dragões!"
+	LastPokemon: "{0}, voe mais alto!"
+	Recall: "{0}, recolha as asas. Foi uma honra."
+	Victory: "Nem todos nasceram para voar."
+}
+
+NPCs.Blue.Barks: {
+	Hail1: "Olha só quem apareceu!"
+	BattleStart: "Eu sou o melhor do mundo!"
+	LastPokemon: "{0}, não me faça passar vergonha!"
+	Recall: "{0}, volta! Tá, essa foi sorte."
+	Victory: "Hehe! O Campeão continua sendo eu!"
+}
+
+NPCs.NurseJoy.Barks: {
+	Hail1: "Bem-vindo ao Centro Pokémon!"
+	Hail2: "Seus Pokémon parecem cansados?"
+	Hail3: "Que bom ver você de novo, {0}!"
+}
+
+NPCs.PokemartClerk.Barks: {
+	Hail1: "Poké Bolas novinhas, venha ver!"
+	Hail2: "Vai viajar? Leve umas Potions!"
+}
+
+NPCs.ProfessorOak.Barks: {
+	Hail1: "Ei, {0}! Espere um momento!"
 }

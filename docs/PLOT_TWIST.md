@@ -38,3 +38,18 @@ pertence a este tempo. A revelação fica para um capítulo mais à frente.
 | Prólogo | Ela está presa num lugar que não é o dela e está sumindo | Ele está num tempo que não é o dele; o paradoxo o apaga aos poucos |
 | Pedra por pedra (Brock) | Ela perdeu para o Brock e alguém (o jogador?) riu dela | Ele perdeu para o Brock e a Aurora riu dele; é a lembrança que ele guarda dela |
 | Rachadura no céu (Misty) | "Quando a gente se encontrar, finja": o encontro com a Aurora | Um dia o jogador vai encontrar a si mesmo; e no encontro com a Aurora ele não deve contar o que sabe |
+
+## No Ginásio do Brock
+
+O Brock e o mural da galeria tocam no assunto, sempre dentro das regras acima. Os textos estão em `Localization`:
+`NPCs.Brock.Talks` e `BrockGym.Mural`.
+
+| Onde | Leitura falsa (Aurora) | Leitura verdadeira (jogador do futuro) |
+|---|---|---|
+| O nome riscado no mural (perdeu na primeira vez, com uma data que ainda não chegou) | É o nome da Aurora, que perdeu ali, como na página "Pedra por pedra" | É o nome do próprio jogador, da primeira vez em que ele viveu tudo isso |
+| O rosto rindo ao lado do nome, com outra letra | Alguém (o jogador?) riu dela | A Aurora desenhou: ela riu dele |
+| O sonho do Brock: alguém cai na arena e outra pessoa ri na arquibancada | A Aurora caiu e alguém riu | Ele caiu e a Aurora riu |
+| O baú deixado por alguém de capuz, que disse "quando alguém vencer" | A Aurora deixou, porque confia no jogador | Ele mesmo deixou, e contava do jogador como quem conta uma lembrança |
+| Os ossos em volta do salão | Um bicho antigo que dormiu ali | A cauda termina na boca: o fim encosta no começo, como a história |
+
+O Brock nunca diz de quem é o nome nem lembra dos rostos: ele acha estranho, e só. O mural também não mostra o nome.

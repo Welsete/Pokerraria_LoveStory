@@ -15,6 +15,12 @@ public static class BattleLog
 {
     private const string Prefix = "Mods.Pokerraria.Battle.Log.";
     private static readonly Color LogColor = new(200, 200, 215);
+
+    /// <summary>
+    ///     The color of messages that are just telling what happens.
+    /// </summary>
+    public static Color PlainColor => LogColor;
+
     private static readonly Color TurnColor = new(255, 210, 90);
 
     /// <summary>
@@ -101,16 +107,18 @@ public static class BattleLog
     private static readonly Color Muted = new(160, 160, 175);
     private static readonly Color StatusColor = new(200, 150, 255);
 
-    // Sides whose next "must recharge" line is hidden, because their turn was used up on purpose (e.g. by a Bag item)
-    private static readonly HashSet<(BattleInstance, int Side)> SkippedTurns = [];
+    // Sides whose next "must recharge" line isn't said, because their turn was used up on purpose (e.g. by a Bag item), and
+    // the one that is said instead, if any
+    private static readonly Dictionary<(BattleInstance Battle, int Side), string> SkippedTurns = [];
 
     /// <summary>
     ///     Hides the "must recharge" line of a side whose turn is skipped with the mustrecharge trick this turn.
     /// </summary>
-    public static void ExpectSkippedTurn(BattleInstance source, int side)
+    /// <param name="says">The line said in its place, or null for none.</param>
+    public static void ExpectSkippedTurn(BattleInstance source, int side, string says = null)
     {
         lock (SkippedTurns)
-            SkippedTurns.Add((source, side));
+            SkippedTurns[(source, side)] = says;
     }
 
     // Last known HP of every Pokémon, used to tell how much damage a hit did
@@ -126,12 +134,18 @@ public static class BattleLog
 
         switch (element)
         {
-            case CantElement { Reason: "recharge" } skipped when ConsumeSkippedTurn(source, new SimpleMon(skipped.Pokemon).Side):
+            case CantElement { Reason: "recharge" } skipped when ConsumeSkippedTurn(source, new SimpleMon(skipped.Pokemon).Side, out var says):
+                if (says != null)
+                    Send(says, StatusColor, Mon(source, skipped.Pokemon));
                 break;
             case TurnElement:
                 // The "Turn N" header is added by each client when the turn starts (see BattlePlayback)
                 lock (SkippedTurns)
-                    SkippedTurns.RemoveWhere(t => t.Item1 == source);
+                {
+                    foreach (var key in SkippedTurns.Keys.Where(k => k.Battle == source).ToArray())
+                        SkippedTurns.Remove(key);
+                }
+
                 break;
             case SwitchElement sw:
                 TrackHP(source, sw.Pokemon, sw.HP);
@@ -222,7 +236,9 @@ public static class BattleLog
                 Send("Field." + fieldKey, Notable);
                 break;
             case WeatherElement { Upkeep: false } weather when EffectKey(weather.Weather) is { } weatherKey:
-                Send("Weather." + weatherKey, Notable);
+                // The world's own weather was already there: "It's raining!" instead of "It started to rain!"
+                Send((weatherKey.Equals(source.Weather, StringComparison.OrdinalIgnoreCase) ? "WorldWeather." : "Weather.") +
+                     weatherKey, Notable);
                 break;
             case SideStartElement side when EffectKey(side.Condition) is { } sideKey:
                 Send("Side." + sideKey, Notable,
@@ -293,10 +309,10 @@ public static class BattleLog
         return name.Length == 0 ? null : name;
     }
 
-    private static bool ConsumeSkippedTurn(BattleInstance source, int side)
+    private static bool ConsumeSkippedTurn(BattleInstance source, int side, out string says)
     {
         lock (SkippedTurns)
-            return SkippedTurns.Remove((source, side));
+            return SkippedTurns.Remove((source, side), out says);
     }
 
     /// <summary>

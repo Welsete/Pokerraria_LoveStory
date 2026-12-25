@@ -1,5 +1,7 @@
 using EasyPacketsLib;
 using Pokerraria.Content.NPCs.Trainers;
+using Pokerraria.Core.Battling;
+using Pokerraria.Helpers;
 
 namespace Pokerraria.Core.Systems;
 
@@ -33,7 +35,7 @@ public static class LevelCap
     public static int Of(Player player)
     {
         if (Main.netMode == NetmodeID.SinglePlayer || player.whoAmI == Main.myPlayer)
-            return Compute(player);
+            return Cheats.AlwaysObey ? Pokerraria.MaxPokemonLevel : Compute(player);
         var synced = player.GetModPlayer<GymPlayer>().SyncedLevelCap;
         return synced > 0 ? synced : ByBadges[0];
     }
@@ -45,6 +47,11 @@ public static class LevelCap
     ///     follows the main games: the further above the limit, the more often it happens. A disobeying Pokémon
     ///     either uses another of its moves or does nothing that turn (loafing, turning away or napping).
     /// </summary>
+    /// <remarks>
+    ///     Struggle is in every team (see <see cref="PokemonMoves.PackedString" />), but it's only for when nothing else
+    ///     is left. And as the other move is used from here, whether it ended the battle has to be checked here too, or
+    ///     the player would be asked for one more move against a foe that already fainted.
+    /// </remarks>
     public static IEnumerable<string> ShowdownCommands(int side, int cap)
     {
         // Installed once per battle, for every side that has a limit
@@ -54,10 +61,10 @@ public static class LevelCap
                      "if (!cap || pokemon.level <= cap || !move || move.id === 'struggle' || move.isExternal) return; " +
                      "if (pokemon.volatiles['lockedmove'] || pokemon.volatiles['twoturnmove']) return; " +
                      "if (this.random(pokemon.level + cap) < cap) return; " +
-                     "const others = pokemon.moveSlots.filter(s => s.id !== move.id && s.pp > 0 && !s.disabled); " +
+                     "const others = pokemon.moveSlots.filter(s => s.id !== move.id && s.id !== 'struggle' && s.pp > 0 && !s.disabled); " +
                      "if (others.length && this.randomChance(1, 2)) { " +
                      "this.add('cant', pokemon, 'disobeymove'); " +
-                     "this.actions.useMove(this.sample(others).id, pokemon); return false; } " +
+                     "this.actions.useMove(this.sample(others).id, pokemon); this.faintMessages(); this.checkWin(); return false; } " +
                      "this.add('cant', pokemon, this.sample(['disobey', 'loaf', 'nap'])); return false; }); }";
         yield return $">eval for (const p of battle.sides[{side - 1}].pokemon) p.m.obeyCap = {cap}";
     }
@@ -90,5 +97,8 @@ public struct LevelCapRpc(byte player, byte cap) : IEasyPacket
         if (_player >= Main.maxPlayers)
             return;
         Main.player[_player].GetModPlayer<GymPlayer>().SyncedLevelCap = _cap;
+        // Also in the middle of a battle
+        if (Main.netMode == NetmodeID.Server)
+            BattleManager.Instance?.ApplyRules(Main.player[_player].Pokerraria().BattleClient);
     }
 }

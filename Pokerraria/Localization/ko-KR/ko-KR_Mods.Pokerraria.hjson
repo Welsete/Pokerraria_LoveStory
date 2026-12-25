@@ -360,14 +360,6 @@ GUI: {
 
 			[c/FFE745:{0}이(가) 발견했다]
 			'''
-		Completion: "{0}% 완료!"
-		PlayerDexFilter: 유저 {0}의 도감 보기
-		PlayerShinyDexFilter: 유저 {0}의 이로치 도감 보기
-		WorldDexFilter: 월드 도감 보기
-		ShinyWorldDexFilter: 월드의 이로치 도감 보기
-		Height: 키
-		Weight: 몸무게
-		Entry: 특징
 	}
 
 	TurnBased: {

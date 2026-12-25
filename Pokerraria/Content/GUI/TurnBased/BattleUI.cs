@@ -1,39 +1,44 @@
-﻿using Microsoft.Xna.Framework.Audio;
-using Pokerraria.Content.Projectiles;
+using Pokerraria.Content.Configs;
+using Pokerraria.Content.GUI.Balloons;
+using Pokerraria.Content.NPCs;
+using Pokerraria.Content.NPCs.Trainers;
 using Pokerraria.Content.Scenes;
 using Pokerraria.Core.Battling;
+using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
+using Pokerraria.Helpers;
+using Pokerraria.ID;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.Graphics.CameraModifiers;
+using Terraria.Localization;
 using Terraria.UI;
+using Opening = Pokerraria.Content.GUI.TurnBased.BattleOpeningPaint;
 
 namespace Pokerraria.Content.GUI.TurnBased;
 
 /// <summary>
-///     Handles the client-side battle cinematics and presentation layer for turn-based battles.
+///     How a battle starts and ends on the screen: the opening (see <see cref="BattleOpeningPaint" />), the camera, the
+///     music and the banner with the result.
 /// </summary>
 public sealed class BattleUI : SmartUIState
 {
-    private static readonly SubjectModifier FocusBetween = new(GetBetweenPosition);
+    private static readonly SubjectModifier Camera = new(() => BattleClient.LocalBattleOngoing ? BattleStage.CameraTarget : null);
 
-    private static int _ticks;
+    // Ticks since the battle started, while the opening plays
+    private static int _ticks = Opening.End;
     private static bool _effectsActive;
     private static bool _oldSidebarToggleState;
-    private static float _oldGameZoomTarget;
-    private static Vector2? _smoothCamPos;
+    private static Opening.Card _card;
+    private static ushort _cry;
+    private static Vector2? _focus;
+    private static int _seed;
 
-    public override bool Visible => BattleClient.LocalBattleOngoing;
+    public override bool Visible => _ticks < Opening.End || BattleStage.Fx.ShowsResult;
 
     public override int InsertionIndex(List<GameInterfaceLayer> layers)
     {
         return layers.Count;
-    }
-
-    public override void SafeUpdate(GameTime gameTime)
-    {
-        if (_ticks < int.MaxValue) // TODO: Decide how to handle _ticks reaching int.MaxValue in extremely long battles
-            _ticks++;
     }
 
     public static void ApplyStartEffects()
@@ -45,38 +50,17 @@ public sealed class BattleUI : SmartUIState
         _effectsActive = true;
 
         _ticks = 0;
-        _smoothCamPos = null;
-        _oldGameZoomTarget = Main.GameZoomTarget;
+        _focus = null;
+        _seed = Main.rand.Next(10000);
+        _card = CardOf(BattleClient.LocalClient.Foe);
         var partySidebar = PartyDisplay.Sidebar;
         _oldSidebarToggleState = partySidebar.IsToggled;
         partySidebar.Close();
 
-        if (Main.audioSystem is LegacyAudioSystem audioSystem)
-        {
-            var curMusic = Main.curMusic;
-            var curMusicFade = Main.musicFade[curMusic];
-            Tween.To(curMusicFade, x => Main.musicFade[curMusic] = x, 0f, 0.57f);
-            var bgmTrack = audioSystem.AudioTracks[ModContent.GetInstance<BattleScene>().Music];
-            bgmTrack.Stop(AudioStopOptions.Immediate);
-            bgmTrack.Reuse();
-            bgmTrack.Play();
-        }
-
-        Task.Run(async () =>
-        {
-            await Task.Delay(570);
-            Main.QueueMainThreadAction(() =>
-            {
-                FocusBetween.Reset();
-                Main.instance.CameraModifiers.Add(FocusBetween);
-                Tween.To(Main.GameZoomTarget, v => Main.GameZoomTarget = v, 5f, 1.42f)
-                    .SetEase(Ease.InBackExpo, EaseParams.Back(1.6f)).OnComplete = () =>
-                {
-                    TestBattleUI.Open();
-                    Main.GameZoomTarget = 1.5f;
-                };
-            });
-        });
+        BattleMusic.Start(BattleClient.LocalClient.Foe);
+        BattleStage.Approach();
+        Camera.Reset();
+        Main.instance.CameraModifiers.Add(Camera);
     }
 
     public static void ApplyEndEffects()
@@ -87,125 +71,181 @@ public sealed class BattleUI : SmartUIState
 
         _effectsActive = false;
 
+        // Over before the opening was: it clears right away
+        if (_ticks < Opening.PanelsAt)
+            _ticks = _ticks < Opening.Covered ? Opening.End : Math.Max(_ticks, Opening.ClearFrom);
         TestBattleUI.Close();
+        BattleStage.Clear();
 
         var partySidebar = PartyDisplay.Sidebar;
         if (!partySidebar.IsToggled && _oldSidebarToggleState)
             partySidebar.SetToggleState(true);
-
-        if (Math.Abs(Main.GameZoomTarget - _oldGameZoomTarget) > 0.001f)
-            Tween.To(Main.GameZoomTarget, v => Main.GameZoomTarget = v, _oldGameZoomTarget, 0.5f)
-                .SetEase(Ease.OutExpo);
     }
 
-    private static Vector2? GetBetweenPosition()
+    #region Opening
+
+    /// <summary>
+    ///     Who the card of the opening is about: a wild Pokémon, or a trainer against the player.
+    /// </summary>
+    private static Opening.Card CardOf(IBattleProvider foe)
     {
-        if (!BattleClient.LocalBattleOngoing)
-            return null;
+        const string text = "Mods.Pokerraria.Battle.Opening.";
+        var card = new Opening.Card { Emblem = -1, Color = BattlePaint.Lilac, Name = foe?.BattleName ?? "???", Line = string.Empty };
+        _cry = 0;
 
-        var myPet = TerramonPlayer.LocalPlayer.ActivePetProjectile?.Projectile;
-        if (myPet is null)
-            return null;
-
-        var other = BattleClient.LocalClient.Foe.SyncedEntity;
-        if (other is Player plr)
+        if (foe is PokemonNPC { Data: { } wild })
         {
-            var pet = plr.Pokerraria().ActivePetProjectile;
-            if (pet != null)
-                other = pet.Projectile;
+            card.Name = wild.DisplayName;
+            card.Line = Language.GetTextValue(text + "Wild");
+            card.Color = wild.Schema.Types[0].GetColor();
+            card.Emblem = ParticipantPanel.EmblemOf(wild.Schema.Types[0]);
+            _cry = wild.ID;
+            (card.Sprite, card.Frame, card.Feet, card.Zoom) = PictureOf(wild, 4.6f);
+            return card;
         }
 
-        var otherCenter = other.Center;
-        if (BattleClient.LocalClient.Foe is Content.NPCs.Trainers.TrainerNPC { BattlePokemonCenter: { } trainerMon })
-            otherCenter = trainerMon;
+        card.Versus = true;
+        card.VersusMark = "VS";
+        card.Line = Language.GetTextValue(text + "Trainer");
+        switch (foe)
+        {
+            case TrainerNPC trainer:
+            {
+                // The trainer itself, standing
+                Main.instance.LoadNPC(trainer.Type);
+                var texture = TextureAssets.Npc[trainer.Type].Value;
+                var height = texture.Height / Math.Max(1, Main.npcFrameCount[trainer.Type]);
+                card.Sprite = texture;
+                card.Frame = new Rectangle(0, 0, texture.Width, height);
+                card.Feet = height;
+                card.Zoom = Math.Max(1f, MathF.Round(92f / height));
+                card.Flip = trainer.PictureFacesRight ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                card.Color = trainer.GetBattleTeam() is { Length: > 0 } team && team[^1] != null
+                    ? team[^1].Schema.Types[0].GetColor()
+                    : BattlePaint.Lilac;
+                break;
+            }
+            case TerramonPlayer rival when rival.GetActivePokemon() is { } mon:
+                card.Color = mon.Schema.Types[0].GetColor();
+                (card.Sprite, card.Frame, card.Feet, card.Zoom) = PictureOf(mon, 4f);
+                break;
+        }
 
-        var targetX = otherCenter.X + other.direction * (PokemonPet.DistanceFromFoe * 0.5f);
-        var targetY = (myPet.Center.Y + otherCenter.Y) * 0.5f;
-        Vector2 target = new(targetX, targetY);
+        // Everyone's pictures start loading now, so nobody comes in before being ready to be seen
+        foreach (var data in (PokemonData[])[..foe?.GetBattleTeam() ?? [], ..TerramonPlayer.LocalPlayer.Party])
+        {
+            if (data != null)
+                PokemonAnimations.Get(data.Schema.Identifier, data);
+        }
 
-        _smoothCamPos ??= target;
+        card.OwnName = Main.LocalPlayer.name;
+        card.OwnLine = string.Empty;
+        card.OwnColor = BattlePaint.Mint;
+        if (TerramonPlayer.LocalPlayer.GetActivePokemon() is not { } own)
+            return card;
+        card.OwnLine = Language.GetTextValue(text + "With", own.DisplayName);
+        card.OwnColor = own.Schema.Types[0].GetColor();
+        (card.OwnSprite, card.OwnFrame, card.OwnFeet, card.OwnZoom) = PictureOf(own, 4f);
+        card.OwnFlip = SpriteEffects.FlipHorizontally;
+        return card;
+    }
 
-        const float smoothFactor = 0.1f;
-        _smoothCamPos = Vector2.Lerp(_smoothCamPos.Value, target, smoothFactor);
+    /// <summary>
+    ///     A Pokémon's sprite, how far down its frame its feet are, and how much to enlarge it for the card:
+    ///     <paramref name="zoom" /> for the usual ones, less for those that wouldn't fit.
+    /// </summary>
+    private static (Texture2D, Rectangle, int, float) PictureOf(PokemonData mon, float zoom)
+    {
+        if (PokemonAnimations.TryGetPicture(mon, out var texture, out var source, out var feet))
+            return (texture, source, feet, Math.Min(zoom, 200f / source.Height));
+        return PokemonAnimations.TryGetSheetFrame(mon.ID, mon.IsShiny, out texture, out source)
+            ? (texture, source, source.Height, Math.Min(zoom / 2f, 100f / source.Height))
+            : (null, Rectangle.Empty, 0, 1f);
+    }
 
-        return _smoothCamPos;
+    public override void SafeUpdate(GameTime gameTime)
+    {
+        if (_ticks >= Opening.End)
+            return;
+        var tick = _ticks++;
+        if (_effectsActive && tick < Opening.Covered)
+            BattleStage.Rush(tick / (float)Opening.Covered);
+
+        // Each jump of the crack, the night pouring out, the card, and who it is
+        var calm = ClientConfig.Instance.ReducedMotion;
+        var jump = calm ? -1 : Array.IndexOf(Opening.Cracks, tick);
+        if (jump >= 0)
+        {
+            SoundEngine.PlaySound(SoundID.Item27 with { Pitch = -0.55f + jump * 0.2f, Volume = 0.7f, MaxInstances = 0 });
+            Main.instance.CameraModifiers.Add(new PunchCameraModifier(Main.LocalPlayer.Center, Vector2.UnitY, 3f + jump * 2f, 8f, 12, -1f, "PokerrariaBattleCrack"));
+        }
+
+        switch (tick)
+        {
+            case Opening.PourFrom:
+                SoundEngine.PlaySound(SoundID.Item29 with { Pitch = -0.5f, Volume = 0.45f });
+                break;
+            case Opening.CardFrom:
+                SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -0.4f, Volume = 0.7f });
+                break;
+            case Opening.Covered when _effectsActive:
+                BattleStage.Set();
+                Camera.Snap();
+                break;
+            case Opening.Unveil when _effectsActive:
+                SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.3f, Volume = 0.35f });
+                if (_cry != 0)
+                    SoundEngine.PlaySound(TerramonSoundID.GetCry(_cry, 0.25f));
+                break;
+            case Opening.PanelsAt when _effectsActive && BattleClient.LocalBattleOngoing:
+                TestBattleUI.Open();
+                BattleStage.Reveal();
+                if (BattleClient.LocalClient?.Foe is TrainerNPC host)
+                    Talk.Bark(host.NPC, "BattleStart", true, Main.LocalPlayer.name);
+                SoundEngine.PlaySound(in TerramonSoundID.BattleStart);
+                break;
+        }
     }
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        if (!BattleClient.LocalBattleOngoing)
+        BattleLook.Paint(spriteBatch, DrawOver);
+    }
+
+    private static void DrawOver(SpriteBatch batch)
+    {
+        int width = BattleLook.Width, height = BattleLook.Height, s = BattleLook.Scale;
+        BattleStage.Fx.DrawResult(batch, width, height, s, BattleLook.Time);
+        if (_ticks >= Opening.End)
             return;
-
-        var opacity = GetCutsceneOpacity(_ticks);
-        TestBattleUI.PlayerPanel?.Animate(_ticks);
-        TestBattleUI.FoePanel?.Animate(_ticks);
-
-        if (_ticks == 160)
-            Main.GameZoomTarget = 1.5f;
-
-        if (opacity > 0f)
-            spriteBatch.Draw(
-                TextureAssets.MagicPixel.Value,
-                new Rectangle(0, 0, Main.screenWidth, Main.screenHeight),
-                Color.White * opacity
-            );
+        // It cracks where the foe was standing when the battle started
+        _focus ??= Vector2.Clamp(Vector2.Transform((BattleStage.FoeMiddle ?? Main.LocalPlayer.Center) - Main.screenPosition, Main.GameViewMatrix.TransformationMatrix),
+            Vector2.Zero, new Vector2(width, height));
+        Opening.Draw(batch, width, height, s, _focus.Value, _ticks, BattleLook.Time, _card, _seed, () => BattleLook.Flush(batch), ClientConfig.Instance.ReducedMotion);
     }
 
-    private static float GetCutsceneOpacity(int ticks)
-    {
-        // Two quick flashes
-        if (ticks <= 15) return Flash(ticks, 0, 15);
-        if (ticks <= 30) return Flash(ticks, 15, 30);
+    #endregion
+}
 
-        // Long fade in
-        if (ticks <= 117) return FadeIn(ticks, 45, 117);
+/// <summary>
+///     What a battle lights up over the whole screen (dark borders, streaks, flashes), under the rest of the interface.
+/// </summary>
+public sealed class BattleLightsUI : SmartUIState
+{
+    public override bool Visible => BattleStage.Fx.LightsScreen;
 
-        // Hold white
-        if (ticks <= 165) return 1f;
+    public override int InsertionIndex(List<GameInterfaceLayer> layers) => 0;
 
-        // Fade out
-        if (ticks <= 177) return FadeOut(ticks, 165, 177);
-
-        return 0f;
-    }
-
-    private static float Flash(int ticks, int start, int end)
-    {
-        var mid = (start + end) / 2f;
-        var progress = ticks <= mid
-            ? (ticks - start) / (mid - start)
-            : 1f - (ticks - mid) / (end - mid);
-        return MathHelper.Clamp(progress, 0f, 1f);
-    }
-
-    private static float FadeIn(int ticks, int start, int end)
-    {
-        return MathHelper.Clamp((ticks - start) / (float)(end - start), 0f, 1f);
-    }
-
-    private static float FadeOut(int ticks, int start, int end)
-    {
-        return MathHelper.Clamp(1f - (ticks - start) / (float)(end - start), 0f, 1f);
-    }
+    public override void Draw(SpriteBatch spriteBatch)
+        => BattleLook.Paint(spriteBatch, batch => BattleStage.Fx.DrawScreen(batch, BattleLook.Width, BattleLook.Height, BattleLook.Scale, BattleLook.Time));
 }
 
 public sealed class SubjectModifier(Func<Vector2?> subject, float cameraSpeed = 0.1f) : ICameraModifier
 {
-/*
-    private int _frames;
-*/
     private Vector2 _latestTargetPosition;
+    private Vector2? _smooth;
     private float _progress;
     private bool _returning;
-
-    /*
-    public SubjectModifier(Func<Vector2> subject, int frames, float cameraSpeed = 0.1f)
-    {
-        _frames = frames;
-        _wantedSubject = () => _frames <= 0 ? null : subject();
-        _cameraSpeed = cameraSpeed;
-    }
-*/
 
     public string UniqueIdentity => nameof(Pokerraria) + nameof(SubjectModifier);
 
@@ -213,13 +253,14 @@ public sealed class SubjectModifier(Func<Vector2?> subject, float cameraSpeed = 
 
     public void Update(ref CameraInfo cameraPosition)
     {
-        // Main.NewText($"{_returning}:{_progress}:{_latestTargetPosition}");
-
         if (!_returning)
         {
             var check = subject();
             if (check.HasValue)
-                _latestTargetPosition = check.Value - new Vector2(Main.screenWidth * 0.5f, Main.screenHeight * 0.5f);
+            {
+                _smooth = Vector2.Lerp(_smooth ?? check.Value, check.Value, 0.1f);
+                _latestTargetPosition = _smooth.Value - new Vector2(Main.screenWidth * 0.5f, Main.screenHeight * 0.5f);
+            }
             else
                 _returning = true;
         }
@@ -230,12 +271,21 @@ public sealed class SubjectModifier(Func<Vector2?> subject, float cameraSpeed = 
             return;
 
         _progress = float.Lerp(_progress, _returning ? 0f : 1f, cameraSpeed);
-        // _frames--;
+    }
+
+    /// <summary>
+    ///     Puts the camera right on its subject.
+    /// </summary>
+    public void Snap()
+    {
+        _smooth = null;
+        _progress = 1f;
     }
 
     public void Reset()
     {
         _returning = false;
         _progress = 0f;
+        _smooth = null;
     }
 }

@@ -114,7 +114,7 @@ public sealed class SummaryUI : SmartUIState
     public static string HintText()
     {
         var keys = KeybindSystem.OpenSummaryKeybind?.GetAssignedKeys();
-        var key = keys is { Count: > 0 } ? keys[0] : "—";
+        var key = keys is { Count: > 0 } ? keys[0] : "-";
         return Language.GetTextValue("Mods.Pokerraria.GUI.Summary.Hint", key);
     }
 
@@ -1302,7 +1302,7 @@ internal sealed class SummaryWindow : UIElement
 
             if (schema == null)
             {
-                Text(sb, "—", r.X + 16, r.Center.Y, DimText, 0.85f, 0f, 0.5f);
+                Text(sb, "-", r.X + 16, r.Center.Y, DimText, 0.85f, 0f, 0.5f);
                 if (canRelearn)
                     RelearnButton(sb, i, new Rectangle(r.Right - 110, r.Center.Y - 10, 100, 20), T("Relearn.Learn"));
                 continue;
@@ -1318,9 +1318,7 @@ internal sealed class SummaryWindow : UIElement
             var catRect = new Rectangle(r.X + 16, r.Y + 30, catWidth, 15);
             Fill(sb, catRect, CategoryColor(schema.Category));
             TextCentered(sb, category, catRect, Color.White, 0.62f);
-            var power = schema.Power is > 1 ? schema.Power.ToString() : "—";
-            var accuracy = schema.Accuracy is { } acc and <= 100 ? acc.ToString() : "—";
-            Text(sb, T("PowerAccuracy", power, accuracy), catRect.Right + 8, catRect.Center.Y, DimText, 0.68f, 0f,
+            Text(sb, T("PowerAccuracy", MoveTooltip.Power(schema), MoveTooltip.Accuracy(schema)), catRect.Right + 8, catRect.Center.Y, DimText, 0.68f, 0f,
                 0.5f);
 
             // Type and PP on the right
@@ -1410,8 +1408,7 @@ internal sealed class SummaryWindow : UIElement
             var catRect = new Rectangle(r.X + 304, r.Y + 4, 64, r.Height - 8);
             Fill(sb, catRect, CategoryColor(schema.Category));
             TextCentered(sb, category, catRect, Color.White, 0.56f);
-            var power = schema.Power is > 1 ? schema.Power.ToString() : "—";
-            Text(sb, power, r.Right - 8, r.Center.Y, ValueText, 0.72f, 1f, 0.5f);
+            Text(sb, MoveTooltip.Power(schema), r.Right - 8, r.Center.Y, ValueText, 0.72f, 1f, 0.5f);
         }
 
         // Scroll bar when the list is longer than the box

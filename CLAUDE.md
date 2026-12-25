@@ -11,12 +11,23 @@ de design já tomadas, alimentadas pelo grill-me) e [CHANGELOG.md](CHANGELOG.md)
 
 | Pasta | O que tem |
 | --- | --- |
-| `Core/Battling/` | Batalha por turno via Pokémon Showdown: `BattleManager`, `BattleField`, `BattlePokemon`, `MoveVisuals` (animações de golpe) |
-| `Content/GUI/TurnBased/` | Interface da batalha (`BattleUI`, `BattleLogUI`, `ParticipantPanel`) e o painel de testes F8 (`TestUI`) |
-| `Content/NPCs/Trainers/` | Líderes, Elite dos Quatro e Campeão (`GymLeader`, `LeagueMember`, `TrainerNPC`, um arquivo por treinador) |
+| `Core/Battling/` | Batalha por turno via Pokémon Showdown: `BattleManager`, `BattleField`, `BattlePokemon`, `MoveVisuals` (animações de golpe), `BattlePlayback` (tempo de cada passo do turno), `BattleStage` (noite de aurora, câmera, luzes e sons da luta, só para quem luta), `BattleCourt` (a quadra reta da luta, com o chão do bioma que `BattleGround` descobre), `BattleMood` (o que fica na luta: atributos, clima, terreno, muros, armadilhas e estados), `WorldWeather` (clima do mundo na batalha), `Cheats` (o que o painel F8 muda na luta) |
+| `Content/GUI/TurnBased/` | Tela da batalha. `TestUI.cs` (`TestBattleUI`: menus e regras), `BattleUI` (abertura), `ParticipantPanel` (placas), `BattleLogUI` (histórico) e `BattleLook` são a ponte com o jogo. `BattleBox`, `BattlePlate`, `BattleFx` e os `*Paint.cs` não conhecem o jogo: só contas e desenho, em pixels de arte, para poderem ser vistos fora dele. Arte: `tools/battle/draw_battle.py` |
+| `Content/GUI/AdminPanelUI.cs` | Painel de testes (F8) |
+| `Content/GUI/HubUI.cs` e `Content/GUI/Dex/` | Pokédex. `HubUI` é a janela (lista, filtros, abas, mouse e controle) e desenha tudo em pixels de tela, guardando onde cada coisa ficou para saber em que o mouse está. `DexPaint` são as peças (não conhece o jogo), `DexEntry` o texto da página de um Pokémon, `DexPlaces` os lugares (um por bioma de `NPCSpawnController.HabitatBiomes`) e `DexPictures` os desenhos pequenos. Arte: `tools/gui/draw_dex.py` |
+| `Content/Effects/` | O que se vê no mundo além dos sprites. `ScreenWarp` entorta a tela (ondas, calor, puxão, redemoinho; `WarpPaint` faz a malha), `LivingWorld*.cs` é o mundo vivo (ar, céu ao longe, cardumes, o que cada Pokémon solta), `PowerFx`/`PowerPaint` são os feixes, tornados e raios, `Elements` o que cada um dos 18 tipos deixa no ar e `Motes` as partículas. Quem escolhe o efeito de cada golpe é a tabela de `Core/Battling/MoveShows.cs`. `MoodFx`/`MoodPaint` desenham o que `BattleMood` guarda. Só `ScreenWarp` e `LivingWorld` conhecem o jogo. Arte: `tools/effects/draw_motes.py` e `draw_moods.py` |
+| `Content/GUI/Balloons/` | Balões de fala dos personagens do mod: `Talk` (conversa no lugar da janela do Terraria, cumprimentos, falas de batalha) e `TalkPaint` (desenho). Falas curtas em `Localization`, `NPCs.<Nome>.Barks` |
+| `Content/Depth/` | Cenário 3D atrás dos blocos, desenhado em uma imagem pequena (1 pixel de arte = 2 do mundo). `Model` (peças), `Diorama` (câmera e desenho; Z = 0 é o plano do jogo), `BrockHall` e `BrockHallLife` (o salão do Brock e o que acontece nele). Só `GymDepth` conhece o jogo. Pokémon e treinadores entram como figuras planas, sempre com os sprites do mod. Texturas: `tools/gym/draw_stone.py` |
+| `Content/Cinema/` | Cenas de cinema feitas dentro do jogo e teclas na hora certa: `GymShow*` (roteiros), `Prompt` (regras das teclas), `CinemaPaint` (barras, letreiros, teclas), `SceneScreen` (imagem da cena). Só `GymScenes` conhece o jogo. Como escrever uma: `docs/CINEMATICAS.md` |
+| `Core/Battling/BattleMoments.cs` | O que as cenas do ginásio mudam na luta: quando cada uma acontece, a couraça do Onix e o resultado das teclas, aplicado no Showdown com `>eval` |
+| `Content/Scenes/BattleMusic.cs` | A música das lutas. As peças são escritas em código em `tools/music` (`compose.py`, com a banda em `band.py`); a volta de cada uma é conferida com `tools/music/seam` e tem que ser conferida de novo se a peça mudar |
+| `Content/Tiles/Gym/` | Os blocos em volta do Ginásio do Brock: um quadro só (`Assets/Gym/Frame.png`), em que cada bloco mostra o seu pedaço pelo lugar em que está (`GymBlocks`), e os braseiros (`GymFires`). Arte: `tools/gym/draw_frame.py` |
+| `Content/NPCs/Trainers/` | Líderes, Elite dos Quatro e Campeão (`GymLeader`, `LeagueMember`, `TrainerNPC`, um arquivo por treinador). `TrainerTalk` é a conversa: assuntos que viram o segundo botão, e o que muda para quem perdeu, venceu ou veio de outro mundo. `TrainerRecall` chama o Pokémon caído de volta. `GymPlayer` guarda insígnias (do personagem) e vitórias e derrotas (de cada mundo) |
+| `Content/NPCs/WildTemper.cs` | O que um selvagem faz quando a bola falha: foge, fica ou ataca |
 | `Content/NPCs/Town/` | Enfermeira Joy, máquina de cura, Pokémon do Centro, vendedor |
 | `Content/NPCs/ProfessorOak.cs` | Professor Carvalho e a jornada inicial |
 | `Content/LoveStory/` | História: `Journal` (páginas e passos do capítulo), `JournalPlayer` (o que o jogador leu, salvo no personagem); a tela é `Content/GUI/JournalUI.cs` (tecla J, livro aberto; arte desenhada por `tools/lovestory/draw_journal.py` em `Assets/GUI/Journal/`, uma ilustração `Page<Id>.png` por página), as páginas são `Content/Items/KeyItems/DiaryPage.cs` e a Hora da história é `Content/Buffs/StoryTime.cs`. Textos em `Localization`, chave `LoveStory` |
+| `Content/LoveStory/` (cenas) | `Cutscenes` (vídeos `.ogv` de `Assets/Cutscenes/`, ver `docs/CINEMATICAS.md`), `SkyRift` (rachadura no céu depois da página da Misty), `Echoes` (vulto de capuz). Os `*Painter.cs` só desenham. Arte: `tools/lovestory/draw_sky.py` e `draw_echo.py` |
 | `Content/WorldGeneration/` | Estruturas geradas no mundo: `Blueprint.cs` (lê designs do Blueprint Builder), `PokemonCenter`, `MistyGym`, `BrockGym`, `GymBuildings` |
 | `Content/Pokemon/*.hjson` | Dados de cada Pokémon |
 | `Assets/Moves/` | Animações desenhadas de golpe: `<Golpe>.png` (tira de frames) + `<Golpe>.txt` (parâmetros, ver `MoveVisuals.cs`) |
@@ -28,6 +39,8 @@ Outros projetos: `TmonRuntimes/` (mod dependência com o runtime do Showdown), `
 
 ## Ferramentas (`tools/`)
 
+- `tools/music/compose.py`: a música das lutas (precisa de `fluidsynth` e dos dois bancos de instrumentos citados em `band.py`).
+- `tools/gui/draw_dex.py`: os lugares e os desenhos pequenos da Pokédex.
 - `tools/vfx/draw_charge_moves.py`: turno de carga dos golpes de dois turnos (`Assets/Moves/Charge/<MoveID>.png`, toca no usuário quando o Showdown manda o golpe "parado").
 - `tools/vfx/convert.py` e `tools/vfx/beams.py`: transformam as spritesheets geradas no Gemini (fundo magenta
   `#FF00FF`) nas tiras de frames de `Assets/Moves/`. Cada golpe novo vira uma linha na lista `SHEETS`.

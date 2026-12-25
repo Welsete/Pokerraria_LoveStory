@@ -269,6 +269,16 @@ public sealed class JournalUI : SmartUIState
             var hint = Add(Text(Journal.Text("PageMissingHint"), 0.75f, Faded));
             Centered(hint, LeftX, PageTop + 306f);
         }
+        else if (Cutscenes.Has(id))
+        {
+            // Its film can be seen again
+            var watch = Add(Link(Journal.Text("WatchAgain"), 0.85f, () =>
+            {
+                Close();
+                Cutscenes.Play(id, () => OpenPage(id), true);
+            }, TitleInk));
+            Centered(watch, LeftX, PageTop + 306f);
+        }
 
         var list = Column(RightX, PageTop + 6f, Bottom - PageTop - 40f);
         if (has)

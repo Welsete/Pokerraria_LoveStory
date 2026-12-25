@@ -10,6 +10,7 @@ Battle: {
 	TieTakeback: "{0} doesn't want a tie anymore"
 	Started: "{0} started a battle against {1}!"
 	Forfeited: "{0} forfeited their battle against {1}!"
+	Fled: "{0} got away safely!"
 	Defeated: "{0} defeated {1}!"
 	TieRegular: "{0} and {1}'s battle ended in a tie!"
 	TieAgreed: "{0} and {1} agreed to a tie!"
@@ -17,14 +18,36 @@ Battle: {
 	Fainted: "{0} fainted!"
 	FledAfterCatch: "{0} came to and fled!"
 	StillKnockedOut: "{0} is still knocked out. Try again before it wakes up!"
+	BrokeFreeAndFled: "{0} broke free and ran away!"
+	BrokeFreeAngry: "{0} broke free, and it is furious!"
 	MoveInfo: {
 		Physical: Physical
 		Special: Special
 		Status: Status
 		Dynamic: Dynamic
 		Stats: "Power {0}  ·  Acc. {1}  ·  PP {2}/{3}"
+		Power: Power {0}
+		PowerVaries: Power varies
+		Accuracy: Acc. {0}
+		NeverMisses: Never misses
 	}
 
+	Opening: {
+		Wild: appeared in the wild!
+		Trainer: wants to battle!
+		With: with {0}
+	}
+
+	Result: {
+		Won: Victory!
+		Lost: Defeat...
+		Caught: Gotcha!
+	}
+
+	LevelLabel: Lv.
+	WaitingFoe: Waiting for {0}...
+	ThrewBall: "{0} threw a {1}!"
+	BallShaking: The Poké Ball is shaking...
 	MissPopup: Miss!
 	MoveDisabled: Disabled
 	MoveDisabledTurns: "{0} turn(s) left"
@@ -61,7 +84,97 @@ Battle: {
 			Sandstorm: "A sandstorm kicked up!"
 			Hail: "It started to hail!"
 			Snow: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
+			Snowscape: "It started to snow!"
 			none: "The weather returned to normal."
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
+		}
+		WorldWeather: {
+			RainDance: "It's raining!"
+			Sandstorm: "A sandstorm is raging!"
+			Snowscape: "It's snowing!"
 		}
 		Side: {
 			Reflect: "Reflect made {0}'s team stronger against physical moves!"
@@ -117,6 +230,7 @@ Battle: {
 			frz: "{0} is frozen solid!"
 			flinch: "{0} flinched and couldn't move!"
 			recharge: "{0} must recharge!"
+			dazed: "{0} is still dazed and couldn't act!"
 			disobey: "{0} won't obey!"
 			loaf: "{0} is loafing around!"
 			nap: "{0} took a nap instead!"
@@ -145,6 +259,51 @@ LoveStory: {
 	PageMissing: "You haven't found this page yet."
 	NewPage: "New page in the journal: {0} (press J to open the journal)"
 	FirstPageHint: "There's a diary page in your bag. You don't remember putting it there."
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
+	RiftOpens: "The sky is cracking..."
+	SkipCutscene: "Hold Space to skip"
+	WatchAgain: "Watch the scene again"
 	PageItem: "Diary page: {0}"
 	PageItemTooltip:
 		'''
@@ -164,6 +323,126 @@ LoveStory: {
 		Misty: {
 			Next: "Beat Misty at the beach Gym and earn the Cascade Badge."
 			Done: "You beat Misty and earned the Cascade Badge."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
+		}
+	}
+
+	Cutscenes: {
+		Prologue: {
+			Line1: "If this page has reached you, the passage is still open."
+			Line2: "Every night the sky lights up in colors that don't exist in Kanto."
+			Line3: "Don't look for me. Not yet. Grow strong first."
 		}
 	}
 
@@ -369,6 +648,196 @@ Configs: {
 			Tooltip: Whether to display a message in chat when a new Pokémon has been registered in the Pokédex
 		}
 
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		BattleSpeed: {
+			Label: Battle Speed
+			Tooltip: How long the messages and pauses of a battle last
+		}
+
+		AuroraBattles: {
+			Label: Aurora Night in Battles
+			Tooltip: Whether the sky turns into the LoveStory's aurora night during battles. Only you see it, and the world doesn't change
+		}
+
+		BattleCourt: {
+			Label: Battle Court
+			Tooltip: Whether battles happen on a flat court made of the ground you stand on, with the land behind it. Off, they happen on the land as it is. Singleplayer only
+		}
+
+		StoryCutscenes: {
+			Label: Story Scenes
+			Tooltip: Whether the video scenes of the story play. Each one can be watched again in the journal (J)
+		}
+
+		ScreenWarps: {
+			Label: Screen Distortion
+			Tooltip: Whether the picture of the world bends for a moment with strong blows, catches, evolutions and story scenes. Only you see it
+		}
+
+		SpeechBalloons: {
+			Label: Speech Balloons
+			Tooltip: Whether the mod's characters speak in a balloon next to them, instead of Terraria's chat window
+		}
+
+		LivingWorld: {
+			Label: Living World
+			Tooltip: Wind, leaves, fireflies, schools of fish and flocks of Pokémon passing far away. Turn it down if the game gets heavy
+		}
+
+		GymScenery: {
+			Label: 3D Gym Scenery
+			Tooltip: Whether Brock's hall shows the arena of the mountain in depth where its walls would be. Only you see it, and the world doesn't change
+		}
+
+		GymScenes: {
+			Label: Gym Scenes
+			Tooltip: Film scenes in the battle against Brock, with moments to press the right key in time. Without them, the battle is the usual one
+		}
+
+		GymKeys: {
+			Label: Keys in Time
+			Tooltip: How exact those scenes ask you to be. In automatic they play out by themselves
+		}
+
 		LegacyStarterSelectUI: {
 			Label: (Starter Selection) Use Legacy UI
 			Tooltip: Uses the older starter selection interface from earlier versions of the mod
@@ -385,8 +854,8 @@ Configs: {
 		}
 
 		ReducedMotion: {
-			Label: (Inventory Slots) Reduced Motion
-			Tooltip: Disables the sliding animation when toggling inventory party slots
+			Label: Reduced Motion
+			Tooltip: Less movement on the screen: battles have no shaking, flashes or leaning camera, and the party slots in the inventory show without sliding
 		}
 
 		ShowPetNameOnHover: {
@@ -478,6 +947,81 @@ Configs: {
 			Tooltip: "Your active (following) Pokémon gives small bonuses based on its species and types, like light from Fire types or Lucario sensing ores"
 		}
 
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
+		WorldWeatherInBattles: {
+			Label: World Weather in Battles
+			Tooltip: Whether the world's rain, sandstorms and blizzards count inside battles
+		}
+
 		DebugMode: {
 			Label: Allow Cheat Commands
 			Tooltip:
@@ -485,6 +1029,329 @@ Configs: {
 				Enables the use of cheat commands (e.g. /pokeclear) in the chat
 				[c/F2A754:May disrupt normal gameplay]
 				'''
+		}
+	}
+
+	LivingWorldAmount: {
+		Tooltip: ""
+
+		Off: {
+			Label: Off
+			Tooltip: ""
+		}
+
+		Light: {
+			Label: Light
+			Tooltip: ""
+		}
+
+		Full: {
+			Label: Full
+			Tooltip: ""
+		}
+	}
+
+	GymKeyDemand: {
+		Tooltip: ""
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Easy: {
+			Label: Easy
+			Tooltip: ""
+		}
+
+		Automatic: {
+			Label: Automatic
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
+		}
+	}
+
+	BattleSpeed: {
+		Tooltip: ""
+
+		Relaxed: {
+			Label: Relaxed
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Fast: {
+			Label: Fast
+			Tooltip: ""
 		}
 	}
 
@@ -520,7 +1387,7 @@ GUI: {
 		YourPokemon: Your Pokémon
 		Opponent: Opponent
 		Empty: Nothing has happened in battle yet.
-		Turn: "— Turn {0} —"
+		Turn: "· Turn {0} ·"
 		Level: Lv. {0}
 		HP: HP: {0} / {1}
 		StatusLabel: "Status: {0}"
@@ -551,69 +1418,333 @@ GUI: {
 			SpA: SpA
 			SpD: SpD
 			Spe: Spe
+			Accuracy: Acc
+			Evasion: Eva
 		}
 	}
 	AdminPanel: {
-		Title: Test Panel (debug) - drag to move; right click the trainer button to switch trainer
-		HealParty: Heal party
-		LevelUp1: Active +1 level
-		LevelUp5: Active +5 levels
-		FaintActive: Faint active Pokémon
-		GiveItems: Give test items
-		SpawnWild: Spawn wild Pokémon
-		ClearWild: Remove wild Pokémon
-		SpawnTrainer: "Spawn: {0}"
-		NextBoss: Defeat next League boss
-		GiveBadges: Give all 8 badges
-		LeagueItems: Give challenge items
-		ResetBadges: Reset badges
-		ClearBattles: End stuck battles
-		TeleportBrockGym: Go to Brock's Gym
-		BuildBrockGym: Build Brock's Gym here
-		TeleportMistyGym: Go to Misty's Gym
-		BuildMistyGym: Build Misty's Gym here
+		Title: "Test panel"
+		Search: "Search everything..."
+		SearchHelp: "Search"
+		SearchTip: "Looks through every page, the moves and the items. Right click the box to clear it."
+		NothingFound: "Nothing by that name"
+		Recent: "Just used:"
+		NeedsTurn: "This only works in a battle, when it is your turn to pick a move."
+		TabPokemon: "Pokémon"
+		TabBattle: "Battle"
+		TabGyms: "Gyms"
+		TabStory: "Story"
+		TabWorld: "World"
+		TabPlayer: "Player"
+		TabMoves: "Moves"
+		TabItems: "Items"
+		SectionTeam: "Party"
+		SectionWild: "Wild"
+		SectionGive: "Get"
+		SectionRules: "Test rules"
+		SectionFight: "The current battle"
+		SectionStatus: "Conditions"
+		SectionStats: "Stats"
+		SectionArena: "Weather and terrain"
+		SectionSides: "On one side"
+		SectionMusic: "Music (to hear outside a battle)"
+		SectionBrock: "Brock's Gym"
+		SectionBrockScenes: "Brock's scenes (no battle needed)"
+		SectionMisty: "Misty's Gym"
+		SectionLeague: "Trainers and League"
+		SectionDiary: "Journal"
+		SectionEvents: "Events"
+		SectionTime: "Time and weather"
+		SectionSky: "In the sky"
+		SectionCenter: "Pokémon Center"
+		SectionAround: "Around"
+		SectionMe: "Life"
+		SectionGo: "Go to"
+		SectionPlayMoves: "Play the animations"
+		SectionMoves: "All that have an animation"
+		SectionItems: "Every item of the mod"
+		HealParty: "Heal party"
+		LevelUp1: "+1 level"
+		LevelUp5: "+5 levels"
+		LevelUp10: "+10 levels"
+		EvolveActive: "Evolve"
+		PerfectIVs: "Perfect genes"
+		ToggleShiny: "Shiny"
+		FaintActive: "Faint"
+		SpawnWild: "Any of them"
+		SpawnOnix: "Onix"
+		SpawnLucario: "Lucario"
+		SpawnVulpix: "Vulpix"
+		ClearWild: "Remove all"
+		GiveItems: "Balls, potions, candies"
+		GiveHeldItems: "Held items"
+		GiveStones: "Evolution stones"
+		GiveLucario: "Level 30 Lucario"
+		AlwaysObey: "Always obey"
+		NeverFaints: "Never faint"
+		OneBlow: "One blow wins"
+		HealBoth: "Heal both"
+		WeakFoe: "Foe at 1 HP"
+		ClearBattles: "End stuck battle"
+		OnFoe: "On the foe"
+		StatusBurn: "Burn"
+		StatusPoison: "Poison"
+		StatusParalysis: "Paralyze"
+		StatusSleep: "Sleep"
+		StatusFreeze: "Freeze"
+		StatusConfusion: "Confuse"
+		StatusSeed: "Leech Seed"
+		StatusCure: "Cure"
+		StatsUp: "Raise all"
+		StatsDown: "Lower all"
+		AttackUp: "Attack way up"
+		DefenseUp: "Defense way up"
+		SpeedUp: "Speed way up"
+		AttackDown: "Attack down"
+		DefenseDown: "Defense down"
+		SpeedDown: "Speed down"
+		AccuracyDown: "Accuracy down"
+		EvasionUp: "Evasion up"
+		ArenaSun: "Harsh sun"
+		ArenaRain: "Rain"
+		ArenaSand: "Sandstorm"
+		ArenaSnow: "Snow"
+		ArenaElectric: "Electric Terrain"
+		ArenaGrassy: "Grassy Terrain"
+		ArenaMisty: "Misty Terrain"
+		ArenaPsychic: "Psychic Terrain"
+		ArenaClear: "Clear the arena"
+		SideReflect: "Reflect"
+		SideLightScreen: "Light Screen"
+		SideTailwind: "Tailwind"
+		SideSafeguard: "Safeguard"
+		SideRocks: "Stealth Rock"
+		SideSpikes: "Spikes"
+		SideToxicSpikes: "Toxic Spikes"
+		SideWeb: "Sticky Web"
+		MusicMuted: "The game's music is at 0%. Click \"Music\" up here to turn it on."
+		MusicInBattle: "A battle plays its own music."
+		MusicVolume: "Music: {0}%"
+		HearWild: "Wild"
+		HearTrainer: "Trainer"
+		HearLeader1: "Leader: the start"
+		HearLeader2: "Leader: the last one"
+		HearLeader3: "Leader: the final stretch"
+		HearVictory: "Victory"
+		HearBadge: "Badge"
+		HearGym: "Inside the gym"
+		TeleportBrockGym: "Go to the gym"
+		TeleportBrockDungeon: "Go to the dungeon"
+		TeleportCrackedFloor: "Go to the cracked floor"
+		RebuildBrockGym: "Renew the hall"
+		BuildBrockGym: "Build it here"
+		SceneChallenge: "Challenge"
+		SceneEntrance: "Onix comes in"
+		SceneRain: "Rain of rocks"
+		SceneClash: "The clash"
+		SceneVictory: "Victory and badge"
+		TeleportMistyGym: "Go to the gym"
+		BuildMistyGym: "Build it here"
+		SpawnTrainer: "Call: {0}"
+		NextBoss: "Defeat the next boss"
+		GiveBadges: "Get all 8 badges"
+		LeagueItems: "Challenge items"
+		ResetBadges: "Reset badges"
+		GiveDiaryPages: "Get the pages"
+		ResetJournal: "Reset the journal"
+		TestCutscene: "Test scene (video)"
+		ToggleSkyRift: "Crack in the sky (on/off)"
+		ShowEcho: "Show echo"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
+		TestCutscene: "Test scene (video)"
+		ToggleSkyRift: "Crack in the sky (on/off)"
+		ShowEcho: "Show echo"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
+		TestCutscene: "Test scene (video)"
+		ToggleSkyRift: "Crack in the sky (on/off)"
+		ShowEcho: "Show echo"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
+		TestCutscene: "Test scene (video)"
+		ToggleSkyRift: "Crack in the sky (on/off)"
+		ShowEcho: "Show echo"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
+		TestCutscene: "Test scene (video)"
+		ToggleSkyRift: "Crack in the sky (on/off)"
+		ShowEcho: "Show echo"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
+		TestCutscene: "Watch the first scene"
+		ToggleSkyRift: "Crack in the sky"
+		EchoWatches: "Echo that watches"
+		EchoHides: "Echo that hides the page"
+		CallOak: "Call Professor Oak"
+		ToggleTime: "Night"
+		ToggleRain: "Rain"
+		CallFlock: "A flock"
+		CallLegend: "A legendary"
+		CallTornado: "A far tornado"
+		TeleportPokemonCenter: "Go to the Center"
+		BuildPokemonCenter: "Build it here"
+		KillHostiles: "Kill monsters"
+		RevealMap: "Reveal the map"
+		GodMode: "God Mode"
+		HealPlayer: "Heal"
+		TeleportSpawn: "Spawn point"
+		TeleportCursor: "Next click"
+		TeleportOnMap: "On the map"
+		GiveMoney: "10 platinum"
+		GiveGear: "Gear"
+		GiveBossItems: "Boss summons"
+		PlayAllMoves: "Play all"
+		StopMoves: "Stop"
+		MovesFromFoe: "Used by the foe"
+		Move: "Move"
+		Help: {
+			TabPokemon: "Your party, the wild ones and their items. Hover a button to see what it does."
+			TabBattle: "Rules to test battles with, and effects to turn on in the middle of one, on your turn."
+			TabGyms: "Gyms, Brock's scenes, badges and the League."
+			TabStory: "The LoveStory journal and what happens because of it."
+			TabWorld: "Time, weather, sky and what there is in the world."
+			TabPlayer: "Your character: life, travel and gear."
+			TabMoves: "Click plays the move in the current battle. Right click teaches it in the first slot."
+			TabItems: "Click gives one. Right click gives a full stack."
+			HealParty: "Restores HP and PP and cures everyone."
+			LevelUp1: "One level for the Pokémon that is out."
+			LevelUp5: "Five levels for the Pokémon that is out."
+			LevelUp10: "Ten levels for the Pokémon that is out."
+			EvolveActive: "Evolves the Pokémon that is out, at any level."
+			PerfectIVs: "Sets every IV of the Pokémon that is out to 31."
+			ToggleShiny: "Changes the colors of the Pokémon that is out."
+			FaintActive: "Takes all the HP of the Pokémon that is out."
+			SpawnWild: "A random wild Pokémon shows up in front of you."
+			SpawnOnix: "A wild Onix shows up in front of you."
+			SpawnLucario: "A wild Lucario shows up in front of you."
+			SpawnVulpix: "A wild Vulpix shows up in front of you."
+			ClearWild: "Removes the wild ones that are not in a battle."
+			GiveItems: "The basics to catch, heal and level up."
+			GiveHeldItems: "One of each item Pokémon can hold."
+			GiveStones: "Three of each evolution item."
+			GiveLucario: "Adds a Lucario to your party."
+			AlwaysObey: "Your Pokémon obey at any level, badges or not. On from the start, and it works mid-battle."
+			NeverFaints: "In battle, your Pokémon always keep at least 1 HP."
+			OneBlow: "In battle, any blow of yours takes all the HP the foe has left."
+			HealBoth: "Restores all the HP of both Pokémon."
+			WeakFoe: "Leaves the foe at the end, to test catching and winning."
+			ClearBattles: "Closes every battle, if one got stuck."
+			OnFoe: "On: the buttons below are for the foe. Off: for your Pokémon."
+			StatusBurn: "Burn: loses HP every turn and hits softer."
+			StatusPoison: "Bad poison: takes more HP each time."
+			StatusParalysis: "Slower, and sometimes it can't move."
+			StatusSleep: "Sleeps for a few turns."
+			StatusFreeze: "Stuck in the ice until it thaws."
+			StatusConfusion: "It may hurt itself."
+			StatusSeed: "Loses HP every turn to the other side."
+			StatusCure: "Takes every condition away."
+			StatsUp: "Every stat goes up one stage."
+			StatsDown: "Every stat goes down one stage."
+			AttackUp: "Attack goes up two stages."
+			DefenseUp: "Defense goes up two stages."
+			SpeedUp: "Speed goes up two stages."
+			AttackDown: "Attack goes down one stage."
+			DefenseDown: "Defense goes down one stage."
+			SpeedDown: "Speed goes down one stage."
+			AccuracyDown: "Accuracy drops one stage, like after a Sand Attack."
+			EvasionUp: "Evasion rises one stage, like after a Double Team."
+			ArenaSun: "Harsh sunlight for 5 turns."
+			ArenaRain: "Rain for 5 turns."
+			ArenaSand: "A sandstorm for 5 turns."
+			ArenaSnow: "Snow for 5 turns."
+			ArenaElectric: "Sparks on the ground for 5 turns."
+			ArenaGrassy: "Flowers on the ground for 5 turns."
+			ArenaMisty: "Mist on the ground for 5 turns."
+			ArenaPsychic: "Psychic energy on the ground for 5 turns."
+			ArenaClear: "Removes the weather, the terrain and whatever is on both sides."
+			SideReflect: "A wall against physical moves."
+			SideLightScreen: "A wall against special moves."
+			SideTailwind: "The wind makes that side faster."
+			SideSafeguard: "Keeps that side safe from conditions."
+			SideRocks: "Rocks that hurt whoever comes in on that side."
+			SideSpikes: "Spikes that hurt whoever comes in. Up to three times."
+			SideToxicSpikes: "They poison whoever comes in. Up to twice."
+			SideWeb: "A web that slows down whoever comes in."
+			MusicVolume: "The volume of all the game's music. At 0% battles have no music either."
+			HearWild: "The music of battles against wild Pokémon."
+			HearTrainer: "The music of battles against trainers."
+			HearLeader1: "Plays while Brock still has Geodude."
+			HearLeader2: "Comes in when Onix blows up the gate."
+			HearLeader3: "Comes in with the rain of rocks and goes on until the end."
+			HearVictory: "Plays when you win or catch one."
+			HearBadge: "Plays when you beat a leader."
+			HearGym: "Plays softly in Brock's Gym."
+			TeleportBrockGym: "Takes you into Brock's Gym."
+			TeleportBrockDungeon: "Takes you to the start of the dungeon before the gym."
+			TeleportCrackedFloor: "Takes you to the floor only some Pokémon can break."
+			RebuildBrockGym: "Gives the hall of this world its new looks, in the same place. The dungeon and the chest stay the same."
+			BuildBrockGym: "Builds Brock's Gym around you. It replaces the blocks that are there!"
+			SceneChallenge: "Brock shows his arena before the battle."
+			SceneEntrance: "The gate blows up and Onix attacks from below."
+			SceneRain: "Each rock has its key. The biggest one goes back to Onix."
+			SceneClash: "Whoever pushes harder wins."
+			SceneVictory: "Onix falls and the badge comes down."
+			TeleportMistyGym: "Takes you into Misty's Gym."
+			BuildMistyGym: "Builds Misty's Gym where you are. It replaces the blocks that are there!"
+			SpawnTrainer: "Click calls the trainer. Right click changes who it is."
+			NextBoss: "The next boss that unlocks a Gym counts as defeated."
+			GiveBadges: "You get every badge."
+			LeagueItems: "The items that call each trainer of the League."
+			ResetBadges: "Removes the badges, the League run and the Hall of Fame."
+			GiveDiaryPages: "Every page of the journal, in your bag."
+			ResetJournal: "Forgets every page you read."
+			TestCutscene: "Plays the first page's video."
+			ToggleSkyRift: "Opens the crack now, until the night ends. By itself it only comes in the world where its page was read."
+			EchoWatches: "Someone shows up far away, looking at you."
+			EchoHides: "Someone shows up nearby and hides a page."
+			CallOak: "He comes and tells his story again."
+			ToggleTime: "Switches between day and night."
+			ToggleRain: "Starts or stops the world's rain."
+			CallFlock: "A flock flies by, far away."
+			CallLegend: "A legendary crosses the sky."
+			CallTornado: "A tornado forms on the horizon."
+			TeleportPokemonCenter: "Takes you into the Pokémon Center."
+			BuildPokemonCenter: "Builds the Pokémon Center where you are. It replaces the blocks that are there!"
+			KillHostiles: "Kills the Terraria monsters nearby."
+			RevealMap: "Shows the whole map. It may freeze for a few seconds."
+			GodMode: "Nothing can hurt you."
+			HealPlayer: "Restores life and mana and removes debuffs."
+			TeleportSpawn: "Takes you home."
+			TeleportCursor: "Your next click in the world takes you there."
+			TeleportOnMap: "On: right click on the full screen map takes you there."
+			GiveMoney: "Money to test the shops."
+			GiveGear: "Wings, hook, boots, drill, phone and torches."
+			GiveBossItems: "The item that calls each Terraria boss."
+			PlayAllMoves: "Plays every animation in a row. You have to be in a battle."
+			StopMoves: "Stops the row."
+			MovesFromFoe: "On: the animations go from the foe to your Pokémon."
+			Move: "Click plays it now in the battle. Right click teaches it in the first slot."
+		}
 		NoBrockGym: This world has no Brock's Gym. Create a new world or use "Build Brock's Gym here".
 		NoMistyGym: "This world has no Misty's Gym. Create a new world or use \"Build Misty's Gym here\"."
 		MistyGymBuilt: Misty's Gym was built where you were standing.
 		SingleplayerOnly: This only works in singleplayer.
 		BrockGymBuilt: Brock's Gym was built around you.
-		TeleportPokemonCenter: Go to the Pokémon Center
-		BuildPokemonCenter: Build Pokémon Center here
+		BrockGymRebuilt: "Brock's hall was renewed. The dungeon and the chest are as they were."
+		BrockGymNotRebuilt: "It couldn't be renewed: you're in a battle, there isn't enough world around it or there's a chest in the way."
 		NoPokemonCenter: This world has no Pokémon Center. Create a new world or use "Build Pokémon Center here".
 		PokemonCenterBuilt: The Pokémon Center was built where you were standing.
-		SpawnOnix: Spawn wild Onix
-		CallOak: Call Professor Oak
-		TeleportBrockDungeon: "TP Brock's dungeon"
+		NoCrackedFloor: "There is no closed cracked floor in this world. New worlds have it, or build Brock's Gym here again."
 		ChargeTurn: "(charging turn)"
-		GiveDiaryPages: "Give diary pages"
-		ResetJournal: "Reset journal"
+		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
+		SkyRiftOff: "Crack in the sky off."
 		OakCalled: Professor Oak is on his way (you can hear his story again).
-		SpawnLucario: Spawn wild Lucario
-		SpawnVulpix: Spawn wild Vulpix
-		GiveLucario: Get Lucario (Lv. 30)
 		LucarioGiven: A Lucario joined your party.
 		PartyFull: Your party is full.
-		TabPokemon: Pokémon
-		TabLeague: League
-		TabTerraria: Terraria
-		LevelUp10: Active +10 levels
-		EvolveActive: Evolve active Pokémon
-		PerfectIVs: Perfect IVs (active)
-		ToggleShiny: Toggle shiny (active)
-		GiveHeldItems: Give held items
-		GiveStones: Give evolution stones
-		ToggleTime: Day / night
-		ToggleRain: Rain on / off
-		GodMode: God mode
-		HealPlayer: Heal player
-		TeleportSpawn: Go to spawn
-		TeleportCursor: Teleport on next click
-		KillHostiles: Kill nearby monsters
-		GiveMoney: Give 10 platinum
-		GiveGear: Give gear
-		GiveBossItems: Give boss summons
-		RevealMap: Reveal map
-		TeleportOnMap: Teleport on map (on/off)
+		LookUp: Look at the sky, behind the trees.
+		LookUpOutside: Go up to the surface to see the sky.
+		LivingWorldOff: The "Living World" option is off in the mod's settings.
 		NoEvolution: "{0} doesn't evolve by level."
 		PerfectIVsDone: "{0} now has 31 in every IV."
 		TeachSpriteMoveDone: "{0} learned {1} in the first slot."
@@ -625,8 +1756,6 @@ GUI: {
 		NowNight: It's night now.
 		RainOn: It started raining.
 		RainOff: The rain stopped.
-		GodModeOn: God mode on: nothing can hurt you.
-		GodModeOff: God mode off.
 		PlayerHealed: Life and mana restored, debuffs removed.
 		ClickToTeleport: Click anywhere in the world to teleport there.
 		HostilesKilled: "{0} monsters defeated."
@@ -634,27 +1763,20 @@ GUI: {
 		GearGiven: You got a Shellphone, Lunar Hook, Terraspark Boots, Fishron Wings, Laser Drill and torches.
 		BossItemsGiven: You got the summoning item of every boss.
 		MapRevealed: The whole map was revealed.
-		MapTeleportOn: Teleport on map is on: open the map and right click where you want to go.
-		MapTeleportOff: Teleport on map is off.
 		MapTeleportHint: Right click: teleport here
 		DebugGymPedestal: Gym pedestal
 		DebugLeaguePedestal: Pokémon League pedestal
-		TabMoves: Moves
-		MovesHint: "Left click: play now in battle · Right click: teach in slot 1"
-		SearchMoves: Search move (click and type, right click clears):
-		PlayAllMoves: Play all ({0})
-		StopMoves: Stop
-		MovesFromYou: "Used by: your Pokémon"
-		MovesFromFoe: "Used by: the foe"
 		MovesNeedBattle: "Start a battle first: the animations play between the two Pokémon."
-		TabItems: Items
-		ItemsHint: Left click: 1 · Right click: full stack
-		Close: Close
 		ItemsGiven: Received Poké Balls, Potions, Revives and Rare Candies
 		BossDowned: "{0} now counts as defeated"
 		BossesReset: All League bosses now count as not defeated
 		BadgesGiven: Received all 8 Gym badges
 		LeagueItemsGiven: Received every challenge item and the League Invitation
+		BadgesReset: All badges, the League run and the Hall of Fame were reset
+		NoBrockDungeon: "This world has no Brock dungeon (older world)"
+		DiaryPagesGiven: "You got {0} diary pages"
+		JournalReset: "Journal reset (the first page comes back next time you enter the world)"
+		BattlesCleared: All battles were ended
 		Boss: {
 			EyeOfCthulhu: The Eye of Cthulhu
 			EvilBoss: The Eater of Worlds / Brain of Cthulhu
@@ -667,11 +1789,6 @@ GUI: {
 			Cultist: The Lunatic Cultist
 			MoonLord: The Moon Lord
 		}
-		BadgesReset: All badges, the League run and the Hall of Fame were reset
-		NoBrockDungeon: "This world has no Brock dungeon (older world)"
-		DiaryPagesGiven: "You got {0} diary pages"
-		JournalReset: "Journal reset (the first page comes back next time you enter the world)"
-		BattlesCleared: All battles were ended
 	}
 
 	Inventory: {
@@ -792,6 +1909,8 @@ GUI: {
 			SpA: Sp. Atk
 			SpD: Sp. Def
 			Spe: Speed
+			Accuracy: Acc.
+			Evasion: Evas.
 		}
 		StatLong: {
 			HP: HP
@@ -937,16 +2056,31 @@ GUI: {
 
 	Pokedex: {
 		NumberPrefix: No.
+		ModeMine: Mine
+		ModeShiny: Shiny
+		ModeWorld: World's
+		FilterShow: Show
+		SeenOnly: Seen, but not obtained yet
+		NoneFound: No Pokémon pass these filters.
+		PageKeys: The Z and X keys turn the page too.
+		SkyMine: "{0}'s sky"
+		SkyShiny: "{0}'s shiny sky"
+		SkyWorld: This world's sky
+		SkyHint: Each Pokémon obtained lights up a star.
+		SkyFull: The whole sky is lit.
+		SkyBack: Back to the sky
+		SectionAbout: About
+		SectionStats: Stats
+		SectionMoves: Moves
+		Male: Male {0}%
+		Female: Female {0}%
 		ShowingRange: Showing {$GUI.Pokedex.NumberPrefix} {0}-{1} ({2})
 		ShowingFiltered: "Showing {0}-{1} of {2}"
 		FilterAll: All
-		FilterType: "Type: {0}"
-		FilterStatus: "Show: {0}"
 		FilterStatus0: All
 		FilterStatus1: Obtained
 		FilterStatus2: Seen only
 		FilterStatus3: Not seen
-		SortBy: "Order: {0}"
 		SortNumber: Number
 		SortName: Name
 		Obtained: Obtained
@@ -961,21 +2095,9 @@ GUI: {
 
 			[c/FFE745:Seen by {0}]
 			'''
-		Completion: "{0}% Completion"
-		PlayerDexFilter: Show {0}'s Pokédex
-		PlayerShinyDexFilter: Show {0}'s Shiny Dex
-		WorldDexFilter: Show World Dex
-		ShinyWorldDexFilter: Show Shiny World Dex
-		Height: Height
-		Weight: Weight
-		Entry: Entry
 		Type: Type
-		Info: Pokédex Data
-		BaseStats: Base Stats
-		Moves: Level-Up Moves
 		SeenHint: Catch this Pokémon to see its abilities, base stats and the moves it learns.
 		NoMoves: It doesn't learn any moves by leveling up.
-		MovesHint: Hover over a move to read what it does.
 		LevelShort: Lv. {0}
 		EvolutionMove: Evo.
 		MoveStats: "Power {0}  ·  Acc. {1}  ·  PP {2}"
@@ -993,17 +2115,13 @@ GUI: {
 			Dynamic: Var.
 		}
 		Abilities: Abilities
-		HiddenAbility: "{0} (hidden)"
 		CatchRate: Catch rate
 		GrowthRate: Growth
 		Gender: Gender
 		Genderless: Genderless
-		GenderRatio: "Male {0}% · Female {1}%"
 		Habitat: Habitat
 		Evolution: Evolution
-		EvolvesInto: "Evolves into {0} at Lv. {1}"
-		EvolvesFrom: "Evolves from {0} at Lv. {1}"
-		NoEvolution: Doesn't evolve by leveling up
+		NoEvolution: Doesn't evolve
 		Total: Total
 		EVYield: EV yield
 		Stats: {
@@ -1047,8 +2165,6 @@ GUI: {
 			Graveyard: Graveyard
 			Night: Night
 		}
-		AnimState: "< {0} >"
-		AnimHint: "Animation: {0}\nLeft click: next  ·  Right click: previous"
 		AnimStates: {
 			Idle: Idle
 			Walk: Walk
@@ -1755,6 +2871,7 @@ Tiles: {
 	MusicBoxWildBattle.MapEntry: Music Box
 	PCWhite.MapEntry: PC
 	PCRed.MapEntry: PC
+	GymMural.MapEntry: "Wall of the Challengers"
 }
 
 Types: {
@@ -1791,6 +2908,59 @@ NPCs: {
 			Locked: You're not ready for a Gym battle yet. Come back once you've defeated the Eye of Cthulhu!
 			Rematch: Back for another round? My Pokémon are always ready to rock!
 			Defeated: I took you for granted. As proof of your victory, here's the Boulder Badge!
+			Again: "Again? Good. Stone never breaks on the first hit. Nor on the second. But one day it breaks."
+			Stranger: "Wait. That badge is mine. I make each one with my own hands, and I remember everyone who earned one. I don't remember you."
+		}
+
+		Talks: {
+			Stranger1: {
+				Ask: "I beat you"
+				Say: "Then it was somewhere else. Or some other time. With the sky the way it is, nothing surprises me anymore. There's only one way for me to know: show me again."
+			}
+			Before1: {
+				Ask: "What about that gate?"
+				Say: "I didn't make it. When I carved this hall it was already there, locked from the inside. One day someone knocked on the other side. It was Onix."
+			}
+			Before2: {
+				Ask: "What about these bones?"
+				Say: "They were here before the mountain. The beast went all the way around and stopped with its tail in its mouth. Whoever taught me to dig used to say that's how you draw time."
+			}
+			Before3: {
+				Ask: "Do you see the sky at night?"
+				Say: "Everyone does. Green and purple, right over the mountain. None of my Pokémon sleep on those nights. Onix just looks up, like someone waiting for a friend to come back."
+			}
+			Before4: {
+				Ask: "The scratched name on the wall?"
+				Say: "I carve the name of everyone who challenges me. I didn't carve that one. It showed up one morning, with a date that hasn't come yet. I scratched it out, and the next day it was there again."
+			}
+			Before5: {
+				Ask: "Doesn't that scare you?"
+				Say: "Less than the dream. It's always the same: someone falls in this arena, and up in the stands someone else laughs until they run out of breath. It's a good laugh."
+			}
+			Before6: {
+				Ask: "Who are they?"
+				Say: "In the dream I know. Then I wake up and the faces are gone. Only the laugh stays."
+			}
+			Before7: {
+				Ask: "And the chest down there?"
+				Say: "It was left with me, with one request: open it only for whoever wins here. They wore a hood and never said a name. Only that someone would think of looking there."
+			}
+			After1: {
+				Ask: "The chest opened"
+				Say: "Then it was meant for you. You know what's strange? Whoever left it didn't say \"if someone wins\". They said \"when\". They spoke of you the way people tell a memory."
+			}
+			After2: {
+				Ask: "And the dream?"
+				Say: "It stopped. The night you won, I slept in. And I woke up missing that laugh. Have you ever missed something that hasn't happened yet?"
+			}
+			After3: {
+				Ask: "I have"
+				Say: "Then you understand. Take good care of whoever laughs with you. A mountain can be carved again. People can't."
+			}
+			After4: {
+				Ask: "Where do I go now?"
+				Say: "To the sea. Misty looks after the gym on the beach, and it was near there that the sky cracked for the first time. Whoever left the chest asked me to tell you: if you see it, don't run."
+			}
 		}
 	}
 
@@ -2268,13 +3438,101 @@ Discoveries: {
 BrockGym: {
 	ChestOnce: "Take what you want: once you take something out, this chest won't open for you again."
 	ChestDone: "You already took what was in this chest."
+	ChestLocked: "Locked. The keyhole is shaped like the Boulder Badge: it only opens for whoever beat Brock in this world."
+	CrackedFloor: "The floor sounds hollow here. A Pokémon that digs, or a really strong one, could open it."
+	FloorBroken: "{0} broke the cracked floor! There is something down there."
 	DungeonSign1: "These walls are older than the Gym. Someone has been through here before you."
 	DungeonSign2: "Three levers. Only one way."
-	Welcome: "{0} is waiting for you on the stage. Talk to him to challenge the Pewter City Gym!"
+	Welcome: "{0} is waiting for you in the arena. Talk to him to challenge the Pewter City Gym!"
 	Sign: Pewter City Gym. Leader: Brock, the rock-solid Pokémon trainer! He uses Rock-type Pokémon: Water and Grass types have the edge. You can challenge him once the Eye of Cthulhu is defeated. Climb down the rope.
 	Announce: "Brock's Gym is in the caverns {0} tiles {1} of spawn. Look for a rocky hill with the fossil of a giant creature and the mouth of a mine, or for the Boulder Badge on the map."
 	MapName: Brock's Gym (Pewter City)
+	Mural: {
+		Name: "Wall of the Challengers"
+		Title: "Wall of the Challengers. Brock carves here the name of everyone who fights in this arena."
+		Won: "{0}. Won."
+		Lost: "{0}. Will be back."
+		Room: "There's room for one more name at the bottom."
+		Scratched: "A name was scratched out, hard. Under it you can still read: lost, the first time. And a date that hasn't come yet."
+		Drawing: "Next to the scratched name, in someone else's hand, there's a drawing of a laughing face."
+	}
 	MapEntrance: Entrance to Brock's Gym
+	Scenes: {
+		Skip: "Hold {0} to skip"
+		Hall1: "This arena was carved inside the mountain, stone by stone."
+		Hall2: "Did you hear that? Someone is behind that gate, and he woke up ready to fight."
+		Hall3: "Show me that you deserve to meet him!"
+		Onix1: "Rest, Geodude. You fought well."
+		Onix2: "Now the mountain itself will fight!"
+		Onix: {
+			Line: "The guardian of the mountain"
+		}
+		Dive: "Onix, from below the ground!"
+		Rain: "Onix, make it rain rocks!"
+		Clash: "Onix, with all the strength of the mountain!"
+		Fell: "Onix... has fallen."
+		Win: "Even the hardest rock gives in to those who never give up. You earned it!"
+		Badge: {
+			Line: "You beat the Pewter Gym!"
+		}
+		Jump: "Jump!"
+		Break: "Break the rocks!"
+		Return: "Send it back!"
+		Push: "Don't back down!"
+		Guides: {
+			Dive: "Press {0} when the ring closes on the key!"
+			Rain: "Press each rock's key when its ring closes!"
+			Return: "The biggest one! Press {0} when the ring closes!"
+			Clash: "Keep pressing {0} until you push Onix back!"
+		}
+		Stakes: {
+			Dive: "If you miss: a third of the HP and the turn"
+			Rain: "Every rock that gets through hurts"
+			Return: "If you miss: almost a third of the HP"
+			Clash: "If you lose: there goes half of the HP"
+			Easy: "Missing takes a bit of HP"
+		}
+		Perfect: "Perfect!"
+		Good: "Good!"
+		Miss: "Missed!"
+		Early: "Too soon!"
+		Keys: {
+			Space: "SPACE"
+			Up: "UP"
+			Down: "DOWN"
+			Left: "LEFT"
+			Right: "RIGHT"
+			LeftShift: "SHIFT"
+			RightShift: "SHIFT"
+			LeftControl: "CTRL"
+			RightControl: "CTRL"
+			LeftAlt: "ALT"
+			RightAlt: "ALT"
+			LeftShoulder: "LB"
+			RightShoulder: "RB"
+			LeftTrigger: "LT"
+			RightTrigger: "RT"
+		}
+	}
+	Moments: {
+		Entrance: {
+			Perfect: "{0} jumped at the right moment and hit Onix on the head! Its armor cracked!"
+			Good: "{0} barely got away!"
+			Miss: "Onix hit {0} hard from below the ground!"
+		}
+		Rain: {
+			Perfect: "{0} broke every rock and sent the biggest one back! Onix's armor cracked!"
+			Good: "{0} sent the giant rock back at Onix!"
+			Miss: "The giant rock came down on {0}!"
+			Rock: "One of the rocks hit {0}!"
+			Rocks: "{1} rocks hit {0}!"
+		}
+		Clash: {
+			Perfect: "{0} won the clash! Onix is stunned!"
+			Good: "{0} won the clash! Onix is stunned!"
+			Miss: "Onix's strength threw {0} far away!"
+		}
+	}
 }
 
 MistyGym: {
@@ -2505,4 +3763,139 @@ NPCs.CenterBlissey: {
 	Chat1: Blissey! ♪ (Blissey hums while tidying the counter.)
 	Chat2: Bliss-ey! (Blissey gives {0} a warm smile.)
 	Chat3: Blissey... (Blissey looks proud of its work at the Center.)
+}
+
+// Short lines of the characters, in balloons (Content/GUI/Balloons/Talk.cs). Hail: when passing by; {0} is the player's name.
+// LastPokemon: {0} is the Pokémon
+NPCs.Brock.Barks: {
+	Hail1: "Watch out for loose rocks!"
+	Hail2: "Only the steady get past here!"
+	Hail3: "The sky lit up again last night."
+	Hail4: "Hear that? Onix is awake today."
+	HailAfter1: "Look who's back!"
+	HailAfter2: "Onix missed you. In his own way."
+	HailAfter3: "I slept well today. No dreams at all."
+	HailStranger1: "That badge... where did it come from?"
+	BattleStart1: "My Pokémon are as hard as rock!"
+	BattleStart2: "Plant your feet. The mountain is going to shake!"
+	LastPokemon: "It's not over yet! {0}, show them your strength!"
+	Recall1: "{0}, come back. You held firm."
+	Recall2: "Rest, {0}. Even stone gets tired."
+	TheirsFell1: "{0} fought like stone. Who's next?"
+	TheirsFell2: "Let {0} rest. I can wait."
+	Victory1: "You need to be more solid. Train and come back!"
+	Victory2: "The mountain isn't going anywhere. Come back whenever you like."
+	FirstVictory: "Strange. I swear I've seen this happen before."
+}
+
+NPCs.Misty.Barks: {
+	Hail1: "The water is great today!"
+	Hail2: "Hey, no running by the pool!"
+	BattleStart: "Come on in, the water's freezing!"
+	LastPokemon: "{0}, it's up to you now!"
+	Recall: "{0}, come back! You swam so well!"
+	Victory: "That wave was mine! Want to try again?"
+}
+
+NPCs.LtSurge.Barks: {
+	Hail1: "Attention, recruit!"
+	BattleStart: "Get ready for a shock, kid!"
+	LastPokemon: "{0}, full power!"
+	Recall: "{0}, fall back! Good work!"
+	Victory: "Short circuit! Come back when you can take the voltage!"
+}
+
+NPCs.Erika.Barks: {
+	Hail1: "Ah... what a lovely afternoon..."
+	BattleStart: "Let's take it easy, shall we?"
+	LastPokemon: "{0}, bloom!"
+	Recall: "{0}, you may rest. So brave..."
+	Victory: "Oh... is it over? I can go back to my nap."
+}
+
+NPCs.Koga.Barks: {
+	Hail1: "A ninja always hears footsteps."
+	BattleStart: "Taste the poison!"
+	LastPokemon: "{0}, out of the shadows!"
+	Recall: "{0}, back into the shadows."
+	Victory: "Fwahaha! You got lost in the mist!"
+}
+
+NPCs.Sabrina.Barks: {
+	Hail1: "I knew you would come right now."
+	BattleStart: "I've already seen how this ends."
+	LastPokemon: "{0}, open your mind."
+	Recall: "{0}, return. I saw this, too."
+	Victory: "It went just as I saw it."
+}
+
+NPCs.Blaine.Barks: {
+	Hail1: "Warm in here, isn't it?"
+	BattleStart: "Time to heat things up!"
+	LastPokemon: "{0}, burn it all!"
+	Recall: "{0}, go cool off. Leave it to me!"
+	Victory: "Hah! Burned to ashes!"
+}
+
+NPCs.Giovanni.Barks: {
+	Hail1: "Speak quickly. My time is expensive."
+	BattleStart: "Don't waste my time."
+	LastPokemon: "{0}, finish this."
+	Recall: "{0}, return. We will discuss this later."
+	Victory: "As expected."
+}
+
+NPCs.Lorelei.Barks: {
+	Hail1: "Welcome to the Pokémon League."
+	BattleStart: "It's about to get cold in here."
+	LastPokemon: "{0}, freeze everything!"
+	Recall: "{0}, return. Even ice melts."
+	Victory: "You froze at the wrong moment."
+}
+
+NPCs.Bruno.Barks: {
+	Hail1: "Hoo hah!"
+	BattleStart: "Show me the strength of your blows!"
+	LastPokemon: "{0}, give it all! Hoo hah!"
+	Recall: "{0}, return! What a fight!"
+	Victory: "Train your body and your mind some more!"
+}
+
+NPCs.Agatha.Barks: {
+	Hail1: "Come closer, child..."
+	BattleStart: "Beware of the shadows, child!"
+	LastPokemon: "{0}, haunt them all!"
+	Recall: "{0}, back to your dark little corner."
+	Victory: "Oh ho! You still have a long way to go, child."
+}
+
+NPCs.Lance.Barks: {
+	Hail1: "Do you hear their wings?"
+	BattleStart: "Face the fury of the dragons!"
+	LastPokemon: "{0}, fly higher!"
+	Recall: "{0}, fold your wings. It was an honor."
+	Victory: "Not everyone was born to fly."
+}
+
+NPCs.Blue.Barks: {
+	Hail1: "Well, look who it is!"
+	BattleStart: "I'm the best in the world!"
+	LastPokemon: "{0}, don't you embarrass me!"
+	Recall: "{0}, return! Fine, that was luck."
+	Victory: "Heh! I'm still the Champion!"
+}
+
+NPCs.NurseJoy.Barks: {
+	Hail1: "Welcome to the Pokémon Center!"
+	Hail2: "Are your Pokémon tired?"
+	Hail3: "Good to see you again, {0}!"
+}
+
+NPCs.PokemartClerk.Barks: {
+	Hail1: "Brand new Poké Balls, come and see!"
+	Hail2: "Going on a trip? Take some Potions!"
+}
+
+NPCs.ProfessorOak.Barks: {
+	Hail1: "Hey, {0}! Wait a moment!"
 }

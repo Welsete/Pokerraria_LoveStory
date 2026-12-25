@@ -108,9 +108,15 @@ public sealed class BattleField
                     }
                 }
 
-                // Disable ends when the Pokémon leaves the field
+                // Disable ends when the Pokémon leaves the field, and so does whatever else was only on it
                 if (switchedIn.Side != null)
-                    switchedIn.Side.ActivePokemon.DisabledMove = 0;
+                {
+                    ref var gone = ref switchedIn.Side.ActivePokemon;
+                    gone.DisabledMove = 0;
+                    gone.Volatiles?.Clear();
+                    (gone.Confused, gone.Seeded) = (false, false);
+                }
+
                 // Stat stages stay with the Pokémon only while it's on the field
                 if (switchedIn.Side.ActivePokemon.Data is { } left && left != switchedIn.Data)
                     left.StatStages = default;
@@ -155,9 +161,10 @@ public sealed class BattleField
                     var pair = r.ReadPokemonIDs();
                     ref var src = ref GetMon(pair.Source);
                     ref var tgt = ref GetMon(pair.Target);
-                    HoldBoosts(show, tgt.Data);
-                    tgt.PackedStats = src.PackedStats;
-                    QueueBoosts(show, tgt.Data);
+                    // The first one is the one that copies (Psych Up)
+                    HoldBoosts(show, src.Data);
+                    src.PackedStats = tgt.PackedStats;
+                    QueueBoosts(show, src.Data);
                 }
                 else
                 {
@@ -232,6 +239,7 @@ public sealed class BattleField
                     mon.Volatiles.Add(vol);
                 else
                     mon.Volatiles.Remove(vol);
+                (mon.Confused, mon.Seeded) = (mon.Volatiles.Contains(VolatileEffect.Confusion), mon.Volatiles.Contains(VolatileEffect.LeechSeed));
                 // Disable blocks the last move the Pokémon used
                 if (vol == VolatileEffect.Disable)
                 {

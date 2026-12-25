@@ -151,12 +151,16 @@ public class GymBuildingsPass(string name, float loadWeight) : GenPass(name, loa
     private static bool TryBuild(int width, Style style, int pedestalType, int? avoidX, out Point pedestal)
     {
         pedestal = Point.Zero;
+        const int random = 400;
         var maxOffset = Math.Max(MinDistanceFromSpawn + 50, Main.maxTilesX / 3);
-        for (var attempt = 0; attempt < 400; attempt++)
+        for (var attempt = 0; attempt < random + 2 * (maxOffset - MinDistanceFromSpawn); attempt++)
         {
-            // Not too far from spawn so players come across them, on a random side
-            var offset = WorldGen.genRand.Next(MinDistanceFromSpawn, maxOffset);
-            var left = Main.spawnTileX + (WorldGen.genRand.NextBool() ? offset : -offset - width);
+            // Not too far from spawn so players come across them, on a random side. In hilly worlds there are few places that
+            // are flat enough: after a while each one is looked at, from the closest on
+            var scan = attempt - random;
+            var offset = scan < 0 ? WorldGen.genRand.Next(MinDistanceFromSpawn, maxOffset) : MinDistanceFromSpawn + scan / 2;
+            var right = scan < 0 ? WorldGen.genRand.NextBool() : scan % 2 == 0;
+            var left = Main.spawnTileX + (right ? offset : -offset - width);
             if (avoidX is { } other && Math.Abs(left + width / 2 - other) < MinDistanceBetween)
                 continue;
 

@@ -24,6 +24,88 @@ houver). Perguntas ainda sem resposta ficam no fim.
 - 2026-11-03 · Os Ginásios do Brock e da Misty ganham masmorras curtas (3 ou 4 salas) antes do líder, cada uma com uma página do diário. Brock: só uma alavanca abre, as outras soltam pedras. Misty: comportas que mudam o nível da água.
 - 2026-11-04 · Masmorras obrigatórias (entre a entrada e o líder), alavanca certa sem pista, construídas pelo Claude em código com inspiração nos dois mapas. Baú: página, pedra de evolução aleatória, Ultra Balls, Potions e Repelente.
 
+### Revisão do projeto (2026-12-23)
+
+- 2026-12-23 · O segredo da história fica onde está, nos arquivos do repositório público.
+- 2026-12-23 · O Claude faz o resto das sugestões da revisão: batalha mais ágil, clima do mundo na luta, rachadura no céu, ecos do vulto, Pokémon parceiro abrindo atalho e o teste de vídeo dentro do jogo.
+
+Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no teste:
+
+- Velocidade normal da batalha em pouco mais da metade do tempo de antes, com as opções Tranquila e Rápida.
+- O clima do mundo dura a batalha inteira; um golpe de clima só cobre por alguns turnos.
+- A rachadura abre na primeira noite limpa depois da página da Misty e volta em 1 a cada 5 noites.
+- Três ecos, cada um visto uma vez por personagem: baú do Brock, praia da Misty e a primeira noite. Sem rosto e sem fala.
+- Ajuda do parceiro em masmorra é sempre extra (atalho ou prêmio), nunca obrigatória.
+- Numeração: a 0.6.0 é o que já está pronto e o capítulo 1 completo passa para a 0.7.0.
+
+### Visual da batalha (2026-12-23)
+
+- 2026-12-23 · O ritmo novo da batalha está aprovado.
+- 2026-12-23 · A tela da luta estava básica: o Welsete quer a cara do projeto, com mais efeitos e animações.
+- 2026-12-23 · A rachadura no céu fica na frente das montanhas.
+
+Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no teste:
+
+- Azul da noite, aurora, latão e o coração da LoveStory, só na batalha. As outras telas ficam como estão (em novembro um tema para todas elas foi desfeito).
+- Toda luta começa com o mundo rachando e vira noite de aurora enquanto dura, só para quem luta. Com sol forte na batalha o dia fica. Tem opção para desligar.
+- A câmera chega perto (4x em 1440p, 3x em 1080p) e se afasta sozinha se os dois Pokémon estiverem longe. No salão do Ginásio do Brock é 3x e 2x, para o cenário 3D aparecer.
+- A abertura e os efeitos não seguram o turno: o tempo de cada passo continua sendo o do `BattlePlayback`.
+- Capturar no meio da luta ganha a mesma faixa de vencer.
+
+### Mundo vivo e efeitos fortes (2026-12-24)
+
+- 2026-12-23 · Referência do Welsete: três vídeos do mod Lunar Veil. Ele quer o mundo cheio de elementos, efeitos que chegam a distorcer o fundo e diálogo com NPC em balão.
+
+Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no teste:
+
+- Tudo feito do zero. Mod abandonado continua tendo dono: dele só vem a ideia, nunca arte ou código.
+- A tela só entorta em momentos grandes (abertura da luta, golpe forte, evolução, captura, rachadura) e nunca com Movimento Reduzido ligado.
+- Os balões são só dos personagens do mod. Os NPCs do Terraria continuam com a janela deles.
+- As frases curtas dos personagens (cumprimento, começo e fim da luta) foram escritas pelo Claude e estão em `NPCs.<Nome>.Barks`, para o Welsete trocar à vontade.
+- Os Pokémon do céu e da água são só cenário: não dá para lutar nem capturar.
+- Lendários passam ao longe muito raramente, cada um no seu clima: Articuno na neve, Zapdos na chuva, Moltres no deserto ou no fim da tarde, Mew em noite de lua cheia.
+
+### Ginásio do Brock (2026-12-24)
+
+- 2026-12-24 · O Welsete quer os ginásios mais emocionantes, começando pelo do Brock: apertar a tecla na hora certa, efeitos do Onix, cena de cinema e um ginásio diferente, coisa nunca vista no Terraria.
+
+Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no teste:
+
+- A ideia do lugar é "a montanha viva": uma arena escavada na pedra, com arquibancada cheia de Pokémon de Pedra e Terra e um portão no fundo. O Onix mora atrás do portão.
+- O fundo em 3D é só imagem. O chão, as paredes de verdade e a masmorra continuam sendo blocos do Terraria, então nada muda no multiplayer nem nos mundos salvos.
+- Onix, Brock e a plateia são sempre os sprites que o mod já tem, dentro do cenário 3D. Nada deles é modelado ou redesenhado.
+- São quatro momentos: a entrada do Onix quando o Geodude cai (pular), a chuva de pedras com 60% de vida (setas) e o choque de frente com 30% (apertar sem parar), e a vitória. O Onix não desce de 60% nem de 30% antes do momento dele, para a luta sempre ter os três.
+- Acertar tira de 6% a 12% da vida do Onix e racha a Defesa dele, e ganhar o choque faz ele perder um turno. Errar tira de 12% a 17% da vida do Pokémon do jogador, e nunca o derruba.
+- Na primeira vez as cenas são completas (com a apresentação e a insígnia). Na revanche são curtas. Segurar o pulo passa as que são só para assistir.
+- Existe um modo automático e um fácil, para ninguém ficar preso no ginásio por causa das teclas.
+- O salão novo é maior e plano (96x40 por dentro), com uma galeria baixa na chegada, para o salão se abrir de repente. O antigo continua valendo: o cenário se ajusta ao tamanho dele.
+
+### Cenas da história (2026-12-24)
+
+- 2026-12-24 · Ideia do Welsete: fazer as cenas da história no Blender, com cara de animação. Entre o visual liso e o pixel art, ele escolheu o liso.
+
+### Lista de testes do Brock e da Pokédex (2026-12-24)
+
+- 2026-12-24 · A cena do Onix, a luta e o salão em 3D do Brock estão aprovados: não mexer. O que mudou foi a estrutura de blocos em volta e as falas.
+- 2026-12-24 · Os eventos de tecla têm que ser bem punitivos.
+- 2026-12-24 · Arrumar o que já existe antes de começar coisas novas.
+- 2026-12-24 · A Pokédex tem que ter a cara do projeto.
+- 2026-12-24 · No quadro do Prólogo no Blender só a mão estava errada; o resto está aprovado.
+
+Escolhas do Claude nessa versão, que valem se o Welsete gostar no teste:
+
+- Errar a tecla custa 35% da vida (e o turno) no pulo, 8% por pedra e 30% na pedra grande na chuva, e 50% no choque. Pode derrubar o Pokémon. No modo Fácil custa metade e nunca derruba.
+- A luta acontece em uma quadra reta feita do chão do bioma, que só existe enquanto ela dura. No Ginásio do Brock vale o chão da arena. Em 25/12 o Welsete achou o cenário das lutas pequeno: a quadra dobrou de tamanho, ficou mais funda (vista um pouco de cima, com o lugar de cada treinador marcado) e a câmera chegou mais perto.
+- Esqueleto em volta do ginásio: é de um bicho antigo qualquer, que não existe em jogo nenhum. A galeria de entrada é a boca e a ponta da cauda termina nela, uma pista pequena sobre o tempo dar a volta.
+- Mundo antigo não muda sozinho: o quadro novo só entra pelo botão "Reformar o salão" do F8, no mesmo lugar, sem tocar na masmorra, no baú nem na entrada.
+- Vencer e perder do líder contam por mundo; a insígnia continua sendo do personagem. Por isso as cenas completas e o baú valem de novo em cada mundo.
+- A rachadura no céu também é de cada mundo.
+- As falas do Brock ficam em `NPCs.Brock` (`Dialogue`, `Talks` e `Barks`), para o Welsete trocar à vontade. As que tocam na história seguem `PLOT_TWIST.md`.
+- Bola que falha fora da luta: o selvagem foge em 12% a 32% das vezes (os rápidos mais) e parte para cima em 20% a 42% (os fortes mais). Shiny nunca foge.
+- Na Pokédex cada Pokémon obtido acende uma estrela, e todos juntos formam um coração. As três abas "???" saíram porque não faziam nada; no lugar delas ficaram a do jogador, a shiny e a do mundo, que antes se escondiam em um botão só.
+- "Obedecer sempre" é um interruptor do painel de testes. No jogo normal a regra das insígnias continua valendo.
+- Cada música tem um ponto certo de volta (`seam`), achado com `tools/music/seam`. Mudou a música, tem que rodar de novo: em alguns pontos o leitor do jogo trava.
+
 ## Em aberto
 
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?

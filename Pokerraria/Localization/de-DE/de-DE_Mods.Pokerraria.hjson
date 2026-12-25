@@ -376,14 +376,6 @@ GUI: {
 
 			[c/FFE745:Gesehen durch {0}]
 			'''
-		Completion: "{0}% vervollständigt"
-		PlayerDexFilter: Zeige {0}'s Pokédex
-		PlayerShinyDexFilter: Zeige {0}'s Schillernden Dex
-		WorldDexFilter: Zeige Welt-Dex
-		ShinyWorldDexFilter: Zeige Schillernden Welt-Dex
-		Height: Größe
-		Weight: Gewicht
-		Entry: Eintrag
 	}
 
 	TurnBased: {

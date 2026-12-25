@@ -24,8 +24,7 @@ public sealed class BattleLogUI : SmartUIState
 
     private static bool _open;
 
-    private UIPanel _window;
-    private UITextPanel<LocalizedText> _openButton;
+    private NightPanel _window;
     private UIList _list;
     private UIText _title;
     private int _shownVersion = -1;
@@ -34,7 +33,14 @@ public sealed class BattleLogUI : SmartUIState
 
     private static LocalizedText Label(string key) => Language.GetText("Mods.Pokerraria.GUI.BattleLog." + key);
 
-    public override bool Visible => _open || TestBattleUI.Instance is { Visible: true };
+    public override bool Visible => _open;
+
+    public static bool IsOpen => _open;
+
+    /// <summary>
+    ///     Whether the window is open under the mouse (interface coordinates), so clicks there are only for it.
+    /// </summary>
+    public static bool Covers(Vector2 mouse) => _open && UILoader.GetUIState<BattleLogUI>()?._window.ContainsPoint(mouse) == true;
 
     public static void Toggle()
     {
@@ -47,20 +53,8 @@ public sealed class BattleLogUI : SmartUIState
 
     public override void OnInitialize()
     {
-        // Small button to open the window during battles, in the empty corner next to the battle menu
-        _openButton = new UITextPanel<LocalizedText>(Label("OpenButton"), 0.85f)
-        {
-            HAlign = 1f,
-            VAlign = 0.9f
-        };
-        _openButton.Left.Pixels = -24f;
-        _openButton.OnLeftClick += (_, _) => Toggle();
-        AddHover(_openButton);
-
-        _window = new UIPanel
-        {
-            BackgroundColor = new Color(33, 43, 79) * 0.95f
-        };
+        // The button that opens it during battles is drawn along with the battle's box (see TestBattleUI)
+        _window = new NightPanel();
         _window.Width.Pixels = WindowWidth;
         _window.Height.Pixels = WindowHeight;
         _window.HAlign = 1f;
@@ -69,12 +63,17 @@ public sealed class BattleLogUI : SmartUIState
         _window.OnLeftMouseDown += StartDrag;
         _window.OnLeftMouseUp += (_, _) => _dragging = false;
 
-        _title = new UIText(Label("Title"), 0.9f);
+        _title = new UIText(Label("Title"), 0.95f)
+        {
+            TextColor = BattlePaint.GoldLight
+        };
         _window.Append(_title);
 
         var close = new UITextPanel<string>("X", 0.8f)
         {
-            HAlign = 1f
+            HAlign = 1f,
+            BackgroundColor = ButtonColor,
+            BorderColor = BattlePaint.BrassDark
         };
         close.Width.Pixels = 28f;
         close.Height.Pixels = 26f;
@@ -118,10 +117,12 @@ public sealed class BattleLogUI : SmartUIState
         _window.Append(scrollbar);
     }
 
+    private static readonly Color ButtonColor = new(40, 44, 100);
+
     private static void AddHover(UIPanel panel)
     {
-        panel.OnMouseOver += (_, el) => ((UIPanel)el).BackgroundColor = new Color(73, 94, 171);
-        panel.OnMouseOut += (_, el) => ((UIPanel)el).BackgroundColor = new Color(63, 82, 151) * 0.7f;
+        panel.OnMouseOver += (_, el) => ((UIPanel)el).BorderColor = BattlePaint.Gold;
+        panel.OnMouseOut += (_, el) => ((UIPanel)el).BorderColor = BattlePaint.BrassDark;
         panel.OnLeftClick += (_, _) => SoundEngine.PlaySound(SoundID.MenuTick);
     }
 
@@ -137,8 +138,6 @@ public sealed class BattleLogUI : SmartUIState
 
     public override void SafeUpdate(GameTime gameTime)
     {
-        var inBattle = TestBattleUI.Instance is { Visible: true };
-        Show(_openButton, inBattle && !_open);
         Show(_window, _open);
 
         if (_open)
@@ -157,9 +156,6 @@ public sealed class BattleLogUI : SmartUIState
             if (_window.ContainsPoint(Main.MouseScreen))
                 Main.LocalPlayer.mouseInterface = true;
         }
-
-        if (_openButton.Parent != null && _openButton.ContainsPoint(Main.MouseScreen))
-            Main.LocalPlayer.mouseInterface = true;
     }
 
     private void Show(UIElement element, bool show)
@@ -197,6 +193,22 @@ public sealed class BattleLogUI : SmartUIState
         // Keep the newest line in view
         _list.Recalculate();
         _list.ViewPosition = _list.GetTotalHeight();
+    }
+}
+
+/// <summary>
+///     A window in the look of the battle's box: night sky in a brass trim.
+/// </summary>
+public sealed class NightPanel : UIPanel
+{
+    protected override void DrawSelf(SpriteBatch spriteBatch)
+    {
+        // In real screen pixels, wherever the interface scale puts it
+        var box = GetDimensions();
+        var (scale, s) = (Main.UIScale, Math.Max(1, BattleLook.Scale - 1));
+        var from = (box.Position() * scale).ToPoint();
+        BattleLook.Paint(spriteBatch, batch => BattlePaint.Panel(new Canvas(batch, from.X, from.Y, s), (int)(box.Width * scale / s),
+            (int)(box.Height * scale / s), BattleLook.Time, 0.45f, 21, true));
     }
 }
 
@@ -254,6 +266,8 @@ public sealed class PokemonCard(LocalizedText title, Func<PokemonData> source) :
 
     protected override void DrawSelf(SpriteBatch spriteBatch)
     {
+        BackgroundColor = BattlePaint.NightLow * 0.75f;
+        BorderColor = BattlePaint.BrassDark;
         base.DrawSelf(spriteBatch);
 
         var dims = GetInnerDimensions();
@@ -285,9 +299,10 @@ public sealed class PokemonCard(LocalizedText title, Func<PokemonData> source) :
         var types = mon.Schema.Types.Select(t => Colored(t.GetHexColor(), Language.GetTextValue($"Mods.Pokerraria.Types.{t}")));
         yield return string.Join(" / ", types);
 
-        var ratio = mon.MaxHP == 0 ? 0f : hp / (float)mon.MaxHP;
+        var maxHP = BattlePlayback.ShownMaxHP(mon);
+        var ratio = maxHP == 0 ? 0f : hp / (float)maxHP;
         var hpColor = ratio > 0.5f ? "6ee06e" : ratio > 0.2f ? "f0d050" : "f05050";
-        yield return Colored(hpColor, Text("HP", hp, mon.MaxHP));
+        yield return Colored(hpColor, Text("HP", hp, maxHP));
 
         var statusKey = "Mods.Pokerraria.GUI.BattleLog.Status." + shownStatus;
         var status = hp == 0 ? Text("Status.Fnt") :
@@ -296,12 +311,12 @@ public sealed class PokemonCard(LocalizedText title, Func<PokemonData> source) :
         yield return Text("StatusLabel", statusHex == null ? status : Colored(statusHex, status));
 
         var changes = new List<string>();
-        foreach (var stat in new[] { StatID.Atk, StatID.Def, StatID.SpA, StatID.SpD, StatID.Spe })
+        foreach (var stat in new[] { StatID.Atk, StatID.Def, StatID.SpA, StatID.SpD, StatID.Spe, StatStages.Accuracy, StatStages.Evasion })
         {
-            var stage = mon.StatStages[stat];
+            var stage = BattlePlayback.ShownBoosts(mon)[stat];
             if (stage == 0)
                 continue;
-            var name = Text("ShortStats." + stat);
+            var name = Text("ShortStats." + StatStages.NameOf(stat));
             changes.Add(Colored(stage > 0 ? "6ee06e" : "f05050", $"{name} {stage:+0;-0}"));
         }
 

@@ -21,6 +21,7 @@ public sealed class OldFont
     public static OldFont Title => _title ??= new OldFont("OldFontTitle");
 
     private readonly Asset<Texture2D> _sheet;
+    private Texture2D _big;
     private readonly Dictionary<char, Glyph> _glyphs = [];
 
     public int LineHeight { get; }
@@ -93,6 +94,50 @@ public sealed class OldFont
                 continue;
             spriteBatch.Draw(_sheet.Value, new Vector2(x + g.Offset.X, position.Y + g.Offset.Y).Floor(), g.Source, color);
             x += g.Advance;
+        }
+    }
+
+    // The sheet with the soft edges of its letters as the game blends them, so many of them can go over each other (the
+    // thick letters of the scenes) without their edges adding up to white
+    private Texture2D Big
+    {
+        get
+        {
+            if (_big is { IsDisposed: false })
+                return _big;
+            var sheet = _sheet.Value;
+            var pixels = new Color[sheet.Width * sheet.Height];
+            sheet.GetData(pixels);
+            for (var i = 0; i < pixels.Length; i++)
+                pixels[i] = Color.FromNonPremultiplied(pixels[i].R, pixels[i].G, pixels[i].B, pixels[i].A);
+            _big = new Texture2D(sheet.GraphicsDevice, sheet.Width, sheet.Height);
+            _big.SetData(pixels);
+            return _big;
+        }
+    }
+
+    /// <summary>
+    ///     Lets go of what was made here (the sheets themselves go away with the mod).
+    /// </summary>
+    public static void Forget()
+    {
+        var big = _title?._big;
+        (_text, _title) = (null, null);
+        if (big != null)
+            Main.QueueMainThreadAction(big.Dispose);
+    }
+
+    /// <summary>
+    ///     Draws it enlarged, for the big titles of a battle.
+    /// </summary>
+    public void DrawBig(SpriteBatch spriteBatch, string s, Vector2 position, Color color, float scale)
+    {
+        foreach (var c in s)
+        {
+            if (Get(c) is not { } g)
+                continue;
+            spriteBatch.Draw(Big, (position + g.Offset * scale).Floor(), g.Source, color, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+            position.X += g.Advance * scale;
         }
     }
 }

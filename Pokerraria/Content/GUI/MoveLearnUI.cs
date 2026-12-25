@@ -1,4 +1,5 @@
 ﻿using Pokerraria.Core.Loaders.UILoading;
+using Pokerraria.Content.GUI.Common;
 using Pokerraria.ID;
 using Terraria.Audio;
 using Terraria.GameContent.UI.Elements;
@@ -43,8 +44,7 @@ public sealed class MoveLearnUI : SmartUIState
         return Language.GetTextValue($"Mods.Pokerraria.Types.{schema.Type}") + "  ·  " +
                Language.GetTextValue($"Mods.Pokerraria.Battle.MoveInfo.{schema.Category}") + "  ·  " +
                Language.GetTextValue("Mods.Pokerraria.Battle.MoveInfo.Stats",
-                   schema.Power is > 1 ? schema.Power.ToString() : "—",
-                   schema.Accuracy is { } acc and <= 100 ? acc.ToString() : "—",
+                   MoveTooltip.Power(schema), MoveTooltip.Accuracy(schema),
                    pp ?? schema.PP, schema.PP);
     }
 

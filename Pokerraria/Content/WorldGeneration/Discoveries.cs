@@ -29,6 +29,12 @@ public class DiscoveryPlayer : ModPlayer
     }
 
     /// <summary>
+    ///     The ids of the worlds where this character found the given place.
+    /// </summary>
+    internal IEnumerable<string> WorldsWith(string place)
+        => _found.Where(entry => entry.EndsWith("|" + place)).Select(entry => entry[..^(place.Length + 1)]);
+
+    /// <summary>
     ///     The places to find and their tiles.
     /// </summary>
     private static IEnumerable<(string Place, Rectangle Area)> Places()

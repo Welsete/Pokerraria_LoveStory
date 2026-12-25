@@ -1,4 +1,5 @@
 using Pokerraria.Content.Items;
+using Pokerraria.Content.NPCs.Trainers;
 using Terraria.ModLoader.IO;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -141,6 +142,9 @@ public static class BrockDungeon
                     Pillar(room.From + 13, 1, f, 7, TileID.Obsidian);
                     RopeDown(room.From + 4, f, f + 3);
                     break;
+                case Kind.Boulders:
+                    Cellar(room, f);
+                    break;
                 case Kind.Well:
                     Well(room, f);
                     break;
@@ -207,6 +211,110 @@ public static class BrockDungeon
     {
         for (var y = fromY; y <= toY; y++)
             Rope(x, y);
+    }
+
+    // The cracked floor in the boulder corridor: how far into the room it starts and how wide it is
+    private const int CrackAt = 15;
+    private const int CrackWidth = 3;
+    private const int CellarDepth = 10;
+
+    /// <summary>
+    ///     A small cellar under the boulder corridor, closed by a patch of cracked floor (rough stone in the bricks) that
+    ///     only a partner Pokémon can break (see <see cref="BrockDungeonCellar" />). It's a treat, never on the way: the
+    ///     dungeon has to be finished, and not every team has a Pokémon for it.
+    /// </summary>
+    private static void Cellar(RoomSpan room, int f)
+    {
+        int crack = room.From + CrackAt, from = room.From + 8, to = room.From + 21;
+        for (var x = from; x <= to; x++)
+        {
+            for (var y = f + 4; y < f + CellarDepth; y++)
+            {
+                var tile = Main.tile[x, y];
+                tile.ClearTile();
+                tile.WallType = x == from || x == to ? WallID.RocksUnsafe1 : WallID.StoneSlab;
+            }
+
+            Block(x, f + CellarDepth, TileID.GrayBrick);
+        }
+
+        for (var x = crack; x < crack + CrackWidth; x++)
+        {
+            Block(x, f, TileID.Stone);
+            for (var y = f + 1; y < f + 4; y++)
+            {
+                var tile = Main.tile[x, y];
+                tile.ClearTile();
+                tile.WallType = WallID.RocksUnsafe1;
+            }
+        }
+
+        RopeDown(crack + CrackWidth - 1, f + 1, f + CellarDepth - 1);
+        WorldGen.PlaceTile(from + 6, f + CellarDepth - 4, TileID.Torches, true, true);
+
+        var index = WorldGen.PlaceChest(from + 2, f + CellarDepth - 1);
+        if (index < 0)
+            return;
+        var loot = new (int Type, int Stack)[]
+        {
+            (ModContent.ItemType<QuickClaw>(), 1),
+            (ModContent.ItemType<SoftSand>(), 1),
+            (ModContent.ItemType<BlackBelt>(), 1),
+            (ModContent.ItemType<RareCandy>(), 2),
+            (ModContent.ItemType<ExpCandyM>(), 2),
+            (ModContent.ItemType<SitrusBerry>(), 2),
+            (ModContent.ItemType<Nugget>(), 1),
+            (ItemID.SpelunkerPotion, 2)
+        };
+        Fill(Main.chest[index], loot);
+    }
+
+    /// <summary>
+    ///     Puts these items in an empty chest, a slot for each: of those that don't stack (held items) there's only one.
+    /// </summary>
+    private static void Fill(Chest chest, IEnumerable<(int Type, int Stack)> loot)
+    {
+        var slot = 0;
+        foreach (var (type, stack) in loot)
+        {
+            if (type <= ItemID.None || slot >= chest.item.Length)
+                continue;
+            var item = chest.item[slot++];
+            item.SetDefaults(type);
+            item.stack = Math.Min(stack, item.maxStack);
+        }
+    }
+
+    /// <summary>
+    ///     The middle tile of the cracked floor over the cellar (see <see cref="Cellar" />).
+    /// </summary>
+    public static Point CrackedFloor(int shaftX, int floorY)
+    {
+        var room = Rooms(shaftX, floorY).First(r => r.Kind == Kind.Boulders);
+        return new Point(room.From + CrackAt + CrackWidth / 2, floorY);
+    }
+
+    /// <summary>
+    ///     Breaks the cracked floor open for good. The rope goes up to the corridor's floor, to climb back out.
+    /// </summary>
+    public static void BreakFloor(Point middle)
+    {
+        var bypass = ProtectedAreas.Bypass;
+        ProtectedAreas.Bypass = true;
+        try
+        {
+            for (var x = middle.X - 1; x <= middle.X + 1; x++)
+                WorldGen.KillTile(x, middle.Y, noItem: true);
+            Rope(middle.X + 1, middle.Y);
+            WorldGen.SquareTileFrame(middle.X + 1, middle.Y);
+        }
+        finally
+        {
+            ProtectedAreas.Bypass = bypass;
+        }
+
+        if (Main.netMode == NetmodeID.Server)
+            NetMessage.SendTileSquare(-1, middle.X - 2, middle.Y - 1, 5, 3);
     }
 
     /// <summary>
@@ -728,8 +836,8 @@ public static class BrockDungeon
     }
 
     /// <summary>
-    ///     The chest at the end, a generous one: the diary page, supplies and held items for the fight with Brock,
-    ///     treasure to sell and things for the way.
+    ///     The chest at the end, next to the arena: the leader's own. It only opens for those who beat him (see
+    ///     <see cref="BrockDungeonChestTrap" />).
     /// </summary>
     private static void Chest(int x, int f)
     {
@@ -753,40 +861,29 @@ public static class BrockDungeon
             .Where(i => i is not LinkingCord)
             .Select(i => i.Type)
             .ToArray();
+        var stone = stones.Length > 0 ? Main.rand.Next(stones.Length) : 0;
         var loot = new List<(int Type, int Stack)>
         {
             (ModContent.ItemType<DiaryPageBrock>(), 1),
-            (stones.Length > 0 ? stones[WorldGen.genRand.Next(stones.Length)] : ItemID.None, 1),
-            (ModContent.ItemType<Items.PokeBalls.UltraBallItem>(), 5),
-            (ModContent.ItemType<Potion>(), 3),
-            (ModContent.ItemType<Repel>(), 2),
-            // For the fight with Brock right after
+            // Two different ones
+            (stones.Length > 0 ? stones[stone] : ItemID.None, 1),
+            (stones.Length > 1 ? stones[(stone + 1 + Main.rand.Next(stones.Length - 1)) % stones.Length] : ItemID.None, 1),
             (ModContent.ItemType<HardStone>(), 1),
             (ModContent.ItemType<FocusSash>(), 1),
+            (ModContent.ItemType<Items.PokeBalls.UltraBallItem>(), 8),
+            (ModContent.ItemType<RareCandy>(), 3),
+            (ModContent.ItemType<ExpCandyM>(), 4),
+            (ModContent.ItemType<SuperPotion>(), 4),
             (ModContent.ItemType<Revive>(), 2),
-            (ModContent.ItemType<RareCandy>(), 2),
-            (ModContent.ItemType<ExpCandyS>(), 3),
-            (ModContent.ItemType<ExpCandyM>(), 2),
-            (ModContent.ItemType<OranBerry>(), 3),
-            (ModContent.ItemType<SitrusBerry>(), 2),
             // Treasure to sell
             (ModContent.ItemType<Nugget>(), 2),
-            (ModContent.ItemType<RelicCopper>(), 1),
-            // For whoever made it through the lava and the pits
-            (ItemID.HealingPotion, 5),
-            (ItemID.ObsidianSkinPotion, 3),
-            (ItemID.Compass, 1),
-            (ItemID.Rope, 100)
+            (ModContent.ItemType<RelicSilver>(), 1),
+            // For the next mountains
+            (ItemID.SpelunkerPotion, 3),
+            (ItemID.MiningPotion, 3),
+            (ItemID.HealingPotion, 5)
         };
-        var slot = 0;
-        foreach (var (type, stack) in loot)
-        {
-            if (type <= ItemID.None)
-                continue;
-            chest.item[slot].SetDefaults(type);
-            chest.item[slot].stack = Math.Clamp(stack, 1, chest.item[slot].maxStack);
-            slot++;
-        }
+        Fill(chest, loot);
 
         if (Main.netMode != NetmodeID.MultiplayerClient)
             return;
@@ -909,10 +1006,11 @@ public class BrockDungeonDarts : ModSystem
 }
 
 /// <summary>
-///     The chest at the end of Brock's dungeon gives its loot once per player and world. Opening it brings boulders down
-///     from the dark ceiling and, if someone else already emptied it, fills it with the loot again. It only counts as
-///     used once the player takes something out: dying to the trap before taking anything doesn't lose the loot. After
-///     that it stays shut for that player, so nobody piles up items.
+///     The chest at the end of Brock's dungeon is his: it only opens for whoever beat him in that world, and gives its loot
+///     once per player and world. Opening it brings boulders down from the dark ceiling and, if someone else already
+///     emptied it, fills it with the loot again. It only counts as used once the player takes something out: dying to the
+///     trap before taking anything doesn't lose the loot. After that it stays shut for that player, so nobody piles up
+///     items.
 /// </summary>
 public class BrockDungeonChestTrap : ModPlayer
 {
@@ -924,6 +1022,27 @@ public class BrockDungeonChestTrap : ModPlayer
     private static string World => Main.ActiveWorldFileData?.UniqueId.ToString() ?? "";
 
     private static int Count(Chest chest) => chest.item.Sum(i => i.IsAir ? 0 : i.stack);
+
+    /// <summary>
+    ///     Whether this player already took what's in it, in this world.
+    /// </summary>
+    internal bool Took => _opened.Contains(World);
+
+    /// <summary>
+    ///     Whether it would open for this player.
+    /// </summary>
+    internal bool Opens => !Took && Player.GetModPlayer<GymPlayer>().HasWonHere(nameof(Brock));
+
+    // It doesn't open, and says why
+    private void Shut(string why)
+    {
+        Player.chest = -1;
+        _lastChest = -1;
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+            NetMessage.SendData(MessageID.SyncPlayerChestIndex, -1, -1, null, Player.whoAmI, -1);
+        SoundEngine.PlaySound(SoundID.MenuClose);
+        Main.NewText(Language.GetTextValue("Mods.Pokerraria.BrockGym." + why), new Color(200, 170, 120));
+    }
 
     public override void PostUpdate()
     {
@@ -955,19 +1074,14 @@ public class BrockDungeonChestTrap : ModPlayer
         if (!room.Contains(chest.x, chest.y))
             return;
 
-        if (_opened.Contains(World))
+        if (!Opens)
         {
-            // Already took the loot: it stays shut
-            Player.chest = -1;
-            _lastChest = -1;
-            if (Main.netMode == NetmodeID.MultiplayerClient)
-                NetMessage.SendData(MessageID.SyncPlayerChestIndex, -1, -1, null, Player.whoAmI, -1);
-            SoundEngine.PlaySound(SoundID.MenuClose);
-            Main.NewText(Language.GetTextValue("Mods.Pokerraria.BrockGym.ChestDone"), new Color(200, 170, 120));
+            Shut(Took ? "ChestDone" : "ChestLocked");
             return;
         }
 
-        if (chest.item.All(i => i.IsAir))
+        // Empty, or still with what worlds of older versions put in it (a page of the diary says nobody touched it)
+        if (chest.item.All(i => i.IsAir) || chest.item.Any(i => i.type == ModContent.ItemType<DiaryPageBrock>()))
             BrockDungeon.FillLoot(index);
         _watching = index;
         _countAtOpen = Count(chest);
@@ -993,6 +1107,39 @@ public class BrockDungeonChestTrap : ModPlayer
         _opened.Clear();
         foreach (var world in tag.GetList<string>("brockChest"))
             _opened.Add(world);
+    }
+}
+
+/// <summary>
+///     The badge on the lid of Brock's chest: dark while it's locked, and shining once it would open.
+/// </summary>
+public class BrockChestSeal : GlobalTile
+{
+    public override void PostDraw(int i, int j, int type, SpriteBatch spriteBatch)
+    {
+        if (type != TileID.Containers || !BrockGymSystem.HasDungeon)
+            return;
+        var tile = Main.tile[i, j];
+        // Once per chest, with its last tile, so nothing of it is drawn over
+        if (tile.TileFrameX % 36 != 18 || tile.TileFrameY % 38 != 18 || !BrockDungeon.ChestRoom(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom).Contains(i, j))
+            return;
+        var trap = Main.LocalPlayer.GetModPlayer<BrockDungeonChestTrap>();
+        if (trap.Took)
+            return;
+        var badge = ModContent.Request<Texture2D>("Pokerraria/Assets/Items/Badges/BoulderBadge").Value;
+        var at = new Vector2(i * 16f, j * 16f - 1f) - Main.screenPosition + (Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange));
+        var half = badge.Size() / 2f;
+        var size = 14f / badge.Height;
+        if (!trap.Opens)
+        {
+            spriteBatch.Draw(badge, at, null, new Color(26, 22, 34) * 0.92f, 0f, half, size * 1.16f, SpriteEffects.None, 0f);
+            spriteBatch.Draw(badge, at, null, Lighting.GetColor(i, j).MultiplyRGB(new Color(120, 112, 130)), 0f, half, size, SpriteEffects.None, 0f);
+            return;
+        }
+
+        var beat = 0.5f + 0.5f * MathF.Sin(Main.GlobalTimeWrappedHourly * 3f);
+        spriteBatch.Draw(badge, at, null, new Color(255, 214, 120, 0) * (0.35f + 0.4f * beat), 0f, half, size * (1.3f + 0.25f * beat), SpriteEffects.None, 0f);
+        spriteBatch.Draw(badge, at, null, Color.White, 0f, half, size, SpriteEffects.None, 0f);
     }
 }
 

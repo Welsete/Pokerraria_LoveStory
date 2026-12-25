@@ -84,29 +84,30 @@ public static class MoveTooltip
         return Language.Exists(key) ? Language.GetTextValue(key) : string.Empty;
     }
 
+    /// <summary>The move's power, or a dash when it has none of its own (status moves and those whose power varies).</summary>
+    public static string Power(DatabaseV2.MoveSchema move)
+        => move.Power is > 1 ? move.Power.ToString() : "-";
+
+    /// <summary>The move's accuracy, or a dash when it can't miss (which the data keeps as 0).</summary>
+    public static string Accuracy(DatabaseV2.MoveSchema move)
+        => move.Accuracy is > 0 and <= 100 ? move.Accuracy.ToString() : "-";
+
     /// <summary>
     ///     The full hover text of a move, for <see cref="Show" />.
-    ///     With <paramref name="pp" /> (in battle) it shows the PP left out of <paramref name="maxPP" />, otherwise the
-    ///     move's PP.
     /// </summary>
-    public static string Build(MoveID move, int? pp = null, int? maxPP = null)
+    public static string Build(MoveID move)
     {
         var schema = Pokerraria.DatabaseV2.GetMove(move);
         if (schema == null)
             return Name(move);
 
-        var power = schema.Power is > 1 ? schema.Power.ToString() : "—";
-        var accuracy = schema.Accuracy is { } acc and <= 100 ? acc.ToString() : "—";
         var text = new StringBuilder();
         text.Append($"[c/{schema.Type.GetHexColor()}:{Name(move)}]\n");
         text.Append(Language.GetTextValue($"Mods.Pokerraria.Types.{schema.Type}"))
             .Append("  ·  ")
             .Append(Language.GetTextValue($"Mods.Pokerraria.Battle.MoveInfo.{schema.Category}"))
             .Append('\n');
-        text.Append(pp.HasValue
-            ? Language.GetTextValue("Mods.Pokerraria.Battle.MoveInfo.Stats", power, accuracy, pp.Value,
-                maxPP ?? schema.PP)
-            : Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.MoveStats", power, accuracy, schema.PP));
+        text.Append(Language.GetTextValue("Mods.Pokerraria.GUI.Pokedex.MoveStats", Power(schema), Accuracy(schema), schema.PP));
 
         var description = Description(move);
         if (description.Length > 0)

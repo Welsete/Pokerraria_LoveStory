@@ -90,6 +90,18 @@ public sealed class BattleInstance
     /// </summary>
     public int SideUpdatePlayer;
 
+    /// <summary>
+    ///     The weather of the world this battle is fought in, as Showdown calls it, or null (see <see cref="WorldWeather" />).
+    /// </summary>
+    public string Weather { get; private set; }
+
+    private bool _weatherSet;
+
+    /// <summary>
+    ///     Which moments of the fight against a Gym Leader were already taken into account (see <see cref="BattleMoments" />).
+    /// </summary>
+    internal int MomentsTaken;
+
     public bool ShouldStart =>
         State == BattleState.Picking &&
         ClientA.Pick != 0 &&
@@ -156,12 +168,41 @@ public sealed class BattleInstance
             Stream.Write($">eval for (const [id, pp, max] of [{slots}]) {{ const s = {mon}.baseMoveSlots.find(m => m.id === id); if (s) {{ s.maxpp = max; s.pp = pp; }} }}");
         }
 
-        // A player's Pokémon above the level their badges allow can disobey
-        if (client.Provider is TerramonPlayer owner && LevelCap.Of(owner.Player) is var cap && LevelCap.HasLimit(cap))
+        // The weather around the player who started the battle (or the one who was challenged)
+        if (!_weatherSet)
         {
-            foreach (var command in LevelCap.ShowdownCommands(plr, cap))
+            _weatherSet = true;
+            Weather = WorldWeather.Around(((ClientA.Provider as TerramonPlayer) ?? ClientB.Provider as TerramonPlayer)?.Player);
+            if (Weather != null)
+                Stream.Write(WorldWeather.ShowdownCommand(Weather));
+        }
+
+        ApplyRules(client);
+    }
+
+    // Which sides had to be told about a level limit (as bits)
+    private int _limited;
+
+    /// <summary>
+    ///     Tells Showdown the mod's own rules for a player: the level their Pokémon obey at, and what the test panel bends.
+    ///     Called when the battle starts, and again if any of it changes.
+    /// </summary>
+    internal void ApplyRules(BattleClient client)
+    {
+        if (Stream is null || Stream.IsDisposed || client?.Provider is not TerramonPlayer owner)
+            return;
+        var side = client == ClientA ? 1 : 2;
+        // A player's Pokémon above the level their badges allow can disobey
+        var cap = LevelCap.Of(owner.Player);
+        if (LevelCap.HasLimit(cap) || (_limited & side) != 0)
+        {
+            _limited |= side;
+            foreach (var command in LevelCap.ShowdownCommands(side, cap))
                 Stream.Write(command);
         }
+
+        foreach (var command in Cheats.ShowdownCommands(side))
+            Stream.Write(command);
     }
 
     public void SubmitChoice(int plr, BattleChoice choice, int operand)
@@ -362,7 +403,7 @@ public sealed class BattleInstance
     /// <summary>
     ///     Parses a chunk of simulator output without letting a single line we can't read end the battle.
     ///     Showdown.NET only knows the five main stats, so accuracy and evasion changes (Sand Attack, Double Team...)
-    ///     are turned into message lines that the battle log reads by itself.
+    ///     are turned into message lines that are read here (see <see cref="LogStageSafely" />).
     /// </summary>
     private static ProtocolFrame ParseSafely(string output)
     {
@@ -446,6 +487,12 @@ public sealed class BattleInstance
         var start = w.BaseStream.Position;
         try
         {
+            // The change itself, like those of the other stats (see BattleManager), and then its line
+            w.Write((byte)BattleActionID.SetPokemonBoost);
+            w.Write(new BitsByte(kind == "-setboost"));
+            w.Write(new SimpleMon(showdownMon));
+            w.Write((byte)(stat == "accuracy" ? StatStages.Accuracy : StatStages.Evasion));
+            w.Write((sbyte)(kind == "-unboost" ? -amount : amount));
             BattleLog.AccuracyStage(this, w, kind, showdownMon, stat, amount);
         }
         catch (Exception ex) when (ex is not ObjectDisposedException)

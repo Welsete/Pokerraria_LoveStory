@@ -1,3 +1,4 @@
+using Pokerraria.Content.LoveStory;
 using Pokerraria.Helpers;
 using Terraria.UI;
 #if DEBUG
@@ -167,6 +168,10 @@ internal class UILoader : ModSystem
 
     private static void UpdateUI_Custom(GameTime gameTime)
     {
+        // Nothing to click on behind a film
+        if (Cutscenes.Playing)
+            return;
+
         var currentMousePosition = Main.MouseScreen;
         Main.mouseX = (int)_mousePosition.X;
         Main.mouseY = (int)_mousePosition.Y;

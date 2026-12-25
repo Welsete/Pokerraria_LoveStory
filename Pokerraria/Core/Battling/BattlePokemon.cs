@@ -46,6 +46,12 @@ public struct BattlePokemon()
 
     public HashSet<VolatileEffect> Volatiles = [];
 
+    /// <summary>
+    ///     Those of <see cref="Volatiles" /> that are seen on it. Whoever draws it can't read that set, which changes in
+    ///     another thread.
+    /// </summary>
+    public bool Confused, Seeded;
+
     // The last move it used (and on which turn), and the move Disable blocks (see BattleField.DisabledTurnsLeft)
     public ushort LastMove;
     public int LastMoveTurn;
@@ -201,7 +207,7 @@ public struct BattlePokemon()
         => SetStat((StatID)stat, value, setDirectly);
     public void SetStat(StatID stat, int value, bool setDirectly)
     {
-        int newValue = Math.Clamp(setDirectly ? value : (Data is null ? _statStages[stat] : Data.StatStages[stat]) + value, -7, 7);
+        var newValue = setDirectly ? value : (Data is null ? _statStages[stat] : Data.StatStages[stat]) + value;
         if (Data != null)
             Data.StatStages[stat] = newValue;
         _statStages[stat] = newValue;
@@ -286,10 +292,13 @@ public struct BattlePokemon()
         switch (action)
         {
             case BoostModifierAction.Invert:
-                PackedStats ^= 0b100010001000100010001000u;
+                var turned = new StatStages { Packed = PackedStats };
+                for (var i = 0; i < StatStages.Count; i++)
+                    turned[(StatID)i] = -turned[(StatID)i];
+                PackedStats = turned.Packed;
                 break;
             case BoostModifierAction.ClearAll:
-                for (int i = 0; i <= (int)StatID.Spe; i++)
+                for (int i = 0; i < StatStages.Count; i++)
                 {
                     // normalizes position of the last bit so it's at 0b1, then masks the rest out.
                     // clear = 0, then, leads to positive numbers being skipped, and 1 to negative numbers being skipped

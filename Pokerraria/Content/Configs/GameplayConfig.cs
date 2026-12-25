@@ -36,6 +36,9 @@ public class GameplayConfig : ModConfig
     [DefaultValue(true)]
     public bool PokemonPassives;
 
+    [DefaultValue(true)]
+    public bool WorldWeatherInBattles;
+
     [Header("Advanced")] [DefaultValue(false)]
     public bool DebugMode;
 
