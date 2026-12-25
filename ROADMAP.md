@@ -68,7 +68,8 @@ Publicada em 2026-12-25 (seção `## 0.6.0` do CHANGELOG).
 
 ## 0.6.1 · Correções da 0.6.0
 
-Revisão completa da 0.6.0 em 2026-12-25 (código, textos, mundos, personagens antigos e peso). Seção `## 0.6.1` do CHANGELOG.
+Publicada em 2026-12-25 (seção `## 0.6.1` do CHANGELOG). Saiu da revisão completa da 0.6.0: código, textos, mundos, personagens
+antigos e peso.
 
 - [x] Luta na água não leva mais para o fundo nem afoga; lava, espinhos, veneno e fogo não machucam durante a luta
       [programador-batalha]
