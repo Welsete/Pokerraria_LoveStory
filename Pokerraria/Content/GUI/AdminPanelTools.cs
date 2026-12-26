@@ -145,6 +145,9 @@ public sealed partial class AdminPanelUI
                 new("TeleportMistyGym", TeleportToMistyGym),
                 new("BuildMistyGym", BuildMistyGymHere)
             ]),
+            new("SectionOldBuildings", [
+                new("RemoveOldBuildings", RemoveOldBuildings)
+            ]),
             new("SectionLeague", [
                 new("SpawnTrainer", SpawnSelectedTrainer)
                 {
@@ -860,6 +863,24 @@ public sealed partial class AdminPanelUI
 
         TeleportToBrockGym();
         Say("BrockGymRebuilt");
+    }
+
+    /// <summary>
+    ///     Takes out the small Gym and the League that the first worlds had on the surface. Singleplayer only, like the
+    ///     others.
+    /// </summary>
+    private static void RemoveOldBuildings()
+    {
+        if (Main.netMode != NetmodeID.SinglePlayer)
+        {
+            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
+            return;
+        }
+
+        if (GymBuildings.Remove() > 0)
+            Say("OldBuildingsRemoved");
+        else
+            Main.NewText(Text("NoOldBuildings"), TerramonCommand.ChatColorRed);
     }
 
     private static void TeleportToMistyGym()

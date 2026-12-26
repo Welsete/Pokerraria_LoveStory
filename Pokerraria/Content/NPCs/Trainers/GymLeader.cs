@@ -1,5 +1,8 @@
+using Pokerraria.Content.Items;
 using Pokerraria.Content.Scenes;
+using Pokerraria.Content.WorldGeneration;
 using Pokerraria.Core.Battling;
+using Terraria.Localization;
 
 namespace Pokerraria.Content.NPCs.Trainers;
 
@@ -55,5 +58,18 @@ public abstract class GymLeader : TrainerNPC
     protected override IEnumerable<(int Type, int Stack)> FirstWinRewards(Player player)
     {
         yield return PrizeItem;
+    }
+
+    // Who comes next. Those with a Gym in this world are found there; the others are called with an item
+    protected override void OnWin(Player player, bool firstWin)
+    {
+        if (!firstWin)
+            return;
+        var next = League.NextGymLeader(player);
+        if ((next == nameof(Brock) && BrockGymSystem.Exists) || (next == nameof(Misty) && MistyGymSystem.Exists))
+            return;
+        var item = next == null ? ModContent.ItemType<LeagueInvitation>() : Mod.Find<ModItem>(next + "Challenge").Type;
+        Main.NewText(Language.GetTextValue($"Mods.Pokerraria.NPCs.Trainers.{(next == null ? "NextLeague" : "NextLeader")}", next == null ? null : Lang.GetNPCNameValue(League.TrainerType(next)),
+            $"[i:{item}] {Lang.GetItemNameValue(item)}"), Color.LightGoldenrodYellow);
     }
 }

@@ -14,6 +14,17 @@ public sealed class AdminCheatPlayer : ModPlayer
     /// </summary>
     public bool TeleportOnClick;
 
+    // While the panel is open every click is meant for it, also one that lands just outside of it
+    private bool PanelOpen => Player.whoAmI == Main.myPlayer && !Main.dedServ && AdminPanelUI.IsOpen;
+
+    public override void SetControls()
+    {
+        if (PanelOpen)
+            Player.controlUseItem = Player.controlThrow = false;
+    }
+
+    public override bool CanUseItem(Item item) => !PanelOpen;
+
     public override void PostUpdate()
     {
         if (Player.whoAmI == Main.myPlayer && TeleportOnClick && Main.mouseLeft && Main.mouseLeftRelease &&

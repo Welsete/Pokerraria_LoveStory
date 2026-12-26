@@ -42,6 +42,7 @@ public sealed class Talk : ModSystem
         public bool Left, FaceFlip;
         public float Shown, Letters, Voice;
         public int Stays, Seed; // How long it stays once it's all said (only the short ones go by themselves)
+        public int At, Of; // Which one of all there is to be told this is (see Numbered)
 
         // Where it is, in screen pixels, and how big, in art pixels
         public int X, Y, Width, Height;
@@ -84,7 +85,8 @@ public sealed class Talk : ModSystem
     private static readonly Dictionary<string, float> Voices = new()
     {
         ["ProfessorOak"] = -0.35f, ["NurseJoy"] = 0.5f, ["PokemartClerk"] = 0.05f, ["Brock"] = -0.3f, ["Misty"] = 0.4f, ["LtSurge"] = -0.4f, ["Erika"] = 0.35f, ["Koga"] = -0.2f, ["Sabrina"] = 0.15f,
-        ["Blaine"] = -0.1f, ["Giovanni"] = -0.5f, ["Lorelei"] = 0.25f, ["Bruno"] = -0.55f, ["Agatha"] = 0f, ["Lance"] = -0.2f, ["Blue"] = 0.1f
+        ["Blaine"] = -0.1f, ["Giovanni"] = -0.5f, ["Lorelei"] = 0.25f, ["Bruno"] = -0.55f, ["Agatha"] = 0f, ["Lance"] = -0.2f, ["Blue"] = 0.1f,
+        ["Mica"] = 0.65f, ["Xisto"] = -0.55f
     };
 
     public override void Load() => On_Main.GUIChatDrawInner += InsteadOfTheWindow;
@@ -110,6 +112,7 @@ public sealed class Talk : ModSystem
         Current = null;
         Options.Clear();
         Barks.Clear();
+        Alerts.Clear();
         Greeted.Clear();
         _close = 0f;
     }
@@ -168,10 +171,42 @@ public sealed class Talk : ModSystem
     }
 
     /// <summary>
+    ///     Whether someone is still saying something in one of those balloons.
+    /// </summary>
+    internal static bool IsSaying(NPC npc) => Barks.Exists(b => b.Who == npc && b.Stays > 0);
+
+    /// <summary>
+    ///     What they're saying is taken as read.
+    /// </summary>
+    internal static void Hurry(NPC npc)
+    {
+        foreach (var bark in Barks)
+        {
+            if (bark.Who == npc)
+                (bark.Letters, bark.Stays) = (bark.Text.Length, 0);
+        }
+    }
+
+    // Those who just saw someone, and since when (ticks)
+    internal static readonly List<(NPC Who, int Age)> Alerts = [];
+
+    internal const int AlertLasts = 52;
+
+    /// <summary>
+    ///     An exclamation mark jumps out over someone who saw the player.
+    /// </summary>
+    internal static void Alert(NPC npc)
+    {
+        if (!Main.dedServ)
+            Alerts.Add((npc, 0));
+    }
+
+    /// <summary>
     ///     Reads something that's written in the world: a balloon next to it that goes away by itself, or when the player
     ///     walks away.
     /// </summary>
-    public static void Read(Vector2 at, string text, Color trim)
+    /// <param name="line">Which one of its <paramref name="lines" /> it is.</param>
+    public static void Read(Vector2 at, string text, Color trim, int line = 0, int lines = 0)
     {
         if (Main.dedServ || string.IsNullOrEmpty(text))
             return;
@@ -182,12 +217,25 @@ public sealed class Talk : ModSystem
         }
 
         Barks.RemoveAll(b => b.Who == null);
-        var speech = new Speech { Spot = at, Trim = trim, Voice = -0.7f, Seed = ++_seeds % 9 + 1, Left = Main.LocalPlayer.Center.X > at.X, Stays = 60 * 5 };
+        var speech = new Speech { Spot = at, Trim = trim, Voice = -0.7f, Seed = ++_seeds % 9 + 1, Left = Main.LocalPlayer.Center.X > at.X, Stays = 60 * 5, At = line, Of = lines };
         Set(speech, text);
         Barks.Add(speech);
     }
 
     #endregion
+
+    // What was said last by someone who has more to tell, and how much of it that makes
+    private static (string Text, int At, int Of) _numbered;
+
+    /// <summary>
+    ///     For a line of a conversation that has more to it: the balloon shows how far along it is.
+    /// </summary>
+    /// <returns>The same text.</returns>
+    public static string Numbered(string text, int at, int of)
+    {
+        _numbered = (text, at, of);
+        return text;
+    }
 
     private static Speech Begin(NPC npc, bool face)
     {
@@ -237,7 +285,8 @@ public sealed class Talk : ModSystem
         try
         {
             var texture = sheet.Value;
-            known = TalkPaint.Face(texture, new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, Main.npcFrameCount[npc.type])));
+            var standing = new Rectangle(0, 0, texture.Width, texture.Height / Math.Max(1, Main.npcFrameCount[npc.type]));
+            known = npc.ModNPC is TrainerNPC trainer ? TalkPaint.Face(texture, standing, trainer.FacePart) : TalkPaint.Face(texture, standing);
         }
         catch (Exception e)
         {
@@ -252,6 +301,15 @@ public sealed class Talk : ModSystem
     {
         if (Main.gameMenu || Main.LocalPlayer is not { active: true } player)
             return;
+
+        for (var i = Alerts.Count - 1; i >= 0; i--)
+        {
+            var (who, age) = Alerts[i];
+            if (!who.active || age >= AlertLasts)
+                Alerts.RemoveAt(i);
+            else
+                Alerts[i] = (who, age + 1);
+        }
 
         for (var i = Barks.Count - 1; i >= 0; i--)
         {
@@ -283,7 +341,7 @@ public sealed class Talk : ModSystem
         foreach (var npc in Main.ActiveNPCs)
         {
             if (npc.ModNPC is not { } who || who.Mod != Pokerraria.Instance || !Voices.ContainsKey(who.Name) || Math.Abs(npc.Center.X - player.Center.X) > 16f * 15f ||
-                Math.Abs(npc.Center.Y - player.Center.Y) > 16f * 6f || (Greeted.TryGetValue(npc.type, out var when) && _age - when < GreetAgain))
+                Math.Abs(npc.Center.Y - player.Center.Y) > 16f * 6f || (Greeted.TryGetValue(npc.type, out var when) && _age - when < GreetAgain) || npc.ModNPC is TrainerNPC reserved && !reserved.Hails(player))
                 continue;
             Greeted[npc.type] = _age;
             Bark(npc, who is TrainerNPC trainer ? trainer.HailFor(player) : "Hail", false, player.name);
@@ -331,6 +389,7 @@ public sealed class Talk : ModSystem
         if (Current.Said != Main.npcChatText)
         {
             Set(Current, Main.npcChatText);
+            (Current.At, Current.Of) = _numbered.Text == Main.npcChatText ? (_numbered.At, _numbered.Of) : (0, 0);
             foreach (var option in Options)
                 option.Shown = 0f;
         }
@@ -441,7 +500,7 @@ public sealed class Talk : ModSystem
         return new TalkPaint.Look
         {
             Width = speech.Width, Height = speech.Height, Tip = (tip - new Vector2(speech.X, speech.Y)) / s, Left = speech.Left, Name = speech.Name, Text = speech.Text, Letters = (int)speech.Letters, Marks = speech.Marks,
-            Trim = speech.Trim, Face = speech.Face, FaceFlip = speech.FaceFlip, Shown = MathHelper.Clamp(speech.Shown, 0f, 1f), Speaking = !speech.Finished, Waiting = options && speech.Finished, Seed = speech.Seed
+            At = speech.At, Of = speech.Of, Trim = speech.Trim, Face = speech.Face, FaceFlip = speech.FaceFlip, Shown = MathHelper.Clamp(speech.Shown, 0f, 1f), Speaking = !speech.Finished, Waiting = options && speech.Finished, Seed = speech.Seed
         };
     }
 
@@ -471,7 +530,7 @@ public sealed class TalkUI : SmartUIState
 {
     private bool _wasDown;
 
-    public override bool Visible => Talk.Current != null || Talk.Barks.Count > 0 || (Main.LocalPlayer.talkNPC >= 0 && !string.IsNullOrEmpty(Main.npcChatText));
+    public override bool Visible => Talk.Current != null || Talk.Barks.Count > 0 || Talk.Alerts.Count > 0 || (Main.LocalPlayer.talkNPC >= 0 && !string.IsNullOrEmpty(Main.npcChatText));
 
     public override int InsertionIndex(List<GameInterfaceLayer> layers) => Math.Max(0, layers.FindIndex(layer => layer.Name.Equals("Vanilla: NPC / Sign Dialog")));
 
@@ -484,7 +543,7 @@ public sealed class TalkUI : SmartUIState
 
     public override void Draw(SpriteBatch spriteBatch)
     {
-        if (Talk.Current == null && Talk.Barks.Count == 0)
+        if (Talk.Current == null && Talk.Barks.Count == 0 && Talk.Alerts.Count == 0)
             return;
         BattleLook.Paint(spriteBatch, DrawBalloons);
         if (Talk.Current == null)
@@ -498,6 +557,13 @@ public sealed class TalkUI : SmartUIState
     {
         int s = BattleLook.Scale;
         var time = BattleLook.Time;
+        foreach (var (who, age) in Talk.Alerts)
+        {
+            var at = Vector2.Transform(who.Top + new Vector2(0f, who.gfxOffY - 20f) - Main.screenPosition, Main.GameViewMatrix.TransformationMatrix);
+            TalkPaint.Alert(new Canvas(batch, (int)MathF.Round(at.X), (int)MathF.Round(at.Y), s), age / (float)Talk.AlertLasts, time);
+            BattleLook.Flush(batch);
+        }
+
         foreach (var bark in Talk.Barks)
         {
             var look = Talk.Place(bark, false);

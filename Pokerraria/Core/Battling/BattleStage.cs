@@ -74,6 +74,7 @@ public sealed class BattleStage : ModSystem
     {
         _aurora = null;
         BattleLook.Forget();
+        BattleShell.Forget();
         Content.GUI.OldFont.Forget();
         // The game keeps every sky it's given: take ours back, so nothing of the mod stays behind
         if (SkyManager.Instance[SkyKey] is not { } sky)
@@ -88,6 +89,7 @@ public sealed class BattleStage : ModSystem
     public override void ClearWorld()
     {
         Fx.Clear();
+        BattleShell.Clear();
         _open = false;
         _night = _close = _rush = 0f;
         _host = null;
@@ -365,6 +367,7 @@ public sealed class BattleStage : ModSystem
                 Lighting.AddLight(rival.NPC.Center, 0.62f, 0.66f, 0.8f);
         }
 
+        BattleShell.Update();
         var hp = TestBattleUI.PlayerPanel.HPPart;
         Fx.Update(_open, _open && hp is > 0f and <= 0.2f);
         _night = MoveTowards(_night, _open && NightWanted ? 1f : 0f, 1f / DawnTime);
@@ -471,7 +474,9 @@ public sealed class BattleStage : ModSystem
             var middle = (own ?? foe.Value) * 0.5f + (foe ?? own.Value) * 0.5f;
             if (!_open)
                 return middle - new Vector2(0f, 26f);
-            return middle + Fx.Lean - new Vector2(0f, BattleLook.Height * (BattleGround.InArena ? 0.12f : 0.15f) / _zoom);
+            // Never behind the box with its hints, which takes more of a small screen
+            var clear = 0.5f - (BattleScreenPaint.MenuHeight + 48f) * BattleLook.Scale / BattleLook.Height;
+            return middle + Fx.Lean - new Vector2(0f, BattleLook.Height * MathHelper.Clamp(clear, 0f, BattleGround.InArena ? 0.12f : 0.15f) / _zoom);
         }
     }
 
@@ -480,15 +485,16 @@ public sealed class BattleStage : ModSystem
     #region Zoom
 
     /// <summary>
-    ///     How close the camera gets: enough for the Pokémon to be the biggest thing on the screen, but with both of them
-    ///     on it. In steps, to keep the pixels of the world even.
+    ///     How close the camera gets: a little closer than the world is seen in, with both Pokémon and what's around them on
+    ///     the screen. In steps, to keep the pixels of the world even.
     /// </summary>
     /// <param name="spare">How much closer it must fit (so it doesn't go back and forth right at a step).</param>
     private static float ZoomFor(float spare)
     {
         float width = BattleLook.Width, height = BattleLook.Height;
-        // Close enough to be the biggest thing on the screen, with room for what's around them to be seen
-        var closest = Math.Max(1.5f, MathF.Round(height / (BattleGround.InArena ? 480f : 450f) * 2f) / 2f);
+        // How much of the world fits from the top to the bottom, in its pixels
+        var seen = ClientConfig.Instance.BattleCamera switch { BattleCamera.Close => 540f, BattleCamera.Far => 960f, _ => 720f };
+        var closest = Math.Max(1f, MathF.Round(height / seen * 2f, MidpointRounding.AwayFromZero) / 2f);
         if (Both() is not ({ } own, { } foe))
             return closest;
         var fits = Math.Min(width * 0.56f / (MathF.Abs(own.X - foe.X) + 110f), height * 0.42f / (MathF.Abs(own.Y - foe.Y) + 90f));
@@ -586,7 +592,7 @@ public sealed class BattleStage : ModSystem
 
     private static void DrawBehindPokemon(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
     {
-        if (!Main.gameMenu && (Fx.Any || MoveShows.Fx.Any || BattleMood.Fx.Any || BattleCourt.Flat))
+        if (!Main.gameMenu && (Fx.Any || MoveShows.Fx.Any || BattleMood.Fx.Any || BattleCourt.Flat || BattleShell.Any))
             BattleLook.PaintWorld(Main.spriteBatch, PaintBehind);
 
         orig(self);
@@ -598,6 +604,7 @@ public sealed class BattleStage : ModSystem
         BattleCourt.Draw(batch);
         MoveShows.Prepare();
         BattleMood.DrawBehind(batch);
+        BattleShell.Draw(batch, true);
         Fx.DrawBehind(batch, BattleLook.Time);
         MoveShows.Fx.DrawBehind(batch, BattleLook.Time);
     }
@@ -607,11 +614,12 @@ public sealed class BattleStage : ModSystem
     /// </summary>
     public static void DrawFront()
     {
-        if (Main.gameMenu || (!Fx.Any && !MoveShows.Fx.Any && !BattleMood.Fx.Any))
+        if (Main.gameMenu || (!Fx.Any && !MoveShows.Fx.Any && !BattleMood.Fx.Any && !BattleShell.Any))
             return;
         BattleLook.PaintWorld(Main.spriteBatch, batch =>
         {
             MoveShows.Prepare();
+            BattleShell.Draw(batch, false);
             BattleMood.DrawFront(batch);
             MoveShows.Fx.DrawFront(batch, BattleLook.Time);
             Fx.DrawFront(batch, BattleLook.Time);

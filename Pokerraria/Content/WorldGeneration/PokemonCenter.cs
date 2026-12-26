@@ -329,7 +329,7 @@ public static class PokemonCenterBuilder
                 var tile = Main.tile[x, y];
                 if (tile.LiquidAmount > 0 && y <= groundY)
                     return Reject("water");
-                if (tile.HasTile && !GymBuildingsPass.IsNaturalGround(tile.TileType) && !IsPlant(tile.TileType))
+                if (tile.HasTile && !GymBuildings.IsNaturalGround(tile.TileType) && !IsPlant(tile.TileType))
                     return Reject("tile " + TileID.Search.GetName(tile.TileType));
             }
         }
@@ -357,7 +357,7 @@ public static class PokemonCenterBuilder
                 return y;
             }
 
-            return GymBuildingsPass.IsNaturalGround(tile.TileType) && y >= GenVars.worldSurfaceLow - 5 ? y : -1;
+            return GymBuildings.IsNaturalGround(tile.TileType) && y >= GenVars.worldSurfaceLow - 5 ? y : -1;
         }
 
         return -1;
@@ -430,7 +430,7 @@ public static class PokemonCenterBuilder
                 for (var y = groundY - 40; y < groundY - d; y++)
                 {
                     var tile = Main.tile[x, y];
-                    if (tile.HasTile && (GymBuildingsPass.IsNaturalGround(tile.TileType) || IsPlant(tile.TileType)))
+                    if (tile.HasTile && (GymBuildings.IsNaturalGround(tile.TileType) || IsPlant(tile.TileType)))
                         tile.ClearTile();
                 }
 

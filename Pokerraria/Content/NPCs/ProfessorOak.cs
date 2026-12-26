@@ -1,6 +1,7 @@
 using EasyPacketsLib;
 using Pokerraria.Content.Configs;
 using Pokerraria.Content.GUI;
+using Pokerraria.Content.GUI.Balloons;
 using Pokerraria.Core.Systems;
 using Terraria.Audio;
 using Terraria.Localization;
@@ -249,8 +250,8 @@ public class ProfessorOak : ModNPC
         // The last page counts as having met him (the story has been told)
         if (_page >= IntroPages - 1)
             Main.LocalPlayer.GetModPlayer<OakPlayer>().MetOak = true;
-        return Dialogue("Intro" + (_page + 1), Main.LocalPlayer.name, KeyName(KeybindSystem.OpenSummaryKeybind),
-            KeyName(KeybindSystem.HubKeybind));
+        return Talk.Numbered(Dialogue("Intro" + (_page + 1), Main.LocalPlayer.name, KeyName(KeybindSystem.OpenSummaryKeybind),
+            KeyName(KeybindSystem.HubKeybind)), _page + 1, IntroPages);
     }
 
     private static string NextTip()

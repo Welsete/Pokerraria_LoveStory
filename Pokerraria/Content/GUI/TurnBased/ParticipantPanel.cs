@@ -136,6 +136,7 @@ public sealed class ParticipantPanel(bool foe)
                 Gender = (int)mon.Gender - 1,
                 Shiny = mon.IsShiny,
                 ShowExp = !foe,
+                Marks = foe ? BattleShell.MarksOf(mon) : null,
                 Boosts = _boosts
             }
         };

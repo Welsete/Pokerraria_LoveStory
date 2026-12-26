@@ -38,6 +38,7 @@ public sealed class MoveVisuals : ModSystem
         public int Duration;
         public MoveSprite Sprite;
         public ushort Move;
+        public int RunUp; // Ticks its user still needs to get to the target
         public Vector2 From, To, Last;
     }
 
@@ -156,9 +157,12 @@ public sealed class MoveVisuals : ModSystem
     /// <summary>
     ///     When the move is seen hitting its target, in ticks after it starts: the HP bar goes down right then, not
     ///     once the whole animation is over. Drawn animations hit when they reach the target and play the first part
-    ///     of their impact frames; the plain ones hit on their burst of dust.
+    ///     of their impact frames; the plain ones hit on their burst of dust. One that touches the target takes the time its
+    ///     user needs to get there too.
     /// </summary>
-    public static int ImpactTicks(ushort moveId, MoveCategory category)
+    public static int ImpactTicks(ushort moveId, MoveCategory category, IBattleProvider user = null) => BattleLunge.RunUp(user, moveId) + OwnImpactTicks(moveId, category);
+
+    private static int OwnImpactTicks(ushort moveId, MoveCategory category)
     {
         if (!Main.dedServ && MoveShows.Peak(moveId) is > 0 and var peak)
             return peak;
@@ -200,10 +204,9 @@ public sealed class MoveVisuals : ModSystem
             return;
         }
 
-        PokemonAnimations.PlayMove(userSide.Provider, moveId, move.Category, miss);
-
         var effect = new Effect
         {
+            RunUp = BattleLunge.Begin(userSide.Provider, userSide.Opposite?.Provider, moveId, miss, OwnImpactTicks(moveId, move.Category) + BattlePlayback.HitBeat),
             User = userSide.Provider,
             Target = userSide.Opposite?.Provider,
             Type = move.Type,
@@ -221,12 +224,18 @@ public sealed class MoveVisuals : ModSystem
         if (effect.Sprite is { } sprite)
             effect.Duration = sprite.Duration;
 
+        if (effect.RunUp <= Windup)
+            PokemonAnimations.PlayMove(effect.User, moveId, move.Category, miss);
         if (Position(effect.User) is not { } from)
             return;
-        SoundEngine.PlaySound(SoundFor(effect.Type, effect.Category), from);
+        if (effect.RunUp == 0)
+            SoundEngine.PlaySound(SoundFor(effect.Type, effect.Category), from);
         Effects.Add(effect);
-        MoveShows.Begin(effect.User, effect.Target, moveId, move.Type, move.Category, miss, ImpactTicks(moveId, move.Category));
+        MoveShows.Begin(effect.User, effect.Target, moveId, move.Type, move.Category, miss, ImpactTicks(moveId, move.Category, effect.User));
     }
+
+    // Whoever runs up to the other one starts to swing this many ticks before it's there
+    private const int Windup = 6;
 
     /// <summary>
     ///     The charging turn of a two-turn move (still in Showdown): its own animation on the user, when it has one.
@@ -281,9 +290,19 @@ public sealed class MoveVisuals : ModSystem
         if (Main.dedServ)
             return;
 
+        BattleLunge.Update();
         for (var i = Effects.Count - 1; i >= 0; i--)
         {
             var effect = Effects[i];
+            if (effect.RunUp > 0)
+            {
+                if (--effect.RunUp == Windup)
+                    PokemonAnimations.PlayMove(effect.User, effect.Move, effect.Category, effect.Miss);
+                if (effect.RunUp == 0 && Position(effect.Target) is { } there)
+                    SoundEngine.PlaySound(SoundFor(effect.Type, effect.Category), there);
+                continue;
+            }
+
             if (!Step(effect) || ++effect.Time > effect.Duration)
                 Effects.RemoveAt(i);
         }
@@ -305,6 +324,7 @@ public sealed class MoveVisuals : ModSystem
 
     public override void ClearWorld()
     {
+        BattleLunge.Clear();
         Effects.Clear();
         Showcase.Clear();
     }
@@ -452,7 +472,7 @@ public sealed class MoveVisuals : ModSystem
             DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
         foreach (var effect in Effects)
         {
-            if (effect.Sprite is not { } sprite || effect.Time > effect.Duration)
+            if (effect.Sprite is not { } sprite || effect.RunUp > 0 || effect.Time > effect.Duration)
                 continue;
             var texture = sprite.Texture.Value;
             var width = texture.Width / sprite.Frames;

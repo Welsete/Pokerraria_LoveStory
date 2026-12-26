@@ -84,6 +84,11 @@ public sealed partial class AdminPanelUI : SmartUIState
     /// <param name="Icon">The item drawn next to its name.</param>
     private readonly record struct Page(string Key, int Icon, Section[] Sections);
 
+    /// <summary>
+    ///     Whether it's on the screen.
+    /// </summary>
+    internal static bool IsOpen => UILoader.GetUIState<AdminPanelUI>() is { Visible: true };
+
     public static void Toggle()
     {
         var ui = UILoader.GetUIState<AdminPanelUI>();

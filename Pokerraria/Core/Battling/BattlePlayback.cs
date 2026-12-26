@@ -26,7 +26,7 @@ public sealed class BattlePlayback : ModSystem
     private const int StillHitDelay = 25;
 
     // Ticks between a move being seen hitting and its target's HP bar starting to go down
-    private const int HitBeat = 6;
+    internal const int HitBeat = 6;
 
     // Messages are written out letter by letter (this many per tick, see TypedLine), then stay a moment to be read
     public const float LettersPerTick = 1.2f;
@@ -1176,7 +1176,24 @@ public sealed class BattlePlayback : ModSystem
             return Math.Max(StillHitDelay, MoveVisuals.ChargeAnimationTicks(move.MoveId));
         // The HP goes down a beat after the hit is seen, while the rest of the animation plays out
         var category = Pokerraria.DatabaseV2.GetMove(move.MoveId)?.Category ?? MoveCategory.Physical;
-        return MoveVisuals.ImpactTicks(move.MoveId, category) + HitBeat;
+        return MoveVisuals.ImpactTicks(move.MoveId, category, move.Side?.Provider) + HitBeat;
+    }
+
+    // Whether the move being shown still has blows to land
+    private static bool MoreBlows(Timeline timeline)
+    {
+        lock (Sync)
+        {
+            foreach (var step in timeline.Steps)
+            {
+                if (step.Rehit != null)
+                    return true;
+                if (step.Kind is Kind.Move or Kind.Turn)
+                    return false;
+            }
+        }
+
+        return false;
     }
 
     private static void Finish(Timeline timeline)
@@ -1219,6 +1236,8 @@ public sealed class BattlePlayback : ModSystem
                     var (power, from) = Explain(timeline);
                     var hit = from == null && timeline.LastMove is { } move && move.Side != step.Side ? move.MoveId : (ushort)0;
                     BattleStage.HPLost(step.Side, before - after, hit, from, power, after == 0);
+                    if (hit != 0 && (after == 0 || !MoreBlows(timeline)))
+                        BattleLunge.Landed();
                 }
                 else if (after > before)
                     BattleStage.HPGained(step.Side, after - before);
@@ -1340,6 +1359,7 @@ public sealed class BattlePlayback : ModSystem
 
             case Kind.Turn:
                 timeline.LastMove = null;
+                BattleLunge.Return();
                 if (step.Print)
                     BattleLog.RecordTurn(timeline.Field);
                 break;

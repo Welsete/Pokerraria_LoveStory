@@ -24,7 +24,7 @@ Battle: {
 	TieAgreed: "{0} e {1} combinaram um empate!"
 	TieForced: "A batalha entre {0} e {1} foi encerrada à força!"
 	Fainted: "{0} desmaiou!"
-	StillKnockedOut: "{0} continua desmaiado. Tente de novo antes que ele acorde!"
+	CanStillCatch: "Jogue uma Poké Bola em {0}!"
 	WildFled: "{0} fugiu!"
 	WildAttacks: "{0} partiu para cima!"
 	MoveInfo: {
@@ -453,6 +453,11 @@ Configs: {
 			Tooltip: Quanto tempo as mensagens e as pausas da batalha duram
 		}
 
+		BattleCamera: {
+			Label: Câmera da Batalha
+			Tooltip: De que distância a luta é vista. As teclas de zoom do Terraria também funcionam durante ela
+		}
+
 		AuroraBattles: {
 			Label: Noite de Aurora nas Batalhas
 			Tooltip: Se o céu vira a noite com aurora da LoveStory durante as batalhas. Só você vê, e o mundo não muda
@@ -655,6 +660,25 @@ Configs: {
 		}
 	}
 
+	BattleCamera: {
+		Tooltip: ""
+
+		Close: {
+			Label: Perto
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Far: {
+			Label: Longe
+			Tooltip: ""
+		}
+	}
+
 	BattleSpeed: {
 		Tooltip: ""
 
@@ -805,6 +829,7 @@ GUI: {
 		SectionBrock: "Ginásio do Brock"
 		SectionBrockScenes: "Cenas do Brock (sem precisar lutar)"
 		SectionMisty: "Ginásio da Misty"
+		SectionOldBuildings: "Prédios antigos"
 		SectionLeague: "Treinadores e Liga"
 		SectionDiary: "Diário"
 		SectionEvents: "Acontecimentos"
@@ -902,6 +927,7 @@ GUI: {
 		SceneVictory: "Vitória e insígnia"
 		TeleportMistyGym: "Ir ao ginásio"
 		BuildMistyGym: "Construir aqui"
+		RemoveOldBuildings: "Tirar os prédios antigos"
 		SpawnTrainer: "Chamar: {0}"
 		NextBoss: "Derrotar o próximo chefe"
 		GiveBadges: "Ganhar as 8 insígnias"
@@ -1027,6 +1053,7 @@ GUI: {
 			SceneVictory: "O Onix cai e a insígnia desce."
 			TeleportMistyGym: "Leva você para dentro do Ginásio da Misty."
 			BuildMistyGym: "Constrói o Ginásio da Misty onde você está. Troca os blocos do lugar!"
+			RemoveOldBuildings: "Tira deste mundo o ginásio de telhado vermelho e a Liga de mármore, e deixa o chão como era. Os Líderes continuam vindo pelos itens de desafio."
 			SpawnTrainer: "Clique chama o treinador. Botão direito troca qual é."
 			NextBoss: "O próximo chefe que libera um ginásio passa a contar como derrotado."
 			GiveBadges: "Você passa a ter todas as insígnias."
@@ -1064,6 +1091,8 @@ GUI: {
 		NoBrockGym: Este mundo não tem Ginásio do Brock. Crie um mundo novo ou use o botão "Construir aqui".
 		NoMistyGym: "Este mundo não tem Ginásio da Misty. Crie um mundo novo ou use o botão \"Construir aqui\"."
 		MistyGymBuilt: O Ginásio da Misty foi construído onde você estava.
+		OldBuildingsRemoved: "Os prédios antigos saíram deste mundo."
+		NoOldBuildings: "Este mundo não tem os prédios antigos."
 		SingleplayerOnly: Isso só funciona no modo de um jogador.
 		BrockGymBuilt: O Ginásio do Brock foi construído ao seu redor.
 		BrockGymRebuilt: "O ginásio do Brock foi reformado, da entrada até o salão. O que estava nos baús foi para os novos."
@@ -2294,41 +2323,49 @@ NPCs: {
 			}
 			Before1: {
 				Ask: "Por que um ginásio aqui embaixo?"
-				Say: "Vim atrás destes ossos. Era para ser uma semana. Eu já estava de mala pronta quando me deixaram aquele baú ali atrás, com um pedido: não sair de perto dele. Pedra não abandona o lugar dela. Eu também não."
+				Say: "Ele não foi feito aqui. Este é o Ginásio de Pewter, de Kanto, inteiro. Uma noite o céu acendeu numa cor que eu nunca tinha visto, e o chão pulou. Quando abri a porta para olhar a rua, não tinha mais rua. Só pedra."
 			}
 			Before2: {
-				Ask: "E aquele portão?"
-				Say: "Não fui eu que fiz. Quando escavei este salão ele já estava aí, trancado por dentro. Um dia alguém bateu do outro lado. Era o Onix."
+				Ask: "Dá para voltar?"
+				Say: "Procuro desde aquela noite. Toda vez que o céu acende eu subo para olhar, e nunca é no mesmo lugar. Deixei meus irmãos pequenos em casa, com a janta no fogo. Eu disse \"já volto\"."
 			}
 			Before3: {
-				Ask: "E esses ossos?"
-				Say: "Estavam aqui antes da montanha. O bicho deu a volta inteira e parou com a cauda na boca. Quem me ensinou a escavar dizia que é assim que se desenha o tempo."
+				Ask: "Quem é a gente lá fora?"
+				Say: "A Mica entrou para ver uma luta sem pagar, e o Xisto entrou para apagar uma luz. Os dois estavam no salão quando tudo pulou. São da minha conta agora. Eu não saio daqui sem eles."
 			}
 			Before4: {
-				Ask: "Você vê o céu à noite?"
-				Say: "Todo mundo vê. Verde e roxo, bem em cima da montanha. Nessas noites nenhum Pokémon meu dorme. O Onix fica olhando para cima, como quem espera alguém voltar."
+				Ask: "E aquele portão?"
+				Say: "Em Pewter, ali era só parede. Quando o salão parou aqui, tinha esse portão no lugar dela, trancado do outro lado. Na terceira noite alguém bateu. Era o Onix. Ele tinha ficado para fora, e cavou até me achar."
 			}
 			Before5: {
+				Ask: "E esses ossos?"
+				Say: "O salão parou bem no meio deles. O bicho dá a volta inteira e termina com a cauda na boca. Quem me ensinou a escavar dizia que é assim que se desenha o tempo."
+			}
+			Before6: {
+				Ask: "Você vê o céu à noite?"
+				Say: "Todo mundo vê. Verde e roxo, bem em cima da montanha, igual à noite em que eu vim parar aqui. Nessas noites nenhum Pokémon meu dorme. O Onix fica olhando para cima, como quem espera alguém voltar."
+			}
+			Before7: {
 				Ask: "E o nome riscado no mural?"
 				Say: "Eu gravo o nome de cada pessoa que me desafia. Aquele eu não gravei. Apareceu numa manhã, com uma data que ainda não chegou. Risquei, e no outro dia estava lá de novo."
 			}
-			Before6: {
+			Before8: {
 				Ask: "Isso não te assusta?"
 				Say: "Menos que o sonho. É sempre o mesmo: alguém cai nesta arena, e lá na arquibancada outra pessoa ri até perder o ar. Uma risada boa."
 			}
-			Before7: {
+			Before9: {
 				Ask: "Quem são?"
 				Say: "No sonho eu sei. Aí acordo e os rostos somem. Fica só a risada."
 			}
-			Before8: {
+			Before10: {
 				Ask: "E o baú lá embaixo?"
 				Say: "Deixaram comigo, com um pedido: só abrir para quem vencer aqui. Vinha de capuz e não disse o nome. Só disse que alguém ia pensar em olhar lá."
 			}
-			Before9: {
+			Before11: {
 				Ask: "E o baú aí atrás?"
 				Say: "Quem deixou vinha de capuz e não disse o nome. Só pediu duas coisas: esperar o Olho fechar, e só abrir para quem vencer aqui. Perguntei como eu ia saber quem era. A resposta veio com um sorriso: \"Da outra vez você soube.\""
 			}
-			Before10: {
+			Before12: {
 				Ask: "E o Olho de Cthulhu?"
 				Say: "Passava a noite virado para cá, e o Onix batia nas paredes até o teto cair. Quando o Olho fechou, a montanha inteira parou para escutar. Aí eu soube que era você: foi o sinal que me deram."
 			}
@@ -2346,11 +2383,89 @@ NPCs: {
 			}
 			After4: {
 				Ask: "Para onde eu vou agora?"
-				Say: "Para o mar. A Misty cuida do ginásio da praia. Não me pergunte por que lá. Você perguntou e a resposta já estava na minha boca, como se eu já tivesse te mandado para o mar antes."
+				Say: "Para o mar. O Ginásio de Cerulean também veio parar deste lado, com piscina e tudo, e a Misty junto. Não me pergunte como eu sei. Você perguntou e a resposta já estava na minha boca, como se eu já tivesse te mandado para o mar antes."
 			}
 			After5: {
 				Ask: "Antes quando?"
 				Say: "É isso que me tira o sono. Eu lembro das palavras, de você bem aí onde está, até do barulho desta tocha. Só não lembro do dia. Vá. E se o céu rachar em cima do mar, não fuja. Disso eu também lembro."
+			}
+			After6: {
+				Ask: "E você, vai voltar para casa?"
+				Say: "Quando o caminho abrir. Se você achar a porta antes de mim, deixe um recado em Pewter: o Brock está bem, está todo mundo bem, e é para guardarem um prato."
+			}
+		}
+	}
+
+	Mica: {
+		DisplayName: Mica
+
+		Dialogue: {
+			Greeting: "Oi! Eu sou a Mica. Um dia vou ser Líder de Ginásio, aí você vai dizer que me conheceu antes. Quer treinar?"
+			Spotted: "Ei! Você veio lá de cima! Então sabe lutar! Vem, vem, vem, a minha primeira luta de verdade!"
+			Again: "Voltou! O Brock diz que quem perde e volta é que presta. Vamos de novo?"
+			Rematch: "Revanche? O Sandshrew nem dormiu de tanta vontade!"
+			Defeated: "Perdi! Foi a melhor luta desde que a gente veio parar aqui. Toma, estava no fundo da minha mochila."
+		}
+
+		Talks: {
+			Before1: {
+				Ask: "Como você chegou aqui?"
+				Say: "Pulei a roleta do Ginásio de Pewter para ver uma luta sem pagar. Aí o céu acendeu todo verde, o chão pulou, e quando eu fui embora a porta da rua dava numa caverna."
+			}
+			Before2: {
+				Ask: "Por que não sobe a corda?"
+				Say: "Já subi. Lá em cima tem floresta, tem lago, e de noite tem um olho do tamanho de uma casa. Só não tem Pewter. Aí eu desci de novo."
+			}
+			Before3: {
+				Ask: "E esses barulhos?"
+				Say: "É ele. Tem dois olhos e anda por dentro da parede. O Brock disse que ele não morde. O Brock disse isso correndo."
+			}
+			After1: {
+				Ask: "Você vai voltar para casa?"
+				Say: "Vou! O Brock prometeu que ninguém fica para trás. E quando a gente voltar, quem vai desafiar ele sou eu. Pagando a entrada, desta vez."
+			}
+			After2: {
+				Ask: "E se demorar?"
+				Say: "Aí eu treino mais. E você me conta como é o mar? Dizem que caiu um ginásio inteiro lá."
+			}
+		}
+	}
+
+	Xisto: {
+		DisplayName: Xisto
+
+		Dialogue: {
+			Greeting: "Xisto, vigia noturno do Museu de Pewter. Quarenta anos de ronda e nunca sumiu uma peça. Aí sumiu a cidade."
+			Spotted: "Alto lá. Visita a esta hora, e sem crachá. O regulamento é claro: primeiro a gente luta, depois você passa."
+			Again: "De novo? O regulamento não proíbe. Também, ele não previa nada disto."
+			Rematch: "Boa noite. Ou bom dia. Aqui embaixo é sempre hora da ronda. Quer lutar mais uma?"
+			Defeated: "Muito bem. Vou anotar no livro da portaria: \"entrou por mérito\". Leve isto, é da lojinha do museu."
+		}
+
+		Talks: {
+			Before1: {
+				Ask: "O que um vigia faz aqui?"
+				Say: "O Museu fica do lado do Ginásio. Vi uma luz verde por baixo da porta da arena e entrei para apagar. Não era lâmpada."
+			}
+			Before2: {
+				Ask: "Esses fósseis estão vivos?"
+				Say: "Passei quarenta anos do lado destes dois na vitrine da sala três. Pedra, os dois. A luz passou por eles, e de manhã estavam pedindo comida. Aquilo não atravessa só parede."
+			}
+			Before3: {
+				Ask: "Que horas são?"
+				Say: "Boa pergunta. Meu relógio parou na hora do clarão. De vez em quando ele anda. Para trás."
+			}
+			Before4: {
+				Ask: "Mais alguém passou por aqui?"
+				Say: "Uma pessoa de capuz, com um baú. Pedi o nome para o livro da portaria, como manda o regulamento. A resposta foi: \"Deixe em branco. Um dia o senhor preenche.\" Está em branco até hoje."
+			}
+			After1: {
+				Ask: "O livro continua em branco?"
+				Say: "Continua. Engraçado: quando você venceu eu fui anotar, e o livro abriu sozinho naquela página. Deve ser a idade. Minha ou dele."
+			}
+			After2: {
+				Ask: "E os fósseis, vão para casa?"
+				Say: "Vão. Só não sei para qual. A deles fica a milhões de anos daqui. Mas do jeito que o céu anda, eu não descarto nada."
 			}
 		}
 	}
@@ -2459,6 +2574,8 @@ CommonTooltips.NoLevelCap: Seus Pokémon obedecem em qualquer nível
 NPCs.Trainers: {
 	Busy: "{0} está no meio de uma batalha. Espere a sua vez!"
 	PrizeMoney: Você recebeu {0} de prêmio!
+	NextLeader: "Próximo desafio: {0}. Faça {1} em uma Bancada de Trabalho para chamar quem cuida desse ginásio."
+	NextLeague: "Você tem as oito insígnias! Faça {1} em uma Bancada de Trabalho e enfrente a Liga Pokémon."
 	Arrived: "{0} chegou!"
 	AlreadyHere: "{0} já está por aqui!"
 
@@ -2786,15 +2903,9 @@ Multiplayer: {
 	}
 }
 
-WorldGen.GymsPass: Construindo o Ginásio Pokémon e a Liga
-
 Pedestals: {
 	Locked: "{0}: {1}"
-	AllBadges: Você já tem as oito insígnias! Sua próxima parada é o pedestal da Liga Pokémon.
-	GymBuilt: Um Ginásio Pokémon foi construído a {0} blocos a {1} do ponto de nascimento. Clique com o botão direito no pedestal para desafiar os Líderes de Ginásio!
-	LeagueBuilt: A Liga Pokémon fica a {0} blocos a {1} do ponto de nascimento. O pedestal dela chama a Elite dos Quatro e o Campeão.
-	East: leste
-	West: oeste
+	AllBadges: "Você já tem as oito insígnias! Agora é a vez da Liga Pokémon: faça o Convite da Liga em uma Bancada de Trabalho."
 }
 
 Tiles.GymPedestal.MapEntry: Pedestal do Ginásio
@@ -2855,7 +2966,7 @@ BrockGym: {
 	MapEntrance: Entrada do Ginásio do Brock
 	Scenes: {
 		Skip: "Segure {0} para pular"
-		Hall1: "Esta arena foi escavada dentro da montanha, pedra por pedra."
+		Hall1: "Esta é a arena de Pewter. Ela dormiu em Kanto e acordou aqui embaixo, comigo dentro."
 		Hall2: "Ouviu isso? Tem alguém atrás daquele portão, e ele acordou com vontade de lutar."
 		Hall3: "Me mostre que você merece conhecê-lo!"
 		Onix1: "Geodude, descanse. Você lutou bem."
@@ -2918,6 +3029,7 @@ BrockGym: {
 			Good: "{0} escapou por pouco!"
 			Miss: "O Onix pegou {0} em cheio por baixo da terra!"
 		}
+		Shell: "Placas de pedra protegem o Onix! Cada golpe quebra uma parte delas."
 		Rain: {
 			Perfect: "{0} quebrou todas as pedras e devolveu a maior! A couraça do Onix rachou!"
 			Good: "{0} devolveu a pedra gigante para o Onix!"
@@ -3170,6 +3282,7 @@ NPCs.Brock.Barks: {
 	Hail2: "Só passa daqui quem é firme!"
 	Hail3: "O céu acendeu de novo ontem à noite."
 	Hail4: "Ouviu? O Onix está acordado hoje."
+	Hail5: "Em Pewter já deve ser hora da janta."
 	HailAfter1: "Olha só quem voltou!"
 	HailAfter2: "O Onix sentiu a sua falta. Do jeito dele."
 	HailAfter3: "Dormi bem hoje. Sonho nenhum."
@@ -3185,6 +3298,30 @@ NPCs.Brock.Barks: {
 	Victory2: "A montanha não sai do lugar. Volte quando quiser."
 	FirstVictory: "Estranho. Eu juro que já vi isso acontecer."
 	ChestOpens: "Tanto tempo do lado dessa tampa, e eu nunca olhei."
+}
+
+NPCs.Mica.Barks: {
+	Hail1: "Cuidado com o degrau! Não tem degrau, é que o chão cai."
+	Hail2: "Hoje ele passou duas vezes. Eu contei."
+	HailAfter1: "Oi de novo! Trouxe comida?"
+	HailAfter2: "Fala para o Brock que eu estou treinando!"
+	BattleStart1: "Diglett, igual a gente ensaiou!"
+	LastPokemon: "Agora é você, {0}! Mostra para eles!"
+	Recall1: "{0}! Volta, volta, volta! Você foi demais!"
+	TheirsFell1: "Caiu? Caiu! A gente derrubou {0}!"
+	Victory1: "Eu ganhei? EU GANHEI! Brock! Você viu?"
+}
+
+NPCs.Xisto.Barks: {
+	Hail1: "Tudo em ordem por aqui. Dentro do possível."
+	Hail2: "Favor não alimentar as peças do museu."
+	HailAfter1: "Pode passar. Seu nome já está no livro."
+	HailAfter2: "Ronda feita. Nenhuma peça faltando. Duas mastigando."
+	BattleStart1: "Kabuto, a visita quer ver você de perto."
+	LastPokemon: "{0}, saia da vitrine!"
+	Recall1: "{0}, de volta para a vitrine. Belo trabalho."
+	TheirsFell1: "{0} precisa sentar um pouco. A casa espera."
+	Victory1: "Visita encerrada. Volte no próximo horário."
 }
 
 NPCs.Misty.Barks: {

@@ -37,7 +37,7 @@ It started as a fan fork of [Terramon](https://github.com/JamzOJamz/Terramon) an
 
 New to the mod? This is the whole loop, from your first world to the Champion.
 
-1. **Create a new world.** The Gyms, the League buildings and a **Pokémon Center** next to spawn are built while the world is generated, so an old world won't have them.
+1. **Create a new world.** Brock's and Misty's Gyms and a **Pokémon Center** next to spawn are built while the world is generated, so an old world won't have them.
 2. **Meet Professor Oak.** He arrives on your first day, explains how everything works and lets you **choose your first partner**. You can call him again later to hear it all once more.
 3. **Catch Pokémon.** Throw a Poké Ball at a wild Pokémon. Weaken it first: low HP and status conditions (sleep, paralysis...) make it much easier to catch. Each Pokémon lives in its own places, at its own time and depth, and some are much rarer than others: the Pokédex tells you where, when and how rare.
 4. **Battle.** Walk up to a wild Pokémon or a trainer and the battle starts in place, with the classic menu: **Fight, Bag, Pokémon and Run**.
@@ -92,7 +92,7 @@ There is a story waiting for you along the road to the League, told through what
 </tr>
 </table>
 
-**Brock's Gym is a show of its own:** you go in through the mouth of a giant's skull, cross caves where someone lives, and come out in a hall carved inside the mountain, with real depth behind the arena, scenes told like a film, and keys to press at the right time when Onix comes for you. The other Gyms will get their own ideas in the next versions.
+**Brock's Gym is a show of its own:** you go in through the mouth of a giant's skull, cross caves where someone lives, battle whoever got stuck there with him, and come out in a hall carved inside the mountain, with real depth behind the arena, scenes told like a film, and keys to press at the right time when Onix comes for you. The other Gyms will get their own ideas in the next versions.
 
 <table>
 <tr>
@@ -105,7 +105,7 @@ There is a story waiting for you along the road to the League, told through what
 </tr>
 </table>
 
-Each Gym Leader accepts your challenge after a Terraria boss and the previous badge. Talk to them in their Gym, or call them with their challenge item, crafted at a Work Bench. Every badge also raises your team's level cap.
+Each Gym Leader accepts your challenge after a Terraria boss and the previous badge. Brock and Misty wait in their Gyms; the others come when you use their challenge item, crafted at a Work Bench, and with every badge the game tells you who's next. Every badge also raises your team's level cap.
 
 | | Leader | Unlocked by | Badge | Level cap |
 |:-:|---|---|---|:-:|
@@ -204,7 +204,7 @@ The **Pokédex** (<kbd>P</kbd>) is a window of night sky: each Pokémon you obta
 </div>
 
 > [!TIP]
-> **Mods folder:** `Documents/My Games/Terraria/tModLoader/Mods`. Then open tModLoader, go to **Workshop → Manage Mods**, enable both and reload. A **new world** comes with the Gyms, the League, the Pokémon Center and Professor Oak. The language follows your game: Portuguese (Brasil) or English.
+> **Mods folder:** `Documents/My Games/Terraria/tModLoader/Mods`. Then open tModLoader, go to **Workshop → Manage Mods**, enable both and reload. A **new world** comes with Brock's and Misty's Gyms, the Pokémon Center and Professor Oak. The language follows your game: Portuguese (Brasil) or English.
 
 > [!WARNING]
 > Pokerraria replaces the original Terramon: don't enable both. If you played an older version (the file was called `Terramon.tmod`), delete that file from the Mods folder. Characters start their team from scratch.

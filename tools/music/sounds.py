@@ -1,5 +1,5 @@
 """
-The short sounds of a battle and of the caves of Brock's Gym, made from waves and noise: nothing is recorded.
+The short sounds of a battle and of Brock's Gym, made from waves and noise: nothing is recorded.
 
     python3 sounds.py                       straight into Pokerraria/Sounds
     python3 sounds.py <folder> <names...>   only these
@@ -173,8 +173,20 @@ def steps():
     return x, 0.6
 
 
+def sees():
+    """Someone saw you: two notes that jump, with a snap at each one."""
+    t = time(0.75)
+    x = np.zeros_like(t)
+    for at, notes, fade, loud in ((0.0, (587.3, 880.0), 0.05, 0.8), (0.085, (880.0, 1174.7, 1760.0), 0.2, 1.0)):
+        for i, f in enumerate(notes):
+            a = 2 * np.pi * f * np.maximum(0, t - at) + 0.5 * np.sin(2 * np.pi * 6.5 * t) * (at > 0)
+            x += (pulse(a, 0.3, 9) * 0.6 + np.sin(a) * 0.3) * pluck(t, at, 0.003, fade) * loud / (1 + i * 0.35)
+        x += sweep(noise(t, 71 + int(at * 100)), [(0, 5200), (0.75, 3000)], 1.1) * pluck(t, at, 0.001, 0.02) * 1.1
+    return x, 0.2
+
+
 SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
-              cave_growl=growl, cave_breath=breath, cave_steps=steps)
+              cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees)
 
 if __name__ == '__main__':
     to = sys.argv[1] if len(sys.argv) > 1 else OUT

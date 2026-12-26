@@ -37,7 +37,7 @@ Começou como um fork de fã do [Terramon](https://github.com/JamzOJamz/Terramon
 
 Novo no mod? Este é o caminho todo, do seu primeiro mundo até o Campeão.
 
-1. **Crie um mundo novo.** Os Ginásios, os prédios da Liga e um **Centro Pokémon** perto do spawn são construídos durante a criação do mundo, então um mundo antigo não vai ter eles.
+1. **Crie um mundo novo.** Os Ginásios do Brock e da Misty e um **Centro Pokémon** perto do spawn são construídos durante a criação do mundo, então um mundo antigo não vai ter eles.
 2. **Conheça o Professor Carvalho.** Ele chega no seu primeiro dia, explica como tudo funciona e deixa você **escolher seu primeiro parceiro**. Dá para chamar ele de novo depois para ouvir tudo outra vez.
 3. **Capture Pokémon.** Jogue uma Poké Bola em um Pokémon selvagem. Enfraqueça ele antes: pouco HP e condições de status (sono, paralisia...) deixam a captura muito mais fácil. Cada Pokémon tem os seus lugares, o seu horário e a sua profundidade, e alguns são bem mais raros que outros: a Pokédex conta onde, quando e o quanto.
 4. **Batalhe.** Chegue perto de um Pokémon selvagem ou de um treinador e a batalha começa ali mesmo, com o menu clássico: **Lutar, Mochila, Pokémon e Fugir**.
@@ -92,7 +92,7 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 </tr>
 </table>
 
-**O Ginásio do Brock é um espetáculo à parte:** você entra pela boca do crânio de um gigante, atravessa cavernas onde alguém mora e chega em um salão escavado dentro da montanha, com profundidade de verdade atrás da arena, cenas contadas como um filme e teclas para apertar na hora certa quando o Onix vem para cima. Os outros Ginásios ganham as suas próprias ideias nas próximas versões.
+**O Ginásio do Brock é um espetáculo à parte:** você entra pela boca do crânio de um gigante, atravessa cavernas onde alguém mora, luta com quem ficou preso ali com ele e chega em um salão escavado dentro da montanha, com profundidade de verdade atrás da arena, cenas contadas como um filme e teclas para apertar na hora certa quando o Onix vem para cima. Os outros Ginásios ganham as suas próprias ideias nas próximas versões.
 
 <table>
 <tr>
@@ -105,7 +105,7 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 </tr>
 </table>
 
-Cada Líder de Ginásio aceita seu desafio depois de um chefe do Terraria e da insígnia anterior. Fale com eles no Ginásio, ou chame com o item de desafio, feito na Bancada de Trabalho. Cada insígnia também aumenta o limite de nível da sua equipe.
+Cada Líder de Ginásio aceita seu desafio depois de um chefe do Terraria e da insígnia anterior. Brock e Misty esperam nos Ginásios deles; os outros vêm quando você usa o item de desafio, feito na Bancada de Trabalho, e a cada insígnia o jogo diz quem é o próximo. Cada insígnia também aumenta o limite de nível da sua equipe.
 
 | | Líder | Liberado por | Insígnia | Limite de nível |
 |:-:|---|---|---|:-:|
@@ -204,7 +204,7 @@ A **Pokédex** (<kbd>P</kbd>) é uma janela de céu noturno: cada Pokémon que v
 </div>
 
 > [!TIP]
-> **Pasta Mods:** `Documentos/My Games/Terraria/tModLoader/Mods`. Depois abra o tModLoader, vá em **Workshop → Gerenciar Mods**, ative os dois e recarregue. Um **mundo novo** já vem com os Ginásios, a Liga, o Centro Pokémon e o Professor Carvalho. O idioma segue o do seu jogo: Português (Brasil) ou English.
+> **Pasta Mods:** `Documentos/My Games/Terraria/tModLoader/Mods`. Depois abra o tModLoader, vá em **Workshop → Gerenciar Mods**, ative os dois e recarregue. Um **mundo novo** já vem com os Ginásios do Brock e da Misty, o Centro Pokémon e o Professor Carvalho. O idioma segue o do seu jogo: Português (Brasil) ou English.
 
 > [!WARNING]
 > O Pokerraria substitui o Terramon original: não ative os dois juntos. Se você jogava uma versão antiga (o arquivo se chamava `Terramon.tmod`), apague esse arquivo da pasta Mods. Os personagens começam a equipe do zero.

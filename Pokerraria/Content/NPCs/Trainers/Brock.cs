@@ -25,6 +25,9 @@ public class Brock : GymLeader
         [NationalDexID.Onix] = [MoveID.RockTomb, MoveID.SmackDown, MoveID.Bind, MoveID.RockPolish]
     };
 
+    // The guardian of the mountain takes a good fight to bring down
+    protected override float ToughnessOf(ushort id) => id == NationalDexID.Onix ? 2f : 1f;
+
     protected override int LookAlike => NPCID.Guide;
 
     // Custom walk cycle: 8 frames of 20x32 pixel art (facing left), stored at 1.5x (30x48 per frame) so he is
@@ -58,11 +61,11 @@ public class Brock : GymLeader
     // the dungeon in those before them, and nowhere in the first ones
     protected override bool CanTell(string topic) => topic switch
     {
-        "Before3" or "Before5" => BrockGymSystem.HasFrame,
-        "Before1" or "Before9" => BrockGymSystem.HasDepths,
-        "Before8" => BrockGymSystem.HasDungeon && !BrockGymSystem.HasDepths,
+        "Before3" or "Before11" => BrockGymSystem.HasDepths,
+        "Before5" or "Before7" => BrockGymSystem.HasFrame,
+        "Before10" => BrockGymSystem.HasDungeon && !BrockGymSystem.HasDepths,
         "Locked2" or "After1" => BrockGymSystem.HasDungeon,
-        "Before10" => GateBossDefeated,
+        "Before12" => GateBossDefeated,
         _ => true
     };
 

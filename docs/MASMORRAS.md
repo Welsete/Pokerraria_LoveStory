@@ -16,13 +16,14 @@ nos mundos feitos até a 0.6.1 até alguém usar "Reformar o ginásio" (painel F
 | Parte | O que acontece |
 |---|---|
 | Entrada (superfície) | O crânio de um gigante saindo de uma colina, com a boca aberta segurada por madeira. A corda desce pela garganta. De vez em quando alguém olha de dentro do olho. |
-| 1. A queda | O fundo da corda. Dois olhos em uma toca, uma placa. |
+| 1. A queda | O fundo da corda. Dois olhos em uma toca, uma placa, e a **Mica**, a primeira treinadora (Diglett 10, Sandshrew 11). |
 | 2. As costelas | Um abismo com espinhos no fundo. As costelas soltas caem pouco depois da primeira pisada e voltam em uns 5 segundos. |
 | 3. O sopro | A montanha respira por três bocas. Quem fica em cima na hora certa sobe. |
 | 4. A escada | Um pedregulho cai e rola atrás de quem desce. Um buraco no meio da escada serve de abrigo, e no fim tem um fosso para pular. |
 | 5. As alavancas | Três iguais, sem pista: uma abre o portão, as outras soltam uma pedra. Um olho esculpido acorda, segue quem chega, fica bravo com a errada e fecha quando o portão abre. Embaixo do chão rachado, o porão com o segundo baú. |
 | 6. A corrida | O chão cai atrás de quem corre, com alguém passando por baixo. Quem cai acha uma corda no começo. |
 | 7. A boca do salão | A última placa, e a galeria de entrada do salão. |
+| A arena | O **Xisto** faz a ronda na metade de cá (Kabuto 10, Omanyte 11). Depois dele, o Brock. |
 | O baú | Atrás do Brock, em dois degraus de pedra. Só abre para quem venceu ele naquele mundo. |
 
 Regras que valem para qualquer mudança:
@@ -31,6 +32,11 @@ Regras que valem para qualquer mudança:
   confere isso é `tools/gym/check_depths.c`.
 - Nada de cair por azar: antes de cada perigo tem um aviso (o chão treme, sai fumaça, sai um ronco).
 - Tudo volta ao lugar quando ninguém está mais lá dentro. O chão rachado do porão fica aberto.
+
+Os dois treinadores (`Content/NPCs/Trainers/GymTrainer.cs`) chamam o jogador assim que veem ele, uma vez por mundo. Quem
+perde precisa se afastar uns 40 blocos antes de ser chamado de novo. A dificuldade foi medida no motor da batalha: quem já
+tem time para o Brock passa pelos dois sem susto, e quem está um pouco abaixo tem uma luta de verdade. O pior caso é o
+Charmander contra o Xisto (time no nível 12: vence umas 7 em cada 10).
 
 Onde está cada coisa:
 

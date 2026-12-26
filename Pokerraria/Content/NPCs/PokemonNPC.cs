@@ -3,6 +3,7 @@ using Newtonsoft.Json.Linq;
 using ReLogic.Content;
 using Pokerraria.Content.Commands;
 using Pokerraria.Content.Configs;
+using Pokerraria.Content.GUI;
 using Pokerraria.Content.Dusts;
 using Pokerraria.Content.GUI.Common;
 using Pokerraria.Content.GUI.TurnBased;
@@ -53,6 +54,10 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     ///     How long a fainted wild Pokémon lies on the ground after its battle, so it can still be caught.
     /// </summary>
     private const int KnockedOutTicks = 60 * 8;
+
+    // Ticks it takes to fall over
+    private const int LiesFrom = 15;
+
     private int _faintTime;
     private int _knockedOutTime;
     private int _lastFoe = -1;
@@ -64,11 +69,6 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     private bool _noGravityBeforeCapture;
     private int _shinySparkleTimer;
     private bool _shinyAnnounced;
-
-    /// <summary>
-    ///     Whether the "throw a Poké Ball" hint was already shown at the end of the battle that knocked it out.
-    /// </summary>
-    public bool HintShown;
 
     // How close (in pixels) the local player has to be to hear a shiny Pokémon's twinkle
     private const float ShinyNoticeRange = 16f * 60f;
@@ -321,10 +321,13 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
 
         var animScale = animSet?.WorldScale ?? 1f;
 
+        // Running up to the other one in a battle, and back
+        drawPos += BattleLunge.OffsetOf(this);
+
         if (Data != null && BattlePlayback.ShownHP(Data) == 0 && !PlasmaState)
         {
             // Knocked out: tips over backwards onto its side, darkens, and blinks just before leaving
-            var fall = Math.Min(_faintTime / 15f, 1f);
+            var fall = Math.Min(_faintTime / (float)LiesFrom, 1f);
             if (animSet == null)
             {
                 rotation = fall * MathHelper.PiOver2 * (NPC.spriteDirection == 1 ? -1 : 1);
@@ -443,6 +446,8 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
         writer.WriteFlags(PlasmaState, _isSpawnedFromRelease);
         writer.Write((byte)_reaction);
         writer.Write(_thrower);
+        writer.Write((ushort)_knockedOutTime);
+        writer.Write((short)_lastFoe);
     }
 
     public override void ReceiveExtraAI(BinaryReader reader)
@@ -454,6 +459,10 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
         reader.ReadFlags(out var plasmaState, out var isSpawnedFromRelease);
         var reaction = (Reaction)reader.ReadByte();
         _thrower = reader.ReadByte();
+        var knockedOutTime = reader.ReadUInt16();
+        var lastFoe = reader.ReadInt16();
+        if (knockedOutTime > 0 && (isFirstSync || _knockedOutTime > 0))
+            (_knockedOutTime, _lastFoe, _faintTime) = (knockedOutTime, lastFoe, Math.Max(_faintTime, LiesFrom));
         if (reaction != _reaction)
             (_reaction, _reactionTime) = (reaction, 0);
         if (PlasmaState && !plasmaState && !isFirstSync)
@@ -576,9 +585,10 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
             return;
         }
 
-        if (_knockedOutTime++ == 0 && _lastFoe == Main.myPlayer && !Main.dedServ && !HintShown)
-            Main.NewText(Language.GetTextValue("Mods.Pokerraria.Battle.KnockedOutHint", Data.DisplayName),
-                new Color(255, 215, 94));
+        // The notice over it lasts as long as the chance to catch it does
+        _knockedOutTime++;
+        if (!Main.dedServ && !PlasmaState && _lastFoe == Main.myPlayer)
+            WildNotices.CanStillCatch(NPC, Data, 1f - _knockedOutTime / (float)KnockedOutTicks);
 
         if (_knockedOutTime >= KnockedOutTicks && Main.netMode != NetmodeID.MultiplayerClient)
             WakeAndRun(Math.Max(0, _lastFoe));
@@ -603,14 +613,9 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
             return;
         }
 
-        _faintTime = 15; // Already lying down
-        _knockedOutTime = 1; // Full time left, and no repeated hint
-        var text = Language.GetTextValue("Mods.Pokerraria.Battle.StillKnockedOut", Data.DisplayName);
-        var color = new Color(255, 215, 94);
-        if (Main.netMode == NetmodeID.Server)
-            Terraria.Chat.ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(text), color);
-        else
-            Main.NewText(text, color);
+        // Already lying down, with the full time left
+        (_faintTime, _knockedOutTime, _lastFoe) = (LiesFrom, 1, thrower);
+        NPC.netUpdate = true;
     }
 
     private void ShinyEffect()

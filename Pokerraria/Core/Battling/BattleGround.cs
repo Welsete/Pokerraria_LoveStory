@@ -15,8 +15,8 @@ namespace Pokerraria.Core.Battling;
 /// </summary>
 public sealed class BattleGround : ModPlayer
 {
-    // Between the feet of both Pokémon, the small ones and the longest: in the arena of a Gym, and on a court
-    private static readonly (float Nearest, float Furthest) ArenaRoom = (144f, 200f), CourtRoom = (208f, 264f);
+    // Between the feet of both Pokémon, the small ones and the longest, and how much of it is left free between them
+    private const float Nearest = 272f, Furthest = 440f, Free = 208f;
 
     // From a small Pokémon to whoever sent it out
     private const float Behind = 46f;
@@ -55,14 +55,18 @@ public sealed class BattleGround : ModPlayer
     /// </summary>
     public static float Apart(PokemonData one, PokemonData other)
     {
-        var (nearest, furthest) = _court ? CourtRoom : ArenaRoom;
         // The room between them is the same as with the small ones
-        return MathHelper.Clamp(PokemonAnimations.ReachOf(one) + PokemonAnimations.ReachOf(other) + (_court ? 76f : 12f), nearest, furthest);
+        return MathHelper.Clamp(PokemonAnimations.ReachOf(one) + PokemonAnimations.ReachOf(other) + Free, Nearest, Furthest);
     }
 
     // Where a trainer stands so that none of their team covers them
-    private static float RoomFor(IEnumerable<PokemonData> team)
-        => (_court ? CourtRoom : ArenaRoom).Furthest / 2f + Math.Max(Behind, team.Where(mon => mon != null).Select(PokemonAnimations.ReachOf).DefaultIfEmpty().Max() * 0.9f + 22f);
+    private static float RoomFor(IEnumerable<PokemonData> team, IEnumerable<PokemonData> rivals)
+    {
+        float own = Longest(team), other = Longest(rivals);
+        return MathHelper.Clamp(own + other + Free, Nearest, Furthest) / 2f + Math.Max(Behind, own * 0.9f + 22f);
+
+        static float Longest(IEnumerable<PokemonData> some) => some.Where(mon => mon != null).Select(PokemonAnimations.ReachOf).DefaultIfEmpty().Max();
+    }
 
     /// <summary>
     ///     Whether a Pokémon stays in the air instead of standing.
@@ -88,15 +92,13 @@ public sealed class BattleGround : ModPlayer
         var player = Main.LocalPlayer;
         var alone = Main.netMode == NetmodeID.SinglePlayer;
         var host = client?.Foe as TrainerNPC;
+        var (team, rivals) = (TerramonPlayer.LocalPlayer.Party, client?.Foe?.GetBattleTeam() ?? []);
+        _playerAt = RoomFor(team, rivals);
         if (host?.Stage is { } arena)
-        {
             (_middle, _way) = (arena, 1);
-            _playerAt = RoomFor(TerramonPlayer.LocalPlayer.Party);
-        }
         else if (alone && client?.Foe is PokemonNPC or TrainerNPC && ClientConfig.Instance.BattleCourt && Under(player) is var (tile, level))
         {
             _court = true;
-            _playerAt = RoomFor(TerramonPlayer.LocalPlayer.Party);
             _way = client.Foe.SyncedEntity.Center.X >= player.Center.X ? 1 : -1;
             _middle = new Vector2(player.Center.X + _way * _playerAt, level);
             BattleCourt.Raise(_middle, tile);
@@ -104,7 +106,7 @@ public sealed class BattleGround : ModPlayer
         else
             return;
 
-        _hostAt = host == null ? 0f : RoomFor(host.GetBattleTeam());
+        _hostAt = host == null ? 0f : RoomFor(rivals, team);
 
         _taken = true;
         _apart = Wanted;

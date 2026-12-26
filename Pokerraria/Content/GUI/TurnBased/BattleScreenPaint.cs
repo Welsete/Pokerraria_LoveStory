@@ -179,6 +179,33 @@ internal static class BattleScreenPaint
     }
 
     /// <summary>
+    ///     The notice over a knocked out Pokémon that can still be caught: a Poké Ball that hops, what to do, and the time left
+    ///     going down.
+    /// </summary>
+    /// <param name="left">Of the time, 0 to 1.</param>
+    public static void LastChance(Canvas c, string text, IReadOnlyList<(string Word, Color Color)> marks, Texture2D ball, float left, float time)
+    {
+        const float size = 7f;
+        const int block = 26, h = 31;
+        var words = (int)MathF.Ceiling(Text.Width(text, size * c.S) / c.S);
+        var w = block + words + 20;
+        var strip = c.At(-w / 2, -h);
+        var hurry = left < 0.35f ? 0.5f + 0.5f * MathF.Sin(time * 14f) : 0f;
+        BattlePaint.Panel(strip, w, h, time, 0.45f, 9);
+        var hop = MathF.Abs(MathF.Sin(time * (left < 0.35f ? 9f : 5f))) * 3f;
+        if (ball != null)
+            c.Batch.Draw(ball, new Vector2(strip.X + 17f * c.S, strip.Y + (13f - hop) * c.S), null, Color.White * c.Opacity, MathF.Sin(time * 5f) * 0.25f, new Vector2(ball.Width, ball.Height) / 2f, c.S, SpriteEffects.None, 0f);
+        Message(strip, block + 5, 0, words + 12, h - 7, text, int.MaxValue, size, BattlePaint.Cream, marks);
+        // What is left of it
+        int room = w - 20, full = (int)MathF.Round(room * MathHelper.Clamp(left, 0f, 1f));
+        strip.Fill(9, h - 9, room + 2, 5, BattlePaint.Ink);
+        strip.Fill(10, h - 8, room, 3, new Color(38, 32, 66));
+        var color = BattlePaint.Mix(BattlePaint.Mix(new Color(255, 104, 84), BattlePaint.Gold, left * 2f), Color.White, hurry * 0.6f);
+        strip.Fill(10, h - 8, full, 3, color);
+        strip.Fill(10, h - 8, full, 1, BattlePaint.Mix(color, Color.White, 0.5f));
+    }
+
+    /// <summary>
     ///     The little heart that bobs once a message is all written.
     /// </summary>
     public static void Done(Canvas c, int x, int y, float time)
@@ -340,6 +367,7 @@ internal static class BattleScreenPaint
         public int Emblem, SecondEmblem; // -1 for none
         public int Gender; // 0 male, 1 female, -1 none
         public float HpPart, HpGhost, Exp;
+        public float[] Marks; // Where its armor holds (see BattleShell), or null
         public bool ShowExp, Shiny;
         public float Flash, Gray;
         public List<(string Stat, int Stage)> Boosts;
@@ -380,6 +408,12 @@ internal static class BattleScreenPaint
 
         const int barY = 21;
         BattlePaint.HpBar(c, left, barY, barWidth, 9, info.HpPart, info.HpGhost, time);
+        if (info.Marks != null)
+        {
+            foreach (var mark in info.Marks)
+                BattlePaint.HpMark(c, left + 2 + (int)(barWidth * mark), barY, 9, info.HpPart > mark + 0.001f, time);
+        }
+
         Write(c, info.Hp, left + barWidth, barY + 13f, 6.2f, BattlePaint.Cream, 1f);
         if (!string.IsNullOrEmpty(info.Status))
         {

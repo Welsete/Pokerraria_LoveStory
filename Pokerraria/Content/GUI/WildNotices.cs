@@ -1,6 +1,7 @@
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Core.Battling;
 using Pokerraria.Core.Loaders.UILoading;
+using Terraria.Localization;
 using Terraria.UI;
 
 namespace Pokerraria.Content.GUI;
@@ -24,13 +25,47 @@ public sealed class WildNotices : SmartUIState
         public float Age;
     }
 
-    private static readonly List<Notice> Notices = [];
+    // A wild Pokémon that lies there and can still be caught
+    private sealed class Chance
+    {
+        public NPC Who;
+        public string Text;
+        public readonly List<(string Word, Color Color)> Marks = [];
+        public float Left, Age;
+        public uint Told;
+    }
 
-    public override bool Visible => Notices.Count > 0;
+    private static readonly List<Notice> Notices = [];
+    private static readonly List<Chance> Chances = [];
+
+    public override bool Visible => Notices.Count > 0 || Chances.Count > 0;
 
     public override int InsertionIndex(List<GameInterfaceLayer> layers) => Math.Max(0, layers.FindIndex(layer => layer.Name.Equals("Vanilla: Entity Health Bars")));
 
-    public override void Unload() => Notices.Clear();
+    public override void Unload() => Clear();
+
+    private static void Clear()
+    {
+        Notices.Clear();
+        Chances.Clear();
+    }
+
+    /// <summary>
+    ///     Keeps a notice over a knocked out Pokémon, with how much is left of the time to catch it. It has to be told every
+    ///     tick: once it isn't, because it was caught, ran away or went into a ball, the notice goes too.
+    /// </summary>
+    internal static void CanStillCatch(NPC who, PokemonData mon, float left)
+    {
+        var chance = Chances.Find(one => one.Who == who);
+        if (chance == null)
+        {
+            chance = new Chance { Who = who };
+            chance.Text = BattleScreenPaint.Untag(Language.GetTextValue("Mods.Pokerraria.Battle.CanStillCatch", BattleLog.HighlightMon(mon.DisplayName, false)), chance.Marks);
+            Chances.Add(chance);
+        }
+
+        (chance.Left, chance.Told) = (MathHelper.Clamp(left, 0f, 1f), Main.GameUpdateCount);
+    }
 
     /// <param name="text">What it says, with color tags if need be.</param>
     /// <param name="at">Where, in the world: it's written right over that place.</param>
@@ -51,7 +86,10 @@ public sealed class WildNotices : SmartUIState
     public override void SafeUpdate(GameTime gameTime)
     {
         if (Main.gameMenu)
-            Notices.Clear();
+            Clear();
+        foreach (var chance in Chances)
+            chance.Age++;
+        Chances.RemoveAll(chance => !chance.Who.active || Main.GameUpdateCount - chance.Told > 3);
         for (var i = Notices.Count - 1; i >= 0; i--)
         {
             if (++Notices[i].Age > Comes + Stays + Goes)
@@ -67,6 +105,14 @@ public sealed class WildNotices : SmartUIState
         BattleLook.Paint(spriteBatch, batch =>
         {
             var s = Math.Max(1, BattleLook.Scale - 1);
+            foreach (var chance in Chances)
+            {
+                var come = Math.Min(1f, chance.Age / Comes);
+                var at = Vector2.Transform(chance.Who.Top - new Vector2(0f, 16f) - Main.screenPosition, Main.GameViewMatrix.TransformationMatrix);
+                var canvas = new Canvas(batch, (int)MathF.Round(at.X), (int)MathF.Round(at.Y + (1f - BattlePaint.OutBack(come, 2f)) * 10f * s), s).Faded(Math.Min(1f, come * 1.6f));
+                BattleScreenPaint.LastChance(canvas, chance.Text, chance.Marks, BattleLook.Ball, chance.Left, BattleLook.Time);
+            }
+
             foreach (var notice in Notices)
             {
                 var come = Math.Min(1f, notice.Age / Comes);

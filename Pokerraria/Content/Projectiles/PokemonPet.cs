@@ -23,9 +23,6 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
 {
     public delegate void CustomFindFrame(PokemonPet proj);
 
-    // How far from its foe it stands in a battle. Big ones stand a little further, so they don't cover each other
-    private const float DistanceFromFoe = 128f, FurthestFromFoe = 188f;
-
     private static readonly Asset<Texture2D> ResourceBarStartTexture;
     private static readonly Asset<Texture2D> ResourceBarMiddleTexture;
     private static readonly Asset<Texture2D> ResourceBarEndTexture;
@@ -221,6 +218,10 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
         var drawPos = Projectile.Center - Main.screenPosition +
                       new Vector2(0f,
                           Projectile.gfxOffY + DrawOriginOffsetY + (int)Math.Ceiling(Projectile.height / 2f) + 4);
+
+        // Running up to the other one in a battle, and back
+        if (!Projectile.isAPreviewDummy)
+            drawPos += BattleLunge.OffsetOf(Main.player[Projectile.owner].Pokerraria());
 
         // Apply attack animation offset
         if (_activeAttackTimer > 0)
@@ -1012,7 +1013,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
             TerramonPlayer rival => rival.ActivePetProjectile?.Data,
             _ => null
         };
-        var apart = MathHelper.Clamp(PokemonAnimations.ReachOf(Data) + PokemonAnimations.ReachOf(foe) + 12f, DistanceFromFoe, FurthestFromFoe);
+        var apart = BattleGround.Apart(Data, foe);
         var xTarget = foePos.X + (foeDir * apart);
         CustomTargetPosition = new Vector2(xTarget, foePos.Y);
     }

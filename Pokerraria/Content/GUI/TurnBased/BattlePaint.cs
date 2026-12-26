@@ -415,6 +415,26 @@ internal static class BattlePaint
     }
 
     /// <summary>
+    ///     A stone set in the HP bar, where the armor of whoever has one holds: golden until it's broken.
+    /// </summary>
+    public static void HpMark(Canvas c, int x, int y, int h, bool holds, float time)
+    {
+        var (light, body, shade) = holds ? (new Color(255, 240, 200), new Color(240, 178, 88), new Color(150, 96, 60)) : (new Color(120, 108, 128), new Color(84, 74, 98), new Color(58, 50, 74));
+        for (var row = -3; row < h + 3; row++)
+        {
+            var half = Math.Min(3, Math.Min(row + 3, h + 2 - row));
+            c.Fill(x - half - 1, y + row, half * 2 + 3, 1, Ink);
+            if (row is -3 || row == h + 2)
+                continue;
+            c.Fill(x - half, y + row, half + 1, 1, row < h / 2 ? light : body);
+            c.Fill(x + 1, y + row, half, 1, row < h / 2 ? body : shade);
+        }
+
+        if (holds)
+            c.Fill(x - 1, y + 1, 1, 2, Mix(light, Color.White, 0.5f + 0.5f * MathF.Sin(time * 4f)));
+    }
+
+    /// <summary>
     ///     The EXP bar: thin, from lilac to mint, with a spark at its tip.
     /// </summary>
     public static void ExpBar(Canvas c, int x, int y, int w, float part, float time)

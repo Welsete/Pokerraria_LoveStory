@@ -178,7 +178,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     // ai[2] = X of its home spot (where it appeared)
     private ref float WanderWait => ref NPC.ai[0];
     private ref float WanderTargetX => ref NPC.ai[1];
-    private ref float HomeX => ref NPC.ai[2];
+    private protected ref float HomeX => ref NPC.ai[2];
 
     public override string Texture => CustomTexture ?? $"Terraria/Images/NPC_{LookAlike}";
 
@@ -221,6 +221,11 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     ///     The highest level in this trainer's team, used for the prize money.
     /// </summary>
     public int HighestLevel => TeamSpec.Length == 0 ? 1 : TeamSpec.Max(s => s.Level);
+
+    /// <summary>
+    ///     How much of the sprite, from the top, is the face shown over the talk balloons. More for whoever wears a tall hat.
+    /// </summary>
+    internal virtual float FacePart => 0.52f;
 
     /// <summary>
     ///     The color that goes with this trainer: that of the type of its last Pokémon.
@@ -359,7 +364,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     /// <summary>
     ///     Whether there is something to stand on just in front of the trainer's feet.
     /// </summary>
-    private bool GroundAhead(int dir)
+    private protected bool GroundAhead(int dir)
     {
         var x = (int)((NPC.Center.X + dir * (NPC.width / 2f + 6f)) / 16f);
         var feetY = (int)((NPC.Bottom.Y + 2f) / 16f);
@@ -605,6 +610,9 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
             feet = Vector2.Lerp(feet, Hand, gone);
         }
 
+        // Running up to the other one, and back
+        feet += BattleLunge.OffsetOf(this);
+
         var effects = NPC.direction == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
         var position = (feet - screenPos).Floor();
         var height = 40f;
@@ -665,7 +673,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
 
     public override bool CanChat() => true;
 
-    private void TryStartBattle(Player player)
+    private protected void TryStartBattle(Player player)
     {
         var modPlayer = player.Pokerraria();
 
@@ -787,6 +795,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
                 var data = PokemonData.Create(s.ID, s.Level).Build();
                 data.IVs = new PokemonIVs(RollIV(min, max), RollIV(min, max), RollIV(min, max),
                     RollIV(min, max), RollIV(min, max), RollIV(min, max));
+                data.Toughness = ToughnessOf(s.ID);
                 data.HP = data.MaxHP; // IVs changed the max HP
                 if (TeamMoves != null && TeamMoves.TryGetValue(s.ID, out var moves))
                     data.Moves = new PokemonMoves(moves);
@@ -794,6 +803,11 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
             })
             .ToArray();
     }
+
+    /// <summary>
+    ///     How many times the HP of others like it this one has.
+    /// </summary>
+    protected virtual float ToughnessOf(ushort id) => 1f;
 
     private static byte RollIV(int min, int max) => (byte)Math.Clamp(Main.rand.Next(min, max + 1), 0, 31);
 

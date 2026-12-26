@@ -4,7 +4,7 @@ using Terraria.ModLoader.IO;
 namespace Pokerraria.Content.WorldGeneration;
 
 /// <summary>
-///     Areas of the world nobody can change: the Gym and League buildings and Brock's Gym (with its tunnel, rope shaft
+///     Areas of the world nobody can change: the old Gym and League buildings and Brock's Gym (with its tunnel, rope shaft
 ///     and sign). Their blocks, walls and furniture can't be mined, hammered, blown up, replaced or built over; doors and
 ///     signs still work. Each building adds its rectangle when it's built and the list is saved with the world. Worlds
 ///     made before this get the rectangles of the buildings they already have the first time they're loaded.
@@ -33,6 +33,11 @@ public class ProtectedAreas : ModSystem
             return;
         Areas.Add(area);
     }
+
+    /// <summary>
+    ///     What was there is gone: it can be changed again.
+    /// </summary>
+    internal static void Remove(Rectangle area) => Areas.Remove(area);
 
     /// <summary>
     ///     Whether the tile at (i, j) is in a protected area and can't be changed right now.
@@ -112,7 +117,7 @@ public class ProtectedAreas : ModSystem
             return;
         _needsOldBuildings = false;
 
-        GymBuildingsPass.ProtectExisting();
+        GymBuildings.ProtectExisting();
         BrockGymBuilder.ProtectExisting();
         if (Main.netMode == NetmodeID.Server)
             NetMessage.SendData(MessageID.WorldData);

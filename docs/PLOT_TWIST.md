@@ -41,8 +41,11 @@ pertence a este tempo. A revelação fica para um capítulo mais à frente.
 
 ## No Ginásio do Brock
 
-O Brock e o mural da galeria tocam no assunto, sempre dentro das regras acima. Os textos estão em `Localization`:
-`NPCs.Brock.Talks` e `BrockGym.Mural`.
+O Brock, os dois treinadores dele (Mica e Xisto) e o mural da galeria tocam no assunto, sempre dentro das regras acima. Os
+textos estão em `Localization`: `NPCs.Brock.Talks`, `NPCs.Mica.Talks`, `NPCs.Xisto.Talks` e `BrockGym.Mural`.
+
+O lugar é o **Ginásio de Pewter de verdade**: numa noite o céu de Kanto acendeu e o salão inteiro foi parar embaixo da terra do
+Terraria, com quem estava dentro. Isso qualquer um pode contar no jogo. O motivo é que é segredo (última linha da tabela).
 
 | Onde | Leitura falsa (Aurora) | Leitura verdadeira (jogador do futuro) |
 |---|---|---|
@@ -52,10 +55,16 @@ O Brock e o mural da galeria tocam no assunto, sempre dentro das regras acima. O
 | O baú atrás do Brock, deixado por alguém de capuz com dois pedidos: esperar o Olho fechar e só abrir para quem vencer ali | A Aurora deixou, porque confia no jogador | Ele mesmo deixou, e contava do jogador como quem conta uma lembrança |
 | "Da outra vez você soube", a resposta para "como eu vou saber quem é?" | A Aurora já passou por ali antes, e o Brock acertou quem ela esperava | Na primeira vez em que ele viveu tudo isso, o Brock soube que era ele |
 | O Olho de Cthulhu fechado é o sinal combinado, e quem desce antes "desceu antes da hora" | Ela sabia que o jogador ia vencer o Olho | Ele já tinha vencido o Olho: está contando o que lembra |
-| O Brock ficou ali por causa do baú, e não dos ossos | Ele guarda uma coisa da Aurora | Ele guarda uma coisa que o jogador deixou para si mesmo |
+| O Xisto pediu o nome de quem trouxe o baú: "Deixe em branco. Um dia o senhor preenche" | A Aurora não quis dizer o nome, e um dia vão saber | É o nome do jogador, que ainda nem tinha chegado |
+| Quando o jogador vence, o livro do Xisto abre sozinho naquela página | Coincidência, ou a rachadura mexendo com as coisas | O nome que falta é o de quem acabou de vencer |
+| O relógio do Xisto anda para trás, e os fósseis da vitrine acordaram vivos | A luz é estranha e ninguém sabe o que ela é | O que se abriu no céu atravessa o tempo, e não só o lugar |
+| O Onix ficou para fora e cavou até achar o Brock; agora fica olhando para o céu | Saudade de casa | O mesmo |
+| O Ginásio de Cerulean e a Misty também vieram parar deste lado | As rachaduras estão trazendo Kanto aos pedaços | O mesmo, e a culpa é da linha de baixo |
+| O que trouxe o salão numa noite só (proposta do Claude, falta o Welsete dizer se vale) | As rachaduras que prenderam a Aurora | Foi a travessia dele. Quando o jogador do futuro voltou no tempo, abriu a maior rachadura de todas, e um pedaço de Kanto veio junto. Toda essa gente está longe de casa por causa dele, e é ele quem vai ter que levar todo mundo de volta |
 | "Aquele baú é seu. Acho que sempre foi" | É um presente da Aurora para ele | É dele mesmo |
 | O Brock manda para a Misty sem saber por quê, com a resposta "já na boca", como se já tivesse mandado antes | O Brock está cansado e confunde as coisas; ou a rachadura mexe com quem vive perto dela | O Brock já mandou ele para o mar da primeira vez |
 | "Se o céu rachar em cima do mar, não fuja. Disso eu também lembro" | Um conselho de quem ouviu a história da rachadura | Uma lembrança de um dia que ainda não chegou |
 | Os ossos em volta do salão | Um bicho antigo que dormiu ali | A cauda termina na boca: o fim encosta no começo, como a história |
 
-O Brock nunca diz de quem é o nome nem lembra dos rostos: ele acha estranho, e só. O mural também não mostra o nome.
+O Brock nunca diz de quem é o nome nem lembra dos rostos: ele acha estranho, e só. O mural também não mostra o nome. O Xisto
+nunca diz o que acha do livro, e a Mica não sabe de nada: ela só quer lutar e ver o mar.

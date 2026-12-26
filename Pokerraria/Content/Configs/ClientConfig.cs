@@ -24,6 +24,9 @@ public class ClientConfig : ModConfig
     [DefaultValue(BattleSpeed.Normal)] [Slider]
     public BattleSpeed BattleSpeed;
 
+    [DefaultValue(BattleCamera.Normal)] [Slider]
+    public BattleCamera BattleCamera;
+
     [DefaultValue(true)]
     public bool AuroraBattles;
 
@@ -93,6 +96,16 @@ public enum BattleSpeed
     Relaxed,
     Normal,
     Fast
+}
+
+/// <summary>
+///     How close the camera gets in a battle (see <see cref="Core.Battling.BattleStage" />).
+/// </summary>
+public enum BattleCamera
+{
+    Close,
+    Normal,
+    Far
 }
 
 /// <summary>

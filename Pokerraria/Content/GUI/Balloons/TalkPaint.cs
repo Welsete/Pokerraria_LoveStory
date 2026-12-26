@@ -36,6 +36,7 @@ internal static class TalkPaint
         public float Shown; // 0 to 1, as it opens and closes
         public bool Speaking; // Their face moves
         public bool Waiting; // It's all said: a heart beats in the corner
+        public int At, Of; // Which one of all there is to be told this is, or 0 for no number
         public int Seed;
     }
 
@@ -174,6 +175,63 @@ internal static class TalkPaint
         S.Message(c, Pad, 1, w - Pad * 2, h, look.Text, look.Letters, TextSize, P.Cream, look.Marks);
         if (look.Waiting)
             S.Done(c, left ? 7 : w - 17, h - 9, time);
+        if (look.Of < 2)
+            return;
+        // How much there is to be told, hanging from its edge
+        var count = $"{look.At} / {look.Of}";
+        var wide = (int)(S.Text.Width(count, 5.6f * c.S) / c.S) + 13;
+        var from = left ? 21 : w - 21 - wide;
+        P.Pill(c.At(from, h - 4), wide, 14, trim);
+        S.Write(c, count, from + wide / 2f, h - 0.2f, 5.6f, Color.White, 0.5f);
+    }
+
+    /// <summary>
+    ///     Someone saw you: a small balloon with an exclamation mark jumps out over their head, and lines burst around it.
+    /// </summary>
+    /// <param name="c">Its bottom middle at (0, 0).</param>
+    /// <param name="t">From when it comes to when it's gone, 0 to 1.</param>
+    public static void Alert(Canvas c, float t, float time)
+    {
+        var come = MathHelper.Clamp(t / 0.16f, 0f, 1f);
+        var go = MathHelper.Clamp((1f - t) / 0.14f, 0f, 1f);
+        if (come <= 0f || go <= 0f)
+            return;
+        var hop = (int)MathF.Round(MathF.Sin(MathHelper.Clamp(t / 0.34f, 0f, 1f) * MathF.PI) * 9f);
+        var tall = Math.Max(2, (int)MathF.Round(24f * P.OutBack(come, 2.4f) * go));
+        var wide = Math.Max(2, (int)MathF.Round(17f * P.OutBack(come, 1.2f)));
+        var b = c.At(-wide / 2, -tall - hop - 5);
+        P.Box(b.At(-2, -2), wide + 4, tall + 4, P.Ink, 4);
+        P.Box(b, wide, tall, P.Cream, 3);
+        // Its tail
+        for (var i = 0; i < 5; i++)
+        {
+            c.Fill(-4 + i, -hop - 5 + i, 9 - i * 2, 1, P.Ink);
+            if (i < 4)
+                c.Fill(-2 + i, -hop - 6 + i, Math.Max(0, 5 - i * 2), 1, P.Cream);
+        }
+
+        if (tall < 18)
+            return;
+        var red = new Color(232, 48, 76);
+        var shake = t < 0.4f ? (int)MathF.Round(MathF.Sin(time * 60f)) : 0;
+        var x = wide / 2 - 2 + shake;
+        for (var i = 0; i < 11; i++)
+            b.Fill(x - (i < 6 ? 1 : 0), 4 + i, i < 6 ? 6 : 4, 1, i < 2 ? P.Mix(red, Color.White, 0.35f) : red);
+        b.Fill(x, 17, 4, 4, red);
+        // The burst
+        var far = MathHelper.Clamp(t / 0.3f, 0f, 1f);
+        if (far >= 1f)
+            return;
+        for (var i = 0; i < 7; i++)
+        {
+            var angle = MathF.PI * (1.08f + i / 6f * 0.84f);
+            var (sin, cos) = MathF.SinCos(angle);
+            for (var k = 0; k < 5; k++)
+            {
+                var r = 17f + far * 15f + k * 1.6f;
+                c.Fill((int)MathF.Round(cos * r), (int)MathF.Round(sin * r * 0.9f) - 18 - hop, 2, 2, P.Additive(P.GoldLight, 1f - far));
+            }
+        }
     }
 
     /// <summary>

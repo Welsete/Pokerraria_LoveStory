@@ -164,9 +164,9 @@ public sealed class GymDepth : ModSystem
     }
 
     /// <summary>
-    ///     Whether this player is fighting Brock.
+    ///     Whether this player is fighting in it: Brock, or whoever comes before him.
     /// </summary>
-    internal static bool Fighting => BattleClient.LocalClient is { Foe: Brock };
+    internal static bool Fighting => BattleClient.LocalClient is { Foe: Brock or GymTrainer { Stage: not null } };
 
     /// <summary>
     ///     Everything stands again for a new fight.

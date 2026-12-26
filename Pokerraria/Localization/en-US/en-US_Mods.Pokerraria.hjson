@@ -24,7 +24,7 @@ Battle: {
 	TieAgreed: "{0} and {1} agreed to a tie!"
 	TieForced: "{0} and {1}'s battle was forcibly ended!"
 	Fainted: "{0} fainted!"
-	StillKnockedOut: "{0} is still knocked out. Try again before it wakes up!"
+	CanStillCatch: "Throw a Poké Ball at {0}!"
 	WildFled: "{0} fled!"
 	WildAttacks: "{0} is charging at you!"
 	MoveInfo: {
@@ -453,6 +453,11 @@ Configs: {
 			Tooltip: How long the messages and pauses of a battle last
 		}
 
+		BattleCamera: {
+			Label: Battle Camera
+			Tooltip: How far away a battle is seen from. Terraria's zoom keys work during it too
+		}
+
 		AuroraBattles: {
 			Label: Aurora Night in Battles
 			Tooltip: Whether the sky turns into the LoveStory's aurora night during battles. Only you see it, and the world doesn't change
@@ -655,6 +660,25 @@ Configs: {
 		}
 	}
 
+	BattleCamera: {
+		Tooltip: ""
+
+		Close: {
+			Label: Close
+			Tooltip: ""
+		}
+
+		Normal: {
+			Label: Normal
+			Tooltip: ""
+		}
+
+		Far: {
+			Label: Far
+			Tooltip: ""
+		}
+	}
+
 	BattleSpeed: {
 		Tooltip: ""
 
@@ -794,6 +818,7 @@ GUI: {
 		SectionBrock: "Brock's Gym"
 		SectionBrockScenes: "Brock's scenes (no battle needed)"
 		SectionMisty: "Misty's Gym"
+		SectionOldBuildings: "Old buildings"
 		SectionLeague: "Trainers and League"
 		SectionDiary: "Journal"
 		SectionEvents: "Events"
@@ -891,6 +916,7 @@ GUI: {
 		SceneVictory: "Victory and badge"
 		TeleportMistyGym: "Go to the gym"
 		BuildMistyGym: "Build it here"
+		RemoveOldBuildings: "Take out the old buildings"
 		SpawnTrainer: "Call: {0}"
 		NextBoss: "Defeat the next boss"
 		GiveBadges: "Get all 8 badges"
@@ -1016,6 +1042,7 @@ GUI: {
 			SceneVictory: "Onix falls and the badge comes down."
 			TeleportMistyGym: "Takes you into Misty's Gym."
 			BuildMistyGym: "Builds Misty's Gym where you are. It replaces the blocks that are there!"
+			RemoveOldBuildings: "Takes the Gym with the red roof and the marble League out of this world, and leaves the ground as it was. The Leaders still come with the challenge items."
 			SpawnTrainer: "Click calls the trainer. Right click changes who it is."
 			NextBoss: "The next boss that unlocks a Gym counts as defeated."
 			GiveBadges: "You get every badge."
@@ -1053,6 +1080,8 @@ GUI: {
 		NoBrockGym: This world has no Brock's Gym. Create a new world or use the "Build it here" button.
 		NoMistyGym: "This world has no Misty's Gym. Create a new world or use the \"Build it here\" button."
 		MistyGymBuilt: Misty's Gym was built where you were standing.
+		OldBuildingsRemoved: "The old buildings are gone from this world."
+		NoOldBuildings: "This world doesn't have the old buildings."
 		SingleplayerOnly: This only works in singleplayer.
 		BrockGymBuilt: Brock's Gym was built around you.
 		BrockGymRebuilt: "Brock's Gym was renewed, from the way in to the hall. What was in the chests went to the new ones."
@@ -2283,41 +2312,49 @@ NPCs: {
 			}
 			Before1: {
 				Ask: "Why a gym down here?"
-				Say: "I came for these bones. It was supposed to be a week. My bags were already packed when someone left me that chest back there, with one request: don't leave its side. Stone doesn't walk away from its place. Neither do I."
+				Say: "It wasn't made here. This is Pewter's Gym, from Kanto, all of it. One night the sky lit up in a color I had never seen, and the ground jumped. When I opened the door to look at the street, there was no street. Only stone."
 			}
 			Before2: {
-				Ask: "What about that gate?"
-				Say: "I didn't make it. When I carved this hall it was already there, locked from the inside. One day someone knocked on the other side. It was Onix."
+				Ask: "Can you go back?"
+				Say: "I've been looking since that night. Every time the sky lights up I climb out to see, and it's never in the same place. I left my little brothers and sisters at home, with dinner on the stove. I said \"I'll be right back\"."
 			}
 			Before3: {
-				Ask: "What about these bones?"
-				Say: "They were here before the mountain. The beast went all the way around and stopped with its tail in its mouth. Whoever taught me to dig used to say that's how you draw time."
+				Ask: "Who are the people out there?"
+				Say: "Mica came in to watch a battle without paying, and Xisto came in to turn off a light. They were both in the hall when everything jumped. They're my responsibility now. I'm not leaving without them."
 			}
 			Before4: {
-				Ask: "Do you see the sky at night?"
-				Say: "Everyone does. Green and purple, right over the mountain. None of my Pokémon sleep on those nights. Onix just looks up, like someone waiting for a friend to come back."
+				Ask: "What about that gate?"
+				Say: "Back in Pewter that was just a wall. When the hall came to rest here, this gate was in its place, locked from the other side. On the third night someone knocked. It was Onix. He had been left outside, and he dug until he found me."
 			}
 			Before5: {
+				Ask: "What about these bones?"
+				Say: "The hall came to rest right in the middle of them. The beast goes all the way around and ends with its tail in its mouth. Whoever taught me to dig used to say that's how you draw time."
+			}
+			Before6: {
+				Ask: "Do you see the sky at night?"
+				Say: "Everyone does. Green and purple, right over the mountain, just like the night I ended up here. None of my Pokémon sleep on those nights. Onix just looks up, like someone waiting for a friend to come back."
+			}
+			Before7: {
 				Ask: "The scratched name on the wall?"
 				Say: "I carve the name of everyone who challenges me. I didn't carve that one. It showed up one morning, with a date that hasn't come yet. I scratched it out, and the next day it was there again."
 			}
-			Before6: {
+			Before8: {
 				Ask: "Doesn't that scare you?"
 				Say: "Less than the dream. It's always the same: someone falls in this arena, and up in the stands someone else laughs until they run out of breath. It's a good laugh."
 			}
-			Before7: {
+			Before9: {
 				Ask: "Who are they?"
 				Say: "In the dream I know. Then I wake up and the faces are gone. Only the laugh stays."
 			}
-			Before8: {
+			Before10: {
 				Ask: "And the chest down there?"
 				Say: "It was left with me, with one request: open it only for whoever wins here. They wore a hood and never said a name. Only that someone would think of looking there."
 			}
-			Before9: {
+			Before11: {
 				Ask: "And that chest behind you?"
 				Say: "Whoever left it wore a hood and never said a name. They only asked for two things: wait until the Eye closes, and open it only for whoever wins here. I asked how I'd know who it was. The answer came with a smile: \"Last time, you knew.\""
 			}
-			Before10: {
+			Before12: {
 				Ask: "And the Eye of Cthulhu?"
 				Say: "It spent the night staring this way, and Onix slammed into the walls until the ceiling came down. When the Eye closed, the whole mountain stopped to listen. That's how I knew it was you: it was the sign they gave me."
 			}
@@ -2335,11 +2372,89 @@ NPCs: {
 			}
 			After4: {
 				Ask: "Where do I go now?"
-				Say: "To the sea. Misty looks after the gym on the beach. Don't ask me why there. You asked, and the answer was already on my tongue, as if I had sent you to the sea before."
+				Say: "To the sea. Cerulean's Gym ended up on this side too, pool and all, and Misty with it. Don't ask me how I know. You asked, and the answer was already on my tongue, as if I had sent you to the sea before."
 			}
 			After5: {
 				Ask: "Before when?"
 				Say: "That's what keeps me up at night. I remember the words, you right there where you are, even the sound of this torch. I just don't remember the day. Go. And if the sky cracks over the sea, don't run. I remember that too."
+			}
+			After6: {
+				Ask: "What about you, going home?"
+				Say: "When the way opens. If you find the door before I do, leave a message in Pewter: Brock is fine, everyone is fine, and they should save him a plate."
+			}
+		}
+	}
+
+	Mica: {
+		DisplayName: Mica
+
+		Dialogue: {
+			Greeting: "Hi! I'm Mica. I'm going to be a Gym Leader one day, and then you'll say you knew me before. Want to train?"
+			Spotted: "Hey! You came from up there! Then you can battle! Come on, come on, my first real battle!"
+			Again: "You're back! Brock says the ones who lose and come back are the good ones. Again?"
+			Rematch: "A rematch? Sandshrew couldn't even sleep waiting for this!"
+			Defeated: "I lost! That was the best battle since we ended up here. Take this, it was at the bottom of my backpack."
+		}
+
+		Talks: {
+			Before1: {
+				Ask: "How did you get here?"
+				Say: "I jumped the turnstile at Pewter's Gym to watch a battle without paying. Then the sky went all green, the ground jumped, and when I tried to leave, the street door opened into a cave."
+			}
+			Before2: {
+				Ask: "Why don't you climb the rope?"
+				Say: "I did. Up there you've got a forest, a lake, and at night an eye the size of a house. No Pewter, though. So I climbed back down."
+			}
+			Before3: {
+				Ask: "What are those noises?"
+				Say: "That's him. He has two eyes and walks inside the walls. Brock said he doesn't bite. Brock said that while running."
+			}
+			After1: {
+				Ask: "Will you go home?"
+				Say: "I will! Brock promised nobody gets left behind. And when we're back, I'm the one who's going to challenge him. With a ticket, this time."
+			}
+			After2: {
+				Ask: "What if it takes long?"
+				Say: "Then I train more. And will you tell me what the sea is like? They say a whole Gym fell there."
+			}
+		}
+	}
+
+	Xisto: {
+		DisplayName: Xisto
+
+		Dialogue: {
+			Greeting: "Xisto, night guard at the Pewter Museum. Forty years of rounds and not one piece ever went missing. Then the city did."
+			Spotted: "Halt. A visitor at this hour, and without a badge. The rules are clear: first we battle, then you go through."
+			Again: "Again? The rules don't forbid it. Then again, they didn't see any of this coming."
+			Rematch: "Good evening. Or good morning. Down here it's always time for my rounds. Care for another battle?"
+			Defeated: "Very well. I'll write it in the front desk's book: \"came in on merit\". Take this, it's from the museum shop."
+		}
+
+		Talks: {
+			Before1: {
+				Ask: "What is a guard doing here?"
+				Say: "The Museum is next to the Gym. I saw a green light under the arena's door and went in to turn it off. It wasn't a lamp."
+			}
+			Before2: {
+				Ask: "Are those fossils alive?"
+				Say: "I spent forty years next to these two in the case in room three. Stone, both of them. The light went through them, and in the morning they were asking for food. That thing goes through more than walls."
+			}
+			Before3: {
+				Ask: "What time is it?"
+				Say: "Good question. My watch stopped when the light came. Every now and then it moves. Backwards."
+			}
+			Before4: {
+				Ask: "Did anyone else come by?"
+				Say: "Someone in a hood, with a chest. I asked for a name for the front desk's book, as the rules say. The answer was: \"Leave it blank. One day you'll fill it in.\" It's still blank."
+			}
+			After1: {
+				Ask: "Is the book still blank?"
+				Say: "It is. Funny thing: when you won I went to write it down, and the book opened to that page by itself. Must be old age. Mine or its."
+			}
+			After2: {
+				Ask: "Will the fossils go home?"
+				Say: "They will. I just don't know which one. Theirs is millions of years from here. But with the sky the way it is, I'm not ruling anything out."
 			}
 		}
 	}
@@ -2448,6 +2563,8 @@ CommonTooltips.NoLevelCap: Your Pokémon obey at any level
 NPCs.Trainers: {
 	Busy: "{0} is in the middle of a battle. Wait your turn!"
 	PrizeMoney: You received {0} in prize money!
+	NextLeader: "Next challenge: {0}. Make {1} at a Work Bench to call whoever looks after that Gym."
+	NextLeague: "You have all eight badges! Make {1} at a Work Bench and take on the Pokémon League."
 	Arrived: "{0} has arrived!"
 	AlreadyHere: "{0} is already here!"
 
@@ -2775,15 +2892,9 @@ Multiplayer: {
 	}
 }
 
-WorldGen.GymsPass: Building the Pokémon Gym and League
-
 Pedestals: {
 	Locked: "{0}: {1}"
-	AllBadges: You already have all eight badges! Your next stop is the Pokémon League pedestal.
-	GymBuilt: A Pokémon Gym was built {0} tiles to the {1} of the spawn point. Right-click its pedestal to challenge the Gym Leaders!
-	LeagueBuilt: The Pokémon League stands {0} tiles to the {1} of the spawn point. Its pedestal calls the Elite Four and the Champion.
-	East: east
-	West: west
+	AllBadges: "You already have all eight badges! Now it's the Pokémon League's turn: make the League Invitation at a Work Bench."
 }
 
 Tiles.GymPedestal.MapEntry: Gym Pedestal
@@ -2844,7 +2955,7 @@ BrockGym: {
 	MapEntrance: Entrance to Brock's Gym
 	Scenes: {
 		Skip: "Hold {0} to skip"
-		Hall1: "This arena was carved inside the mountain, stone by stone."
+		Hall1: "This is Pewter's arena. It fell asleep in Kanto and woke up down here, with me inside."
 		Hall2: "Did you hear that? Someone is behind that gate, and he woke up ready to fight."
 		Hall3: "Show me that you deserve to meet him!"
 		Onix1: "Rest, Geodude. You fought well."
@@ -2907,6 +3018,7 @@ BrockGym: {
 			Good: "{0} barely got away!"
 			Miss: "Onix hit {0} hard from below the ground!"
 		}
+		Shell: "Plates of rock guard Onix! Every blow breaks some of them."
 		Rain: {
 			Perfect: "{0} broke every rock and sent the biggest one back! Onix's armor cracked!"
 			Good: "{0} sent the giant rock back at Onix!"
@@ -3159,6 +3271,7 @@ NPCs.Brock.Barks: {
 	Hail2: "Only the steady get past here!"
 	Hail3: "The sky lit up again last night."
 	Hail4: "Hear that? Onix is awake today."
+	Hail5: "It must be dinner time in Pewter."
 	HailAfter1: "Look who's back!"
 	HailAfter2: "Onix missed you. In his own way."
 	HailAfter3: "I slept well today. No dreams at all."
@@ -3174,6 +3287,30 @@ NPCs.Brock.Barks: {
 	Victory2: "The mountain isn't going anywhere. Come back whenever you like."
 	FirstVictory: "Strange. I swear I've seen this happen before."
 	ChestOpens: "All this time next to that lid, and I never looked."
+}
+
+NPCs.Mica.Barks: {
+	Hail1: "Watch the step! There's no step, the floor just falls."
+	Hail2: "He went by twice today. I counted."
+	HailAfter1: "Hi again! Did you bring food?"
+	HailAfter2: "Tell Brock I'm training!"
+	BattleStart1: "Diglett, just like we practiced!"
+	LastPokemon: "It's you now, {0}! Show them!"
+	Recall1: "{0}! Come back, come back! You were awesome!"
+	TheirsFell1: "Down? Down! We took down {0}!"
+	Victory1: "I won? I WON! Brock! Did you see that?"
+}
+
+NPCs.Xisto.Barks: {
+	Hail1: "All in order here. As far as possible."
+	Hail2: "Please don't feed the exhibits."
+	HailAfter1: "Go ahead. Your name is in the book."
+	HailAfter2: "Rounds done. No pieces missing. Two of them chewing."
+	BattleStart1: "Kabuto, our visitor wants a closer look at you."
+	LastPokemon: "{0}, out of the display case!"
+	Recall1: "{0}, back to the case. Fine work."
+	TheirsFell1: "{0} needs to sit down for a bit. The house can wait."
+	Victory1: "The visit is over. Please come back at the next opening time."
 }
 
 NPCs.Misty.Barks: {

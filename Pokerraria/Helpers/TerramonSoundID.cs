@@ -38,6 +38,10 @@ public static class TerramonSoundID
         { Volume = 0.3f, MaxInstances = 0 };
 
     public static readonly SoundStyle BattleStart = new("Pokerraria/Sounds/battle_tb_start") { Volume = 0.3f };
+
+    // A trainer in a Gym sees someone to battle
+    public static readonly SoundStyle TrainerSees = new("Pokerraria/Sounds/trainer_sees") { Volume = 0.6f };
+
     public static readonly SoundStyle BattleDecide = new("Pokerraria/Sounds/battle_decide") { Volume = 0.3f };
     public static readonly SoundStyle BattleCancel = new("Pokerraria/Sounds/battle_cancel") { Volume = 0.3f };
     public static readonly SoundStyle BattleRun = new("Pokerraria/Sounds/battle_run") { Volume = 0.3f };

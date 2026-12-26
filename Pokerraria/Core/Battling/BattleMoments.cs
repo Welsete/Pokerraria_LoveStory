@@ -21,8 +21,15 @@ public static class BattleMoments
     /// </summary>
     public enum Moment : byte { Entrance, Rain, Clash, Victory }
 
-    // Onix's armor of rock: no blow takes it past these parts of its HP until the moment that comes then is over
+    // Onix's armor of rock (see BattleShell): no blow takes it past these parts of its HP until the moment that comes then
+    // is over
     private const float RainAt = 0.6f, ClashAt = 0.3f;
+
+    /// <summary>
+    ///     The part of its HP that Onix's armor holds at now, 0 once nothing else has to come, or null if this battle has no
+    ///     moments.
+    /// </summary>
+    internal static float? HoldsAt(BattleField field) => _field != field || !Follows(field) ? null : _next switch { Moment.Entrance or Moment.Rain => RainAt, Moment.Clash => ClashAt, _ => 1f };
 
     // What failing costs, in parts of the HP of whoever is hit: Onix from below, each rock that gets through and the big
     // one, and losing the clash. It can be the last of it. Playing on easy costs half, and never that
@@ -121,6 +128,8 @@ public static class BattleMoments
         var toll = GymScenes.Toll;
         if (moment == Moment.Rain && (toll & (GymShow.HugeRock - 1)) is var rocks and > 0)
             BattlePlayback.QueueLine(field, Language.GetTextValue($"Mods.Pokerraria.BrockGym.Moments.Rain.{(rocks == 1 ? "Rock" : "Rocks")}", name, rocks), new Color(255, 150, 130), null, true);
+        if (moment == Moment.Entrance)
+            BattlePlayback.QueueLine(field, Language.GetTextValue("Mods.Pokerraria.BrockGym.Moments.Shell"), new Color(236, 214, 170), null, true);
         if (moment == Moment.Entrance && verdict == Verdict.Good)
             _waitUntil = Main.GameUpdateCount + LastWords; // Nothing to answer
         Tell(moment, verdict, toll);
@@ -152,12 +161,8 @@ public static class BattleMoments
         var both = $"const own = battle.sides[{side - 1}].active[0], foe = battle.sides[{2 - side}].active[0]; if (!own || !foe || own.fainted || foe.fainted) return; ";
         if (verdict == Verdict.Waiting)
         {
-            // From now on its armor holds. It only does for the turn when a blow gets to it: if whatever had to come then
-            // didn't, the next one goes through, so nobody is ever stuck here
-            battle.Stream.Write($">eval (() => {{ {both}if (battle.armor) return; const armor = battle.armor = {{ part: {Number(RainAt)}, held: 0 }}, hurt = foe.damage.bind(foe); " +
-                                "foe.damage = (damage, source, effect) => { const left = foe.hp - Math.ceil(foe.maxhp * armor.part); " +
-                                "if (armor.part > 0 && damage > left) { if (left <= 0 && armor.held !== battle.turn) armor.part = 0; else { armor.held = battle.turn; damage = left; } } " +
-                                "return damage > 0 ? hurt(damage, source, effect) : 0; }; })()");
+            // From now on its armor holds (see BattleShell)
+            battle.Stream.Write($">eval (() => {{ {both}if (foe.shell) foe.shell.part = {Number(RainAt)}; }})()");
             return;
         }
 
@@ -176,15 +181,15 @@ public static class BattleMoments
         var effect = (moment, verdict) switch
         {
             (Moment.Entrance, Verdict.Perfect) => "lose(foe, 0.15, true); " + crack,
-            (Moment.Rain, Verdict.Perfect) => "lose(foe, 0.14, true); " + crack,
-            (Moment.Rain, Verdict.Good) => "lose(foe, 0.08, true); ",
+            (Moment.Rain, Verdict.Perfect) => "lose(foe, 0.14, true); foe.addVolatile('mustrecharge'); " + crack,
+            (Moment.Rain, Verdict.Good) => "lose(foe, 0.08, true); foe.addVolatile('mustrecharge'); ",
             (Moment.Clash, Verdict.Perfect or Verdict.Good) => "lose(foe, 0.2, true); foe.addVolatile('mustrecharge'); ",
             _ => string.Empty
         };
-        if (moment == Moment.Clash && !missed)
+        if (moment is Moment.Rain or Moment.Clash && !missed)
             BattleLog.ExpectSkippedTurn(battle, 3 - side, "Cant.dazed");
         // The armor gives in little by little
-        var armor = moment switch { Moment.Rain => $"if (battle.armor) battle.armor.part = Math.min(battle.armor.part, {Number(ClashAt)}); ", Moment.Clash => "if (battle.armor) battle.armor.part = 0; ", _ => string.Empty };
+        var armor = moment switch { Moment.Rain => $"if (foe.shell) foe.shell.part = Math.min(foe.shell.part, {Number(ClashAt)}); ", Moment.Clash => "if (foe.shell) foe.shell.part = 0; ", _ => string.Empty };
         // Being caught from below also costs the turn
         var stunned = moment == Moment.Entrance && missed && !easy;
         if (stunned)
@@ -194,7 +199,7 @@ public static class BattleMoments
         battle.Stream.Write(">eval 0");
     }
 
-    private static string Number(float value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    private static string Number(float value) => BattleShell.Number(value);
 
     // Takes a part of someone's HP. The last of it only while a move is being asked for, which is when somebody else can
     // be sent out instead

@@ -1,15 +1,14 @@
 using Pokerraria.Content.Tiles.Interactive;
-using Terraria.IO;
-using Terraria.Localization;
 using Terraria.ModLoader.IO;
-using Terraria.WorldBuilding;
 
 namespace Pokerraria.Content.WorldGeneration;
 
 /// <summary>
-///     Builds a Pokémon Gym and a Pokémon League building on the surface of new worlds, and remembers where they are.
-///     Worlds made before this existed simply have no buildings (players can craft the pedestals instead).
+///     The first worlds had a small Gym and a Pokémon League on the surface: a hall of bricks each, with a pedestal to call
+///     whoever has no place of their own yet. New worlds don't have them (those trainers come with the challenge items, or
+///     with a crafted pedestal). This knows where they are in the worlds that still do, and can take them out.
 /// </summary>
+/// <remarks>Worlds are saved with the name of this class, so it keeps it.</remarks>
 public class GymBuildingsSystem : ModSystem
 {
     /// <summary>
@@ -21,19 +20,6 @@ public class GymBuildingsSystem : ModSystem
     ///     Tile position of the League pedestal (bottom-left tile), or <see cref="Point.Zero" /> if there's none.
     /// </summary>
     public static Point LeaguePosition { get; internal set; }
-
-    public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
-    {
-        // After the spawn point is known, but before trees, grass and plants decorate the surface
-        var index = tasks.FindIndex(pass => pass.Name.Equals("Spawn Point"));
-        if (index == -1)
-            index = tasks.FindIndex(pass => pass.Name.Equals("Final Cleanup")) - 1;
-        if (index < 0)
-            index = tasks.Count - 1;
-
-        tasks.Insert(index + 1, new GymBuildingsPass("Pokerraria Gyms", 10f));
-        totalWeight += 10f;
-    }
 
     public override void ClearWorld()
     {
@@ -80,8 +66,7 @@ public class GymBuildingsSystem : ModSystem
 }
 
 /// <summary>
-///     Used to tell each player once per world where the Gym and the League were built (now they are found by going
-///     there, see DiscoveryPlayer; kept so old saves load).
+///     Used to tell each player once per world where the Gym and the League were built (kept so old saves load).
 /// </summary>
 public class GymBuildingsPlayer : ModPlayer
 {
@@ -103,181 +88,163 @@ public class GymBuildingsPlayer : ModPlayer
 }
 
 /// <summary>
-///     The world generation step that builds the Gym and the League.
+///     How those old halls were made, to protect them and to take them out.
 /// </summary>
-public class GymBuildingsPass(string name, float loadWeight) : GenPass(name, loadWeight)
+internal static class GymBuildings
 {
     private const int Height = 12; // From the floor to the roof, both included
-    private const int GymWidth = 23;
-    private const int LeagueWidth = 27;
-    private const int MinDistanceFromSpawn = 90;
-    private const int MinDistanceBetween = 120;
+    private const int Deepest = 8; // How far down under the floor their foundation can go
 
-    private readonly record struct Style(ushort Block, ushort Roof, ushort Wall, int TorchStyle);
-
-    private static readonly Style GymStyle = new(TileID.GrayBrick, TileID.RedBrick, WallID.GrayBrick, 0);
-    private static readonly Style LeagueStyle = new(TileID.MarbleBlock, TileID.GoldBrick, WallID.MarbleBlock, 0);
-
-    protected override void ApplyPass(GenerationProgress progress, GameConfiguration configuration)
+    private readonly record struct Hall(Point Pedestal, int Width, ushort Block, ushort Roof, ushort Wall, int PedestalType)
     {
-        progress.Message = Language.GetTextValue("Mods.Pokerraria.WorldGen.GymsPass");
-        GymBuildingsSystem.GymPosition = Point.Zero;
-        GymBuildingsSystem.LeaguePosition = Point.Zero;
+        // The pedestal was put at (left + width / 2 - 1, floor - 2)
+        public int Left => Pedestal.X - Width / 2 + 1;
+        public int Right => Left + Width - 1;
+        public int Floor => Pedestal.Y + 2;
 
-        try
-        {
-            if (TryBuild(GymWidth, GymStyle, ModContent.TileType<GymPedestal>(), null, out var gym))
-                GymBuildingsSystem.GymPosition = gym;
-            else
-                Pokerraria.Instance.Logger.Warn("Couldn't find a place for the Pokémon Gym, skipping it.");
-
-            progress.Set(0.5);
-
-            int? avoid = gym == Point.Zero ? null : gym.X;
-            if (TryBuild(LeagueWidth, LeagueStyle, ModContent.TileType<LeaguePedestal>(), avoid, out var league))
-                GymBuildingsSystem.LeaguePosition = league;
-            else
-                Pokerraria.Instance.Logger.Warn("Couldn't find a place for the Pokémon League, skipping it.");
-        }
-        catch (Exception e)
-        {
-            // A missing building is better than a world that can't be generated
-            Pokerraria.Instance.Logger.Error("Building the Pokémon Gym and League failed", e);
-        }
-
-        progress.Set(1);
+        /// <summary>
+        ///     What <see cref="ProtectedAreas" /> keeps safe of it: from the top of the roof down to the row under the floor,
+        ///     one tile past the walls on each side.
+        /// </summary>
+        public Rectangle Area => new(Left - 1, Floor - Height - 1, Width + 2, Height + 3);
     }
 
-    private static bool TryBuild(int width, Style style, int pedestalType, int? avoidX, out Point pedestal)
+    private static IEnumerable<Hall> Halls()
     {
-        pedestal = Point.Zero;
-        const int random = 400;
-        var maxOffset = Math.Max(MinDistanceFromSpawn + 50, Main.maxTilesX / 3);
-        for (var attempt = 0; attempt < random + 2 * (maxOffset - MinDistanceFromSpawn); attempt++)
-        {
-            // Not too far from spawn so players come across them, on a random side. In hilly worlds there are few places that
-            // are flat enough: after a while each one is looked at, from the closest on
-            var scan = attempt - random;
-            var offset = scan < 0 ? WorldGen.genRand.Next(MinDistanceFromSpawn, maxOffset) : MinDistanceFromSpawn + scan / 2;
-            var right = scan < 0 ? WorldGen.genRand.NextBool() : scan % 2 == 0;
-            var left = Main.spawnTileX + (right ? offset : -offset - width);
-            if (avoidX is { } other && Math.Abs(left + width / 2 - other) < MinDistanceBetween)
-                continue;
-
-            if (!TryFindFloor(left, width, out var floorY))
-                continue;
-
-            pedestal = Build(left, floorY, width, style, pedestalType);
-            ProtectedAreas.Add(Area(left, floorY, width));
-            GenVars.structures?.AddProtectedStructure(
-                new Rectangle(left - 2, floorY - Height - 3, width + 4, Height + 10), 4);
-            return true;
-        }
-
-        return false;
+        if (GymBuildingsSystem.GymPosition != Point.Zero)
+            yield return new Hall(GymBuildingsSystem.GymPosition, 23, TileID.GrayBrick, TileID.RedBrick, WallID.GrayBrick, ModContent.TileType<GymPedestal>());
+        if (GymBuildingsSystem.LeaguePosition != Point.Zero)
+            yield return new Hall(GymBuildingsSystem.LeaguePosition, 27, TileID.MarbleBlock, TileID.GoldBrick, WallID.MarbleBlock, ModContent.TileType<LeaguePedestal>());
     }
 
     /// <summary>
-    ///     The tiles <see cref="ProtectedAreas" /> keeps safe for a building: from the top of the roof down to the floor
-    ///     and the row under it, one tile past the walls on each side.
-    /// </summary>
-    private static Rectangle Area(int left, int floorY, int width)
-        => new(left - 1, floorY - Height - 1, width + 2, Height + 3);
-
-    /// <summary>
-    ///     Protects the Gym and League of a world made before <see cref="ProtectedAreas" /> existed, from where their
-    ///     pedestals are.
+    ///     Protects those of a world made before <see cref="ProtectedAreas" /> existed.
     /// </summary>
     internal static void ProtectExisting()
     {
-        foreach (var (pedestal, width) in new[]
-                 {
-                     (GymBuildingsSystem.GymPosition, GymWidth), (GymBuildingsSystem.LeaguePosition, LeagueWidth)
-                 })
-        {
-            if (pedestal == Point.Zero)
-                continue;
-            // Build() puts the pedestal at (left + width / 2 - 1, floorY - 2)
-            ProtectedAreas.Add(Area(pedestal.X - width / 2 + 1, pedestal.Y + 2, width));
-        }
+        foreach (var hall in Halls())
+            ProtectedAreas.Add(hall.Area);
     }
 
     /// <summary>
-    ///     Checks that the ground under [left, left + width) is flat, dry, natural surface, and returns the floor row.
+    ///     Takes them out of this world and gives the ground back.
     /// </summary>
-    internal static bool TryFindFloor(int left, int width, out int floorY)
+    /// <returns>How many there were.</returns>
+    internal static int Remove()
     {
-        floorY = 0;
-        var right = left + width - 1;
-
-        // Stay away from the oceans at both ends of the world and from the Dungeon
-        const int oceanMargin = 400;
-        if (left < oceanMargin || right > Main.maxTilesX - oceanMargin)
-            return false;
-        if (Math.Abs(left + width / 2 - Main.dungeonX) < 150)
-            return false;
-
-        var min = int.MaxValue;
-        var max = int.MinValue;
-        var sum = 0;
-        for (var x = left - 1; x <= right + 1; x++)
+        var halls = Halls().ToArray();
+        var bypass = ProtectedAreas.Bypass;
+        ProtectedAreas.Bypass = true;
+        try
         {
-            var y = SurfaceY(x);
-            if (y < 0)
-                return false;
-            min = Math.Min(min, y);
-            max = Math.Max(max, y);
-            sum += y;
+            foreach (var hall in halls)
+            {
+                TakeOut(hall);
+                ProtectedAreas.Remove(hall.Area);
+            }
+        }
+        finally
+        {
+            ProtectedAreas.Bypass = bypass;
         }
 
-        if (max - min > 4)
-            return false;
+        GymBuildingsSystem.GymPosition = GymBuildingsSystem.LeaguePosition = Point.Zero;
+        return halls.Length;
+    }
 
-        floorY = (int)Math.Round(sum / (double)(width + 2));
-
-        // Don't overlap structures placed by other passes (or mods)
-        var area = new Rectangle(left - 2, floorY - Height - 3, width + 4, Height + 10);
-        if (GenVars.structures != null && !GenVars.structures.CanPlace(area))
-            return false;
-
-        // Make sure nothing important (chests, temples, houses, living trees, water...) is in the way
-        for (var x = left - 2; x <= right + 2; x++)
+    private static void TakeOut(Hall hall)
+    {
+        // The ground was leveled two tiles past its walls
+        int left = hall.Left - 2, right = hall.Right + 2, top = hall.Floor - Height - 1, bottom = hall.Floor + Deepest;
+        // Only what the hall was made of
+        for (var x = left; x <= right; x++)
         {
-            for (var y = floorY - Height - 3; y <= floorY + 6; y++)
+            for (var y = top; y <= bottom; y++)
             {
                 var tile = Main.tile[x, y];
-                if (tile.LiquidAmount > 0 && y <= floorY)
-                    return false;
-                if (tile.HasTile && !IsNaturalGround(tile.TileType))
-                    return false;
-                if (tile.WallType != WallID.None && y < floorY - 2 && !IsNaturalWall(tile.WallType))
-                    return false;
+                if (tile.WallType == hall.Wall)
+                    tile.WallType = WallID.None;
+                if (tile.HasTile && (tile.TileType == hall.Block || tile.TileType == hall.Roof || tile.TileType == hall.PedestalType ||
+                                     tile.TileType is TileID.ClosedDoor or TileID.OpenDoor or TileID.Platforms or TileID.Torches))
+                    tile.ClearTile();
             }
         }
 
-        return true;
+        // The ground goes on from one side to the other, as it is around there
+        int before = GroundAt(left - 1, top), after = GroundAt(right + 1, top);
+        if (before < 0 || after < 0)
+            (before, after) = (hall.Floor, hall.Floor);
+        var (grass, soil) = SoilOf(Main.tile[left - 1, before].TileType);
+        var surface = new int[right - left + 1];
+        for (var x = left; x <= right; x++)
+        {
+            var t = (x - left + 1f) / (right - left + 2f);
+            var wanted = (int)MathF.Round(MathHelper.SmoothStep(before, after, t) - 0.8f * MathF.Sin(t * MathF.PI * 3f) * MathF.Sin(t * MathF.PI));
+            var ground = wanted;
+            while (ground < bottom + 6 && !Solid(x, ground))
+                ground++;
+            for (var y = wanted; y < ground; y++)
+                Put(x, y, soil);
+            // Higher than that already: it stays
+            while (Solid(x, wanted - 1))
+                wanted--;
+            surface[x - left] = wanted;
+            if (Main.tile[x, wanted].TileType == soil)
+                Main.tile[x, wanted].TileType = grass;
+        }
+
+        WorldGen.RangeFrame(left - 3, top - 2, right + 3, bottom + 6);
+        // And what grows on it
+        for (var x = left + 3; x < right - 2; x++)
+        {
+            if (Main.rand.NextBool(5) && WorldGen.GrowTree(x, surface[x - left]))
+                x += 3;
+        }
+
+        for (var x = left; x <= right; x++)
+        {
+            var y = surface[x - left] - 1;
+            if (grass == TileID.Grass && !Main.tile[x, y].HasTile && Main.rand.Next(5) < 3)
+                WorldGen.PlaceTile(x, y, TileID.Plants, true, false, -1, Main.rand.Next(6));
+        }
     }
 
-    /// <summary>
-    ///     The first solid tile from the top of the world in this column, or -1 if it isn't surface ground.
-    /// </summary>
-    private static int SurfaceY(int x)
-    {
-        for (var y = 20; y < Main.worldSurface; y++)
-        {
-            var tile = Main.tile[x, y];
-            if (!tile.HasTile || !Main.tileSolid[tile.TileType] || Main.tileSolidTop[tile.TileType])
-                continue;
+    private static bool Solid(int x, int y) => Main.tile[x, y] is { HasTile: true } tile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
 
-            // Floating islands are made of clouds, and lie well above the rest of the surface
-            if (!IsNaturalGround(tile.TileType) || y < GenVars.worldSurfaceLow - 5)
-                return -1;
-            return y;
+    // The first solid tile of a column from this height down
+    private static int GroundAt(int x, int from)
+    {
+        for (var y = from - 10; y < from + 40; y++)
+        {
+            if (Solid(x, y))
+                return y;
         }
 
         return -1;
     }
 
+    // What the surface is made of there, and what's under it
+    private static (ushort Top, ushort Under) SoilOf(ushort type) => type switch
+    {
+        TileID.JungleGrass or TileID.MushroomGrass or TileID.Mud => (type, TileID.Mud),
+        TileID.Grass or TileID.CorruptGrass or TileID.CrimsonGrass or TileID.HallowedGrass or TileID.GolfGrass or TileID.GolfGrassHallowed => (type, TileID.Dirt),
+        TileID.SnowBlock or TileID.IceBlock or TileID.Sand or TileID.Ebonsand or TileID.Crimsand or TileID.Pearlsand => (type, type),
+        _ => (TileID.Grass, TileID.Dirt)
+    };
+
+    private static void Put(int x, int y, ushort type)
+    {
+        var tile = Main.tile[x, y];
+        tile.ClearTile();
+        tile.HasTile = true;
+        tile.TileType = type;
+        tile.Slope = SlopeType.Solid;
+        tile.IsHalfBlock = false;
+    }
+
+    /// <summary>
+    ///     Whether this is something the ground of a new world is made of.
+    /// </summary>
     internal static bool IsNaturalGround(ushort type)
     {
         if (TileID.Sets.Ore[type] || Main.tileCut[type])
@@ -288,107 +255,5 @@ public class GymBuildingsPass(string name, float loadWeight) : GenPass(name, loa
             or TileID.CorruptGrass or TileID.Crimstone or TileID.CrimsonGrass or TileID.Ebonsand
             or TileID.Crimsand or TileID.Silt or TileID.Slush or TileID.HardenedSand or TileID.Sandstone
             or TileID.Pearlstone or TileID.HallowedGrass or TileID.Pearlsand;
-    }
-
-    private static bool IsNaturalWall(ushort type)
-    {
-        return type is WallID.DirtUnsafe or WallID.Dirt or WallID.GrassUnsafe or WallID.FlowerUnsafe
-            or WallID.Stone or WallID.MudUnsafe or WallID.SnowWallUnsafe or WallID.IceUnsafe;
-    }
-
-    /// <summary>
-    ///     Builds one building with its floor on row floorY, and returns where its pedestal is.
-    /// </summary>
-    private static Point Build(int left, int floorY, int width, Style style, int pedestalType)
-    {
-        var right = left + width - 1;
-        var top = floorY - Height + 1;
-
-        // Clear the inside and a little room around the roof
-        for (var x = left - 2; x <= right + 2; x++)
-        {
-            for (var y = top - 4; y < floorY; y++)
-            {
-                var tile = Main.tile[x, y];
-                tile.ClearEverything();
-            }
-        }
-
-        // Floor, with a foundation down to the ground so it never floats
-        for (var x = left - 1; x <= right + 1; x++)
-        {
-            for (var y = floorY; y <= floorY + 8; y++)
-            {
-                var solidBelow = y > floorY && Main.tile[x, y].HasTile && Main.tileSolid[Main.tile[x, y].TileType];
-                if (solidBelow)
-                    break;
-                PlaceBlock(x, y, style.Block);
-            }
-        }
-
-        // Side walls and back wall
-        for (var y = top + 1; y < floorY; y++)
-        {
-            PlaceBlock(left, y, style.Block);
-            PlaceBlock(right, y, style.Block);
-            for (var x = left + 1; x < right; x++)
-                WorldGen.PlaceWall(x, y, style.Wall, true);
-        }
-
-        // A stepped roof
-        for (var x = left - 1; x <= right + 1; x++)
-            PlaceBlock(x, top, style.Roof);
-        for (var x = left + 1; x <= right - 1; x++)
-            PlaceBlock(x, top - 1, style.Roof);
-        for (var x = left + 4; x <= right - 4; x++)
-            PlaceBlock(x, top - 2, style.Roof);
-
-        // Doors on both sides: clear a 3 tiles tall opening and put a door in it
-        foreach (var x in new[] { left, right })
-        {
-            for (var y = floorY - 3; y < floorY; y++)
-                Main.tile[x, y].ClearTile();
-            // For doors, PlaceTile takes the bottom tile of the opening and builds the door upwards from it
-            WorldGen.PlaceTile(x, floorY - 1, TileID.ClosedDoor, true, true);
-        }
-
-        // A balcony of platforms along both side walls
-        var balconyY = floorY - 6;
-        for (var x = left + 1; x <= left + 4; x++)
-            WorldGen.PlaceTile(x, balconyY, TileID.Platforms, true, true);
-        for (var x = right - 4; x <= right - 1; x++)
-            WorldGen.PlaceTile(x, balconyY, TileID.Platforms, true, true);
-
-        // Torches
-        foreach (var x in new[] { left + 2, right - 2, left + width / 2 - 4, left + width / 2 + 4 })
-            WorldGen.PlaceTile(x, floorY - 3, TileID.Torches, true, false, -1, style.TorchStyle);
-        foreach (var x in new[] { left + 2, right - 2 })
-            WorldGen.PlaceTile(x, balconyY - 2, TileID.Torches, true, false, -1, style.TorchStyle);
-
-        // The pedestal in the middle, on a little stage
-        var pedestalX = left + width / 2 - 1;
-        for (var x = pedestalX - 2; x <= pedestalX + 3; x++)
-            WorldGen.PlaceTile(x, floorY - 1, TileID.Platforms, true, true);
-        WorldGen.PlaceObject(pedestalX, floorY - 2, pedestalType, true);
-
-        WorldGen.RangeFrame(left - 2, top - 4, right + 2, floorY + 8);
-
-        var pedestal = new Point(pedestalX, floorY - 2);
-        if (Main.tile[pedestal.X, pedestal.Y].TileType != pedestalType || !Main.tile[pedestal.X, pedestal.Y].HasTile)
-            Pokerraria.Instance.Logger.Warn($"The pedestal at {pedestal} couldn't be placed.");
-        else
-            Pokerraria.Instance.Logger.Info($"Built a Pokémon building at {pedestal}.");
-
-        return pedestal;
-    }
-
-    private static void PlaceBlock(int x, int y, ushort type)
-    {
-        var tile = Main.tile[x, y];
-        tile.ClearTile();
-        tile.HasTile = true;
-        tile.TileType = type;
-        tile.Slope = SlopeType.Solid;
-        tile.IsHalfBlock = false;
     }
 }

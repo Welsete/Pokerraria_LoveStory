@@ -334,7 +334,7 @@ public class GymMural : ModTile
         string[] lines = ["Title", gyms.HasWonHere(nameof(Brock)) ? "Won" : gyms.HasLostHere(nameof(Brock)) ? "Lost" : "Room", "Scratched", "Drawing"];
         var tile = Main.tile[i, j];
         var top = new Vector2(i - tile.TileFrameX / 18 + Wide / 2f, j - tile.TileFrameY / 18 + 0.6f) * 16f;
-        Talk.Read(top, Language.GetTextValue("Mods.Pokerraria.BrockGym.Mural." + lines[_line], Main.LocalPlayer.name), new Color(206, 176, 160));
+        Talk.Read(top, Language.GetTextValue("Mods.Pokerraria.BrockGym.Mural." + lines[_line], Main.LocalPlayer.name), new Color(206, 176, 160), _line + 1, lines.Length);
         _line = (_line + 1) % lines.Length;
         SoundEngine.PlaySound(SoundID.Tink with { Volume = 0.5f, Pitch = -0.4f }, top);
         return true;

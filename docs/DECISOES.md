@@ -158,7 +158,42 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - O eco que guarda a página agora acontece no baú atrás do Brock, visto do outro lado do salão. Ele não percebe nada, e só cumprimenta depois que o vulto some.
 - O motivo do baú: alguém de capuz deixou com ele e pediu para não sair de perto. Por isso um ginásio ali embaixo. As falas seguem `PLOT_TWIST.md`.
 
+### Lista de 26/12, 14:55: a luta de longe, o Onix e os prédios antigos (2026-12-26)
+
+- 2026-12-26 · O ginásio e as construções novas estão aprovados ("de tirar o fôlego").
+- 2026-12-26 · O zoom das lutas ainda estava muito perto e os Pokémon muito juntos, no Brock também. É para pensar nos Pokémon maiores.
+- 2026-12-26 · O Onix tem que ser mais parrudo, numa batalha emocionante, com mais vida, sem virar esponja de dano.
+- 2026-12-26 · Tirar as estruturas antigas de ginásio.
+- 2026-12-26 · Com o painel F8 aberto nenhum item é usado.
+- 2026-12-26 · Os diálogos mostram quanto ainda tem para ler.
+- 2026-12-26 · Ideia para guardar: quebra de realidade, como espelhos se partindo, no final do jogo ou num evento de algum lendário.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- Câmera da luta em 2x numa tela de 1440p e 1,5x numa de 1080p (era 3x e 2,5x), com a opção Câmera da Batalha: Perto, Normal ou Longe. Entre os dois Pokémon ficam de 17 a 27 blocos, conforme o tamanho deles.
+- Com essa distância, quem usa golpe de contato corre até o rival, bate e pula de volta (`Core/Battling/BattleLunge.cs`). Os golpes de longe continuam de longe.
+- Onix com o dobro da vida e placas de pedra em volta. Cada golpe tira de 10% a 15% da vida dele, ou de 16% a 22% se for super eficaz, seja quem for que bateu; sem as placas, 40% a mais. Em milhares de lutas simuladas isso dá de 4 a 7 turnos com um time bom e uns 9 com um time fraco, contra 3 de antes, e quase não muda a chance de vencer. Os números ficam em `Core/Battling/BattleShell.cs`.
+- Devolver a pedra gigante também faz o Onix perder a vez.
+- Saíram dos mundos novos o ginásio de telhado vermelho e a Liga de mármore. Quem ainda não tem ginásio próprio vem pelo item de desafio, e cada insígnia avisa quem é o próximo. Nos mundos que já existem os prédios saem com o botão "Tirar os prédios antigos" do F8.
+
+### O Ginásio de Pewter que caiu do céu (2026-12-26)
+
+- 2026-12-26 · O ginásio parece de outra realidade, e isso entra na história: o Brock estava em Kanto e de repente estava ali.
+- 2026-12-26 · Dois treinadores no ginásio antes do líder, como nos jogos. O visual e o jeito deles ficaram com o Claude.
+- 2026-12-26 · O Centro Pokémon também vai ser refeito nesse nível.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- É o Ginásio de Pewter inteiro que veio parar ali, numa noite em que o céu acendeu. O Brock deixou os irmãos em casa com a janta no fogo, e procura o caminho de volta. O Onix tinha ficado para fora e cavou até achar ele: por isso o portão, e por isso alguém mora nas cavernas.
+- **Mica** (primeira caverna, perto da corda): pulou a roleta para ver uma luta sem pagar e veio junto. Quer ser Líder. Diglett nível 10 e Sandshrew nível 11.
+- **Xisto** (arena, antes do Brock): vigia noturno do Museu de Pewter, entrou para apagar uma luz que não era lâmpada. Os dois fósseis da vitrine acordaram. Kabuto nível 10 e Omanyte nível 11.
+- Na primeira vez em cada mundo eles veem o jogador ("!"), andam até ele e chamam para a luta, como nos jogos. Quem perde só é chamado de novo depois de se afastar. Quem está sem Pokémon de pé passa direto. O Brock não exige vencer os dois.
+- Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto).
+- O motivo de tudo isso ter acontecido está em `PLOT_TWIST.md`, como proposta.
+
 ## Em aberto
+
+- O que trouxe o Ginásio de Pewter para cá? Proposta do Claude na última linha da tabela de `PLOT_TWIST.md` (não ler sem querer spoiler).
 
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?
 - Capítulo 1: que time a Aurora usa nas batalhas?

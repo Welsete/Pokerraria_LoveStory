@@ -1210,11 +1210,7 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                 // Beaten wild Pokémon stay knocked out for a moment, the chance to catch them
                 var lines = new List<(string, Color)> { (text, GoodNews) };
                 if (loser is Content.NPCs.PokemonNPC wild && winner == this && IsLocalProvider)
-                {
-                    lines.Add((Language.GetTextValue("Mods.Pokerraria.Battle.KnockedOutHint", wild.Data?.DisplayName),
-                        new Color(255, 215, 94)));
-                    wild.HintShown = true;
-                }
+                    lines.Add((Language.GetTextValue("Mods.Pokerraria.Battle.KnockedOutHint", wild.Data?.DisplayName), new Color(255, 215, 94)));
 
                 // The banner, once the final hit has been shown
                 if (IsLocalProvider && (winner == this || loser == this))

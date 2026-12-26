@@ -65,21 +65,21 @@ public abstract partial class TrainerNPC
     /// <param name="topic">Its key, like "Before2".</param>
     protected virtual bool CanTell(string topic) => true;
 
-    private void FindTopic(Player player)
+    // Everything they have to tell now, in order
+    private IEnumerable<string> Topics(Player player)
     {
-        _topic = null;
-        foreach (var group in (ReadOnlySpan<string>)(KnownBy(player) switch { Known.After => ["After"], _ when !CanChallenge(player) => ["Locked", "Before"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] }))
+        string[] groups = KnownBy(player) switch { Known.After => ["After"], _ when !CanChallenge(player) => ["Locked", "Before"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] };
+        foreach (var group in groups)
         {
             for (var i = 1; Says($"Talks.{group}{i}.Say"); i++)
             {
-                var topic = this.GetLocalizationKey($"Talks.{group}{i}");
-                if (Asked.Contains(topic) || !CanTell(group + i))
-                    continue;
-                _topic = topic;
-                return;
+                if (CanTell(group + i))
+                    yield return this.GetLocalizationKey($"Talks.{group}{i}");
             }
         }
     }
+
+    private void FindTopic(Player player) => _topic = Topics(player).FirstOrDefault(topic => !Asked.Contains(topic));
 
     public override void SetChatButtons(ref string button, ref string button2)
     {
@@ -99,9 +99,15 @@ public abstract partial class TrainerNPC
         if (_topic == null)
             return;
         Asked.Add(_topic);
-        Main.npcChatText = Language.GetTextValue(_topic + ".Say", Main.LocalPlayer.name);
+        var all = Topics(Main.LocalPlayer).ToList();
+        Main.npcChatText = Talk.Numbered(Language.GetTextValue(_topic + ".Say", Main.LocalPlayer.name), all.Count(Asked.Contains), all.Count);
         FindTopic(Main.LocalPlayer);
     }
+
+    /// <summary>
+    ///     Whether they say hello to this player as they walk by.
+    /// </summary>
+    internal virtual bool Hails(Player player) => true;
 
     /// <summary>
     ///     Which of their short lines they greet someone with who walks by (see <see cref="Talk" />).

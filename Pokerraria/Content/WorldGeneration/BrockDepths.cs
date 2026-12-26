@@ -240,6 +240,16 @@ public static class BrockDepths
 
         var back = Find('i');
         BrockDungeon.LeverOff(area.X + back.X, area.Y + back.Y);
+        // A rope with a piece missing gets it back: the first worlds with these caves were made with one like that
+        foreach (var (at, _) in Runs('|'))
+        {
+            var (x, y) = (area.X + at.X, area.Y + at.Y);
+            if (Main.tile[x, y].HasTile)
+                continue;
+            BrockDungeon.Rope(x, y);
+            WorldGen.SquareTileFrame(x, y);
+        }
+
         BrockDepthsTraps.Restore(area);
         if (Main.netMode != NetmodeID.Server)
             return;

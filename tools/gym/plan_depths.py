@@ -53,6 +53,7 @@ def cave(x0, x1, roof, floor, rough=1.3, seed=1, ends=4):
 
 def put(x, y, what):
     for i, ch in enumerate(what):
+        assert plan[y, x + i] != "|", (x + i, y)  # Nada corta uma corda no meio
         plan[y, x + i] = ch
 
 
@@ -106,7 +107,7 @@ for x0, x1 in ((80, 84), (88, 92), (96, 100)):
         y = min(j for j in range(2, 40) if plan[j, x] != "#")
         for k in range(2):
             plan[y + k, x] = "^"
-put(83, 26, "*")
+put(86, 26, "*")
 put(105, 8, "*")
 
 # ---- 4. O pedregulho: uma escadaria antiga, ladeira abaixo, e alguém muito grande empurrando de trás

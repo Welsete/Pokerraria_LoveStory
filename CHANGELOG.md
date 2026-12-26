@@ -8,6 +8,8 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - New worlds have it from the start, and nothing changes by itself in the ones you have: "Renew the Gym" in the test panel (F8) builds it in the same place, and what was in the chests goes along.
 - Brock's chest is behind him now, up on two steps of stone. Ask him why it's there, why he only battles once the Eye of Cthulhu is closed, and why he sends you to Misty.
 - The prologue is now an animated film: whoever writes the first page, the night the sky cracks over the cabin in the snow, the page that leaves, and where it ends up. It has its own music, with the melody of the LoveStory. It plays when the first page of the diary is read, and can be watched again in the journal (J). Story scenes are smooth and wide now, with the subtitles under the picture.
+- Two trainers wait in the Gym, before Brock. They call you out the moment they see you, walk up to you, and there's no saying no. Mica, by the rope, slipped into the stands to watch a battle without paying. Xisto, the night guard of Pewter's Museum, does his rounds in the arena. Both give you something the first time you win, and have stories to tell and a rematch for you after that.
+- Brock, his Gym and everyone in it come from Kanto. One night the sky lit up, the ground jumped, and there was no street outside anymore: he tells it in twelve talks before you beat him, and six after. He left the dinner on the stove.
 - Every wild Pokémon has its own places, time and rarity, instead of only going by its type. Caterpie and Pidgey fill the forest by day and Oddish and Zubat take over at night, bats and rocks are the common ones in the caves, Omanyte and Kabuto wait in the Underground Desert, Pikachu is a rare find in the forest that gets easier in the rain, and Clefairy comes down to the forest on a full moon. The odds are the same everywhere: 1 in 15 for an uncommon one, 1 in 40 for a rare one and 1 in 150 for a very rare one; common ones share the rest. It works in the worlds you already have. As many Pokémon spawn as before, and fishing and shiny odds didn't change.
 - The 14 that are strong from the start (Snorlax, Lapras, Tauros, Scyther...) are only found where wild Pokémon are at level 10 or more. The 20 that need a stone or a Linking Cord to evolve aren't found in the wild anymore. Legendary Pokémon aren't either, until each one gets an encounter of its own, and Lucario, that was there to test its sprite, left.
 - The Pokédex shows how rare each Pokémon is, where it lives and when it's there, also for the ones only seen. New pictures for the Underground Jungle, Snow and Desert, and for the forest on a full moon and on a Blood Moon.
@@ -19,12 +21,18 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - Focus Energy has a show of its own: light runs to the Pokémon, everything goes quiet, its eyes shine and a sight closes on the foe. While it lasts, a sight turns under its feet.
 - When Onix falls, Brock calls it back to its ball: he takes it out, Onix turns into light and runs back along it, and he has a few words for it.
 - Battles say what they kept to themselves: "But it failed!" when a move fails, and who got confused, focused, seeded, taunted or put in a substitute.
-- The camera stays further back in battles, and the Pokémon stand further apart.
+- The camera stays much further back in battles, and the Pokémon stand further apart, so the big ones have room too. New setting: Battle Camera (Close, Normal, Far).
+- Whoever uses a move that touches the other one runs up to it, hits and jumps back to its place. Fury Attack and others like it stay there until the last blow.
+- Onix is a real wall now: it has twice the HP, and plates of rock turn around it. Every blow, strong or weak, breaks some of them and takes a good part of its HP, so nobody brings it down in one and nobody spends the day on it. The marks on its HP bar show where each scene of the battle comes.
+- A wild Pokémon that was knocked out and can still be caught has a notice over it, with the time that's left. It goes away the moment the Pokémon wakes up and runs, instead of a message that stayed in the chat after it was gone.
+- The balloons of long talks, of the Professor's story and of the mural in Brock's Gym say how much there is to be told ("2 / 9").
+- The small Gym with a red roof and the marble League of the first versions aren't built in new worlds anymore. The Leaders who still have no Gym of their own come with their challenge items, made at a Work Bench, and each badge tells who's next. In worlds that have the old buildings, "Take out the old buildings" in the test panel (F8) gives the ground back.
 - Clicking the battle box only skips the time to read: every hit, drop of HP and faint is still seen. Holding it goes through the turn quickly.
 - Nothing spawns inside the Gyms and the Pokémon Center anymore, and a monster that comes in after you goes away in a puff.
 - Fixed: the player's Pokémon sometimes floated over the court, when the real ground behind it had bumps.
 - Fixed: the foe's move wasn't seen when switching Pokémon and clicking at the same time.
-- Test panel (F8): "One from here" brings one of the Pokémon that live where you are, at its real odds. The search understands what you mean: accents, plurals and small mistakes don't matter, and "teleport" shows every way to go somewhere.
+- Fixed: the rope of the third cave in Brock's Gym had a piece missing. Worlds that were made like that get it back by themselves.
+- Test panel (F8): no item is used while it's open. "One from here" brings one of the Pokémon that live where you are, at its real odds. The search understands what you mean: accents, plurals and small mistakes don't matter, and "teleport" shows every way to go somewhere.
 
 ## 0.6.1
 

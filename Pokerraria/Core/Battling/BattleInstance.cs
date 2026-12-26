@@ -144,6 +144,17 @@ public sealed class BattleInstance
                 : $">eval {mon}.hp = Math.min({hp}, {mon}.maxhp)");
         }
 
+        // ...and one of a Gym Leader's can have more than others like it
+        if (client.Provider is Content.NPCs.Trainers.TrainerNPC trainer)
+        {
+            var team = trainer.GetBattleTeam();
+            for (var i = 0; i < Math.Min(team.Length, packedTeam.Length); i++)
+            {
+                if (team[i] is { Toughness: > 1f } tough)
+                    Stream.Write(BattleShell.Command(plr, i, tough.MaxHP));
+            }
+        }
+
         // Showdown also starts every move at full PP (with 3 PP Ups), so bring over the PP left and the real max
         for (var i = 0; i < packedTeam.Length; i++)
         {

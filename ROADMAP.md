@@ -102,6 +102,17 @@ Pronta no `main`, falta publicar.
       tijolo, com armadilhas, alguém que mora lá e música própria [construtor-mundo]
 - [x] Baú atrás do Brock, e a história dele: por que está ali, por que espera o Olho de Cthulhu e por que manda para a
       Misty [roteirista-lovestory]
+- [x] Câmera da luta bem mais longe (com opção), Pokémon mais separados, e quem usa golpe de contato corre até o rival
+      [programador-batalha]
+- [x] Onix com o dobro da vida e placas de pedra que cada golpe quebra [programador-batalha]
+- [x] Aviso com o tempo que falta em cima do selvagem desmaiado; contador nas conversas; nenhum item usado com o F8 aberto
+      [programador-batalha]
+- [x] Sem os prédios antigos de ginásio e Liga nos mundos novos, e um botão no F8 que tira eles dos outros
+      [construtor-mundo]
+- [x] História do Brock: ele estava em Kanto e de repente apareceu ali [roteirista-lovestory]
+- [x] Dois treinadores no Ginásio do Brock, antes dele: a Mica (nível 10 e 11) e o Xisto (10 e 11, mais duro de derrubar)
+      [npcs-e-sprites + programador-batalha]
+- [ ] Centro Pokémon refeito no nível do ginásio [construtor-mundo]
 - [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas e o ginásio inteiro
       [qa-release]
 
@@ -134,6 +145,9 @@ Eventos no estilo das invasões do Terraria (como o Exército Goblin): aparecem 
 - [ ] **Torre Pokémon de Lavender:** estrutura gerada no mundo com andares de Pokémon Fantasma, névoa e um chefe no
       topo (o espírito da Marowak); de noite fica mais perigosa (?) bioma e se precisa do Silph Scope
       [construtor-mundo + roteirista-lovestory]
+
+- [ ] **Quebra de realidade (ideia de 2026-12-26):** a tela se parte como um espelho e cada caco mostra outro lugar ou
+      outro tempo. Para o final do jogo ou para o evento de algum lendário (?) qual dos dois [animador-vfx + roteirista-lovestory]
 
 ## Chefes Pokémon no estilo Terraria (ideia do Welsete, 2026-11-03; ainda sem versão)
 
