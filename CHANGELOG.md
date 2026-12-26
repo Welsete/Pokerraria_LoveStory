@@ -5,6 +5,12 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 ## Next
 
 - The prologue is now an animated film: whoever writes the first page, the night the sky cracks over the cabin in the snow, the page that leaves, and where it ends up. It has its own music, with the melody of the LoveStory. It plays when the first page of the diary is read, and can be watched again in the journal (J). Story scenes are smooth and wide now, with the subtitles under the picture.
+- Every wild Pokémon has its own places, time and rarity, instead of only going by its type. Caterpie and Pidgey fill the forest by day and Oddish and Zubat take over at night, bats and rocks are the common ones in the caves, Omanyte and Kabuto wait in the Underground Desert, Pikachu is a rare find in the forest that gets easier in the rain, and Clefairy comes down to the forest on a full moon. The odds are the same everywhere: 1 in 15 for an uncommon one, 1 in 40 for a rare one and 1 in 150 for a very rare one; common ones share the rest. It works in the worlds you already have. As many Pokémon spawn as before, and fishing and shiny odds didn't change.
+- The 14 that are strong from the start (Snorlax, Lapras, Tauros, Scyther...) are only found where wild Pokémon are at level 10 or more. The 20 that need a stone or a Linking Cord to evolve aren't found in the wild anymore. Legendary Pokémon aren't either, until each one gets an encounter of its own, and Lucario, that was there to test its sprite, left.
+- The Pokédex shows how rare each Pokémon is, where it lives and when it's there, also for the ones only seen. New pictures for the Underground Jungle, Snow and Desert, and for the forest on a full moon and on a Blood Moon.
+- Wild Pokémon have the level that was drawn for them. It was drawn twice, so many of the evolved ones were at the exact level they evolve at.
+- The Spawning Stage setting is gone, as each Pokémon has its own rule now.
+- Test panel (F8): "One from here" brings one of the Pokémon that live where you are, at its real odds.
 
 ## 0.6.1
 

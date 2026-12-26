@@ -18,9 +18,6 @@ public class GameplayConfig : ModConfig
     [DefaultValue(1f)] [Range(0f, 1f)]
     public float NonPokemonSpawnRateMultiplier;
 
-    [DefaultValue(SpawningStage.Stage1)] [Slider]
-    public SpawningStage SpawningStage;
-
     [DefaultValue(true)]
     public bool EncourageDespawning;
 
@@ -43,12 +40,4 @@ public class GameplayConfig : ModConfig
     public bool DebugMode;
 
     public override ConfigScope Mode => ConfigScope.ServerSide;
-}
-
-public enum SpawningStage
-{
-    Basic = 1,
-    Stage1,
-    Stage2,
-    Legendary
 }

@@ -39,7 +39,7 @@ Novo no mod? Este é o caminho todo, do seu primeiro mundo até o Campeão.
 
 1. **Crie um mundo novo.** Os Ginásios, os prédios da Liga e um **Centro Pokémon** perto do spawn são construídos durante a criação do mundo, então um mundo antigo não vai ter eles.
 2. **Conheça o Professor Carvalho.** Ele chega no seu primeiro dia, explica como tudo funciona e deixa você **escolher seu primeiro parceiro**. Dá para chamar ele de novo depois para ouvir tudo outra vez.
-3. **Capture Pokémon.** Jogue uma Poké Bola em um Pokémon selvagem. Enfraqueça ele antes: pouco HP e condições de status (sono, paralisia...) deixam a captura muito mais fácil. Pokémon diferentes vivem em biomas, horários e profundidades diferentes.
+3. **Capture Pokémon.** Jogue uma Poké Bola em um Pokémon selvagem. Enfraqueça ele antes: pouco HP e condições de status (sono, paralisia...) deixam a captura muito mais fácil. Cada Pokémon tem os seus lugares, o seu horário e a sua profundidade, e alguns são bem mais raros que outros: a Pokédex conta onde, quando e o quanto.
 4. **Batalhe.** Chegue perto de um Pokémon selvagem ou de um treinador e a batalha começa ali mesmo, com o menu clássico: **Lutar, Mochila, Pokémon e Fugir**.
 5. **Recupere sua equipe.** A Enfermeira Joy cura toda a sua equipe de graça no Centro Pokémon, e a área ao redor da sua base é uma **zona segura** onde os Pokémon selvagens ficam fracos.
 6. **Derrote um chefe do Terraria e depois o Líder do Ginásio.** O Olho de Cthulhu libera o Ginásio do Brock, e cada insígnia aumenta o **limite de nível** da sua equipe (veja [a Liga](#-o-caminho-at%C3%A9-a-liga)).
@@ -175,12 +175,12 @@ A **tela de Resumo** (<kbd>I</kbd>, ou clique do meio em um Pokémon) mostra tud
 <table>
 <tr>
 <td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="O céu da Pokédex: cada Pokémon obtido é uma estrela de um coração"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="Página de um Pokémon: o lugar onde ele vive, os habitats e as evoluções"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="Página de um Pokémon: a raridade, onde e quando achar, e as evoluções"></td>
 <td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="Golpes de um Pokémon por nível"></td>
 </tr>
 </table>
 
-A **Pokédex** (<kbd>P</kbd>) é uma janela de céu noturno: cada Pokémon que você obtém acende uma estrela, e todas juntas desenham um coração. Cada página mostra o Pokémon vivo no lugar onde ele mora, com as evoluções (por nível ou por item), habilidades, atributos base e golpes. Tem uma sua, uma para os shiny e uma de todos do mundo. Filtre por **tipo**, por **obtidos ou vistos**, e ordene por número ou nome.
+A **Pokédex** (<kbd>P</kbd>) é uma janela de céu noturno: cada Pokémon que você obtém acende uma estrela, e todas juntas desenham um coração. Cada página mostra o Pokémon vivo no lugar onde ele mora, com **a raridade, onde e quando achar**, as evoluções (por nível ou por item), habilidades, atributos base e golpes. Tem uma sua, uma para os shiny e uma de todos do mundo. Filtre por **tipo**, por **obtidos ou vistos**, e ordene por número ou nome.
 
 <table>
 <tr>

@@ -208,11 +208,6 @@ Configs: {
 				''' */
 		}
 
-		SpawningStage: {
-			Label: 生成等级
-			Tooltip: 野外生成的宝可梦等级（更高等级包含所有更低等级）
-		}
-
 		EncourageDespawning: {
 			Label: 刷新
 			Tooltip: 是否在离开区域时野生宝可梦刷新，以便为新生成的宝可梦腾出空间
@@ -240,30 +235,6 @@ Configs: {
 				启用聊天中的作弊指令（例如 /pokeclear）
 				[c/F2A754:可能会干扰正常游戏体验]
 				'''
-		}
-	}
-
-	SpawningStage: {
-		Tooltip: ""
-
-		Basic: {
-			Label: 未进化宝可梦/基础宝可梦
-			// Tooltip: ""
-		}
-
-		Stage1: {
-			Label: 第一阶段进化/阶段 1 宝可梦
-			// Tooltip: ""
-		}
-
-		Stage2: {
-			Label: 第二阶段进化/阶段 2 宝可梦
-			// Tooltip: ""
-		}
-
-		Legendary: {
-			Label: 传说/幻之宝可梦
-			// Tooltip: ""
 		}
 	}
 }

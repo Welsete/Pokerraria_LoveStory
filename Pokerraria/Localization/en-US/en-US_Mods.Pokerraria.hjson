@@ -543,11 +543,6 @@ Configs: {
 				'''
 		}
 
-		SpawningStage: {
-			Label: Spawning Stage
-			Tooltip: The stage of Pokémon that can spawn in the wild (higher stages include all lower stages)
-		}
-
 		EncourageDespawning: {
 			Label: Encourage Despawning
 			Tooltip: Whether or not to encourage wild Pokémon to despawn when leaving an area to make room for new spawns
@@ -644,30 +639,6 @@ Configs: {
 			Tooltip: ""
 		}
 	}
-
-	SpawningStage: {
-		Tooltip: ""
-
-		Basic: {
-			Label: Unevolved/Basic Pokémon
-			Tooltip: ""
-		}
-
-		Stage1: {
-			Label: First-Evolved/Stage 1 Pokémon
-			Tooltip: ""
-		}
-
-		Stage2: {
-			Label: Second-Evolved/Stage 2 Pokémon
-			Tooltip: ""
-		}
-
-		Legendary: {
-			Label: Legendary/Mythical Pokémon
-			Tooltip: ""
-		}
-	}
 }
 
 GUI: {
@@ -761,6 +732,7 @@ GUI: {
 		PerfectIVs: "Perfect genes"
 		ToggleShiny: "Shiny"
 		FaintActive: "Faint"
+		SpawnLocal: "One from here"
 		SpawnWild: "Any of them"
 		SpawnOnix: "Onix"
 		SpawnLucario: "Lucario"
@@ -885,7 +857,8 @@ GUI: {
 			PerfectIVs: "Sets every IV of the Pokémon that is out to 31."
 			ToggleShiny: "Changes the colors of the Pokémon that is out."
 			FaintActive: "Takes all the HP of the Pokémon that is out."
-			SpawnWild: "A random wild Pokémon shows up in front of you."
+			SpawnLocal: "One of those that live where you are shows up in front of you, at its real odds."
+			SpawnWild: "A random wild Pokémon, out of all of them, shows up in front of you."
 			SpawnOnix: "A wild Onix shows up in front of you."
 			SpawnLucario: "A wild Lucario shows up in front of you."
 			SpawnVulpix: "A wild Vulpix shows up in front of you."
@@ -1407,28 +1380,59 @@ GUI: {
 		}
 		Biomes: {
 			Forest: Forest
-			Underworld: Underworld
-			Meteorite: Meteorite
-			Dungeon: Dungeon
-			Beach: Beach
-			Rain: Rain
-			Surface: Surface
-			Space: Space
+			ForestRain: Forest in the rain
+			ForestFullMoon: Forest on a full moon
+			ForestBloodMoon: Forest on a Blood Moon
 			Jungle: Jungle
+			Beach: Beach
+			Desert: Desert
+			Snow: Snow
 			Corruption: Corruption
 			Crimson: Crimson
-			Desert: Desert
-			Underground: Underground
-			Caverns: Caverns
-			GlowingMushroom: Glowing Mushroom
-			GemCave: Gem Caves
-			Marble: Marble Caves
-			Granite: Granite Caves
-			Snow: Snow
 			Hallow: Hallow
 			HallowRain: Hallow in the rain
+			Meteorite: Meteorite
+			Space: Space
 			Graveyard: Graveyard
-			Night: Night
+			Underground: Underground
+			Caverns: Caverns
+			UndergroundJungle: Underground Jungle
+			UndergroundSnow: Underground Snow
+			UndergroundDesert: Underground Desert
+			GlowingMushroom: Glowing Mushroom
+			Marble: Marble Caves
+			Granite: Granite Caves
+			GemCave: Gem Caves
+			Dungeon: Dungeon
+			Underworld: Underworld
+			Anywhere: Anywhere
+		}
+		Rarities: {
+			Common: Common
+			Uncommon: Uncommon
+			Rare: Rare
+			VeryRare: Very rare
+			Legendary: Legendary
+		}
+		RarityHints: {
+			Common: One of the most seen where it lives
+			Uncommon: 1 in every {0} Pokémon where it lives
+			Rare: 1 in every {0} Pokémon where it lives
+			VeryRare: 1 in every {0} Pokémon where it lives
+			Legendary: Nobody has found one yet
+		}
+		When: {
+			Always: At any time
+			Day: Only by day
+			DayElsewhere: Only by day. Elsewhere, always
+			Night: Only at night
+			NightElsewhere: Only at night. Elsewhere, always
+			From: From level {0} up
+			Rain: Easier to find in the rain
+			Blizzard: Easier to find in a blizzard
+			SlimeRain: Easier to find in a Slime Rain
+			Evolving: "Never found in the wild: only by evolving"
+			Unknown: Nobody knows where it lives. Yet.
 		}
 		AnimStates: {
 			Idle: Idle
@@ -2970,7 +2974,7 @@ NPCs.ProfessorOak: {
 		Intro5: Press {1} to see the Summary of your Pokémon, and {2} to open your Pokédex. Completing it is my dream... will you help me fill its pages?
 		Intro6: But first, every trainer needs a partner. I have some Pokémon here with me. Go on, choose one!
 		StillChoosing: Ah, {0}! Still deciding? Take your time. A first partner is a friend for life!
-		Tip1: Different Pokémon live in different biomes. If one is hard to find, try exploring somewhere new!
+		Tip1: Every Pokémon has its own places, and some are only around by day or at night. Did one get away? The Pokédex shows where and when to look for another.
 		Tip2: Great Balls and Ultra Balls catch Pokémon more easily than a regular Poké Ball. Worth every coin!
 		Tip3: Your Pokémon can hold an item. Leftovers or an Oran Berry can keep them going in a tough battle.
 		Tip4: Brock, the Pewter City Gym Leader, accepts challengers once the Eye of Cthulhu has been defeated.

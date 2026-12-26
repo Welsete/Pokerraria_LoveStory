@@ -127,6 +127,16 @@ public static class WildPokemonLevels
     }
 
     /// <summary>
+    ///     The first of a Pokémon's family, going back only through the ones that evolve by level.
+    /// </summary>
+    public static ushort GetFirstStage(ushort id)
+    {
+        for (var i = 0; i < 3 && Prevolutions.TryGetValue(id, out var pre) && IsLoaded(pre); i++)
+            id = pre;
+        return id;
+    }
+
+    /// <summary>
     ///     Returns the species of the given evolution line that a wild Pokémon of this level should be,
     ///     going up through level-up evolutions or down to prevolutions. Only loaded species are returned.
     /// </summary>

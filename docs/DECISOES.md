@@ -107,6 +107,22 @@ Escolhas do Claude nessa versão, que valem se o Welsete gostar no teste:
 - "Obedecer sempre" é um interruptor do painel de testes. No jogo normal a regra das insígnias continua valendo.
 - Cada música tem um ponto certo de volta (`seam`), achado com `tools/music/seam`. Mudou a música, tem que rodar de novo: em alguns pontos o leitor do jogo trava.
 
+### Raridades e lugares dos 151 (2026-12-26)
+
+- 2026-12-26 · O Welsete aprovou a tabela com a raridade, os lugares e o horário de cada um dos 151, e pediu a raridade também na Pokédex. A planilha é https://claude.ai/artifact/H12gb1Tzot4k5P8dd22XvV e no jogo ela é `Core/Systems/WildPlaces.cs`. Mudar alguém de lugar ou de raridade é decisão dele.
+- Chance de cada um, igual em todo lugar: incomum 1 em 15, raro 1 em 40, muito raro 1 em 150. Os comuns dividem o que sobra. A quantidade de Pokémon, a pesca e o shiny (1 em 4.096) não mudaram.
+- Quem evolui por nível aparece evoluído quando o nível do lugar chega lá, com a mesma raridade. Quem precisa de pedra ou Cordão de Conexão (20) só com o item.
+- Os 14 que já nascem fortes só aparecem do nível 10 para cima.
+- Lendários ficam fora do sorteio até cada um ganhar um encontro próprio. Lucario saiu da natureza (era teste de sprite).
+
+Escolhas do Claude ao colocar no jogo, que valem se o Welsete gostar no teste:
+
+- O jogador está sempre em um lugar só. Quando dois se misturam, vale nesta ordem: Masmorra, Submundo, Meteorito, Espaço, Cemitério, Cogumelos, Gemas, Mármore, Granito, Praia, Corrupção ou Carmim, Consagrado, Selva, Neve, Deserto, e por fim Floresta, Subterrâneo ou Cavernas pela profundidade.
+- Dia e noite só contam na superfície e no Espaço, como na tabela. Na Corrupção e no Consagrado de baixo da terra todos aparecem a qualquer hora.
+- Os lugares que só valem com chuva, lua cheia ou Lua de Sangue não olham o horário.
+- Na Pokédex a raridade é uma pedra com a cor dela (cinza, verde, azul, roxa e dourada), e o sol ou a lua aparecem ao lado de cada lugar em que o horário importa. Vale também para quem só foi visto, para ajudar a achar.
+- A opção "Estágio de Aparecimento" saiu das configurações, porque agora cada um tem a sua regra.
+
 ## Em aberto
 
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?

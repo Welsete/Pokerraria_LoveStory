@@ -82,6 +82,16 @@ antigos e peso.
 - [x] Textos do painel F8 com o nome certo dos botões, e os documentos em dia
 - [ ] Teste do Welsete: os blocos do Ginásio, a conversa do Brock, a Pokédex e a quadra maior [qa-release]
 
+## 0.6.2 · O Prólogo e a casa de cada Pokémon
+
+Pronta no `main`, falta publicar.
+
+- [x] Prólogo animado no Blender, com música própria [roteirista-lovestory]
+- [x] Raridade, lugares e horário de cada um dos 151, no lugar da regra por tipo (tabela aprovada em 2026-12-26)
+      [construtor-mundo]
+- [x] Pokédex com a raridade, onde e quando achar cada um [programador-batalha]
+- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar e a página nova da Pokédex [qa-release]
+
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
 Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
@@ -94,7 +104,6 @@ Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
 - [ ] Aurora: NPC rival com sprite, dois encontros com batalha (?) onde, quando e com que time [npcs-e-sprites + roteirista-lovestory]
 - [x] Masmorra curta do Brock (4 salas, alavancas: só uma abre, as outras soltam pedras; baú com a página) [construtor-mundo]
 - [ ] Masmorra curta da Misty (comportas que mudam o nível da água) [construtor-mundo]
-- [x] Cinemática do Prólogo, animada no Blender, com música própria (ver `docs/CINEMATICAS.md`)
 - [ ] Cinemática "Aquela risada" (página do Brock); as da Aurora depois do visual dela
 - [ ] Gancho no fim do capítulo (?) qual [roteirista-lovestory]
 - [ ] Textos pt-BR e en-US: páginas, falas da Aurora, entradas do diário [roteirista-lovestory]

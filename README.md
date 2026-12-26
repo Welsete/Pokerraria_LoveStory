@@ -39,7 +39,7 @@ New to the mod? This is the whole loop, from your first world to the Champion.
 
 1. **Create a new world.** The Gyms, the League buildings and a **Pokémon Center** next to spawn are built while the world is generated, so an old world won't have them.
 2. **Meet Professor Oak.** He arrives on your first day, explains how everything works and lets you **choose your first partner**. You can call him again later to hear it all once more.
-3. **Catch Pokémon.** Throw a Poké Ball at a wild Pokémon. Weaken it first: low HP and status conditions (sleep, paralysis...) make it much easier to catch. Different Pokémon live in different biomes, at different times and depths.
+3. **Catch Pokémon.** Throw a Poké Ball at a wild Pokémon. Weaken it first: low HP and status conditions (sleep, paralysis...) make it much easier to catch. Each Pokémon lives in its own places, at its own time and depth, and some are much rarer than others: the Pokédex tells you where, when and how rare.
 4. **Battle.** Walk up to a wild Pokémon or a trainer and the battle starts in place, with the classic menu: **Fight, Bag, Pokémon and Run**.
 5. **Heal up.** Nurse Joy heals your whole team for free at the Pokémon Center, and the area around your base is a **safe zone** where wild Pokémon stay weak.
 6. **Beat a Terraria boss, then its Gym Leader.** The Eye of Cthulhu opens Brock's Gym, and every badge raises the **level cap** of your team (see [the League](#-the-road-to-the-league)).
@@ -175,12 +175,12 @@ The **Summary screen** (<kbd>I</kbd>, or middle click on a Pokémon) shows every
 <table>
 <tr>
 <td width="33%"><img src=".github/assets/screens/pokedex-entry.png" alt="The sky of the Pokédex: each Pokémon obtained is a star of a heart"></td>
-<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="A Pokémon's page: the place where it lives, its habitats and its evolutions"></td>
+<td width="33%"><img src=".github/assets/screens/pokedex-data.png" alt="A Pokémon's page: how rare it is, where and when to find it, and its evolutions"></td>
 <td width="33%"><img src=".github/assets/screens/pokedex-moves.png" alt="A Pokémon's moves by level"></td>
 </tr>
 </table>
 
-The **Pokédex** (<kbd>P</kbd>) is a window of night sky: each Pokémon you obtain lights up a star, and all of them together draw a heart. Every page shows the Pokémon alive in the place where it lives, with its evolutions (by level or by item), abilities, base stats and moves. There's one for you, one for shiny Pokémon and one for everyone in the world. Filter it by **type**, by **obtained or seen**, and sort by number or name.
+The **Pokédex** (<kbd>P</kbd>) is a window of night sky: each Pokémon you obtain lights up a star, and all of them together draw a heart. Every page shows the Pokémon alive in the place where it lives, with **how rare it is, where and when to find it**, its evolutions (by level or by item), abilities, base stats and moves. There's one for you, one for shiny Pokémon and one for everyone in the world. Filter it by **type**, by **obtained or seen**, and sort by number or name.
 
 <table>
 <tr>

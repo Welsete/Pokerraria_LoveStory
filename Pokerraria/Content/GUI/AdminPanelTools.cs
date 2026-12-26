@@ -18,6 +18,7 @@ using Pokerraria.Core.Loaders.UILoading;
 using Pokerraria.Core.Systems;
 using Pokerraria.ID;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.Localization;
 
 namespace Pokerraria.Content.GUI;
@@ -41,6 +42,7 @@ public sealed partial class AdminPanelUI
                 new("FaintActive", FaintActive)
             ]),
             new("SectionWild", [
+                new("SpawnLocal", SpawnLocal),
                 new("SpawnWild", SpawnWild),
                 new("SpawnOnix", () => Spawn(NationalDexID.Onix)),
                 new("SpawnLucario", () => Spawn(NationalDexID.Lucario)),
@@ -639,6 +641,24 @@ public sealed partial class AdminPanelUI
             return;
         var pos = InFrontOfPlayer();
         NPC.NewNPC(Main.LocalPlayer.GetSource_FromThis(), (int)pos.X, (int)pos.Y, Main.rand.Next(types));
+    }
+
+    // As the game draws the wild ones of where the player is
+    private static void SpawnLocal()
+    {
+        var at = Main.LocalPlayer.Center.ToTileCoordinates();
+        var level = WildPokemonLevels.RollLevel(at.X, at.Y);
+        var roll = Main.rand.NextFloat();
+        foreach (var (id, part) in WildPlaces.Around(Main.LocalPlayer, level))
+        {
+            roll -= part;
+            if (roll > 0f || !PokemonEntityLoader.IDToNPCType.TryGetValue(WildPokemonLevels.GetStageForLevel(id, level), out var type))
+                continue;
+            var pos = InFrontOfPlayer();
+            WildPokemonLevels.SetPendingSpawnLevel(level);
+            NPC.NewNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, type);
+            return;
+        }
     }
 
     private static void Spawn(ushort species)

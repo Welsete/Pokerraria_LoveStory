@@ -192,11 +192,6 @@ Configs: {
 				''' */
 		}
 
-		SpawningStage: {
-			Label: 스폰 단계
-			Tooltip: 야생에서 나타날 수 있는 포켓몬의 단계 (높은 단계는 낮은 단계를 포함한다)
-		}
-
 		EncourageDespawning: {
 			Label: 디스폰 유도
 			Tooltip: 새로운 스폰을 위해 야생 포켓몬이 사라지도록 유도할지 여부
@@ -224,30 +219,6 @@ Configs: {
 				채팅에서 치트 명령어를 허용한다 (ex: /pokeclear)
 				[c/F2A754:정상적인 게임 플레이에 방해가 될 수 있음]
 				'''
-		}
-	}
-
-	SpawningStage: {
-		Tooltip: ""
-
-		Basic: {
-			Label: 미진화 포켓몬/Basic Pokémon
-			// Tooltip: ""
-		}
-
-		Stage1: {
-			Label: 2진화 포켓몬/Stage 1 Pokémon
-			// Tooltip: ""
-		}
-
-		Stage2: {
-			Label: 3진화 포켓몬/Stage 2 Pokémon
-			// Tooltip: ""
-		}
-
-		Legendary: {
-			Label: 전설/환상의 포켓몬
-			// Tooltip: ""
 		}
 	}
 }

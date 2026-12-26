@@ -1,7 +1,7 @@
 namespace Pokerraria.Content.Buffs;
 
 /// <summary>
-///     From a Repel: no wild Pokémon spawn near the player while it lasts (see NPCSpawnController).
+///     From a Repel: no wild Pokémon spawn near the player while it lasts (see WildSpawns).
 /// </summary>
 public class RepelBuff : ModBuff
 {

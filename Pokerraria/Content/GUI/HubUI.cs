@@ -4,6 +4,7 @@ using Pokerraria.Content.GUI.Dex;
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
+using Pokerraria.Core.Systems;
 using Pokerraria.Helpers;
 using Pokerraria.ID;
 using ReLogic.Content;
@@ -27,8 +28,8 @@ public class HubUI : SmartUIState
 {
     // What can be pointed at or clicked. Each group has room for the ones after its first
     private const int Nothing = 0, Mode = 1, Filter = 10, PageBack = 14, PageOn = 15, Close = 16, Medal = 17, Obtained = 18, Seen = 19,
-        Section = 20, Biome = 30, Kin = 40, Means = 45, Ability = 50, Scene = 60, PoseBack = 61, PoseOn = 62, ScrollBar = 63, Covered = 64,
-        Slot = 100, TypePick = 200, MoveRow = 220, Star = 300, Ids = 1500;
+        Section = 20, Kin = 40, Means = 45, Ability = 50, Scene = 60, PoseBack = 61, PoseOn = 62, ScrollBar = 63, Covered = 64, Rarity = 65,
+        Spot = 70, Slot = 100, TypePick = 200, MoveRow = 220, Star = 300, Ids = 1500;
 
     private const int MostHeight = 396;
     private const int ListX = 12, ListY = 54, PageX = 290, PageY = 32;
@@ -64,7 +65,7 @@ public class HubUI : SmartUIState
 
     // The page of a Pokémon, null for the sky
     private DexEntry _entry;
-    private int _section, _opened, _biome, _arrived, _pose, _scroll, _scrollRoom;
+    private int _section, _opened, _spot, _arrived, _pose, _scroll, _scrollRoom;
     private float _look;
 
     static HubUI()
@@ -274,7 +275,7 @@ public class HubUI : SmartUIState
     private void Open(ushort id, bool cry)
     {
         _entry = null;
-        _opened = _arrived = _pose = _biome = _scroll = 0;
+        _opened = _arrived = _pose = _spot = _scroll = 0;
         var status = id == 0 ? PokedexEntryStatus.Undiscovered : StateOf(id);
         if (status == PokedexEntryStatus.Undiscovered)
             return;
@@ -397,8 +398,8 @@ public class HubUI : SmartUIState
                 (_section, _opened, _scroll) = (id - Section, 0, 0);
                 SoundEngine.PlaySound(in SoundID.MenuTick);
                 break;
-            case >= Biome and < Kin when _biome != id - Biome:
-                (_biome, _arrived) = (id - Biome, 0);
+            case >= Spot and < Slot when _spot != id - Spot:
+                (_spot, _arrived) = (id - Spot, 0);
                 SoundEngine.PlaySound(in SoundID.MenuTick);
                 break;
             case >= Kin and < Means when _entry != null && id - Kin < _entry.Family.Count && _entry.Family[id - Kin].Id != _entry.Id:
@@ -778,7 +779,7 @@ public class HubUI : SmartUIState
     private void PaintEntry(Canvas c, int w, int h, float time)
     {
         // The place gets what's left over from the longest section
-        var scene = Math.Clamp(h - 49 - 152, 74, 126);
+        var scene = Math.Clamp(h - 49 - 158, 74, 126);
         PaintScene(c, w, scene, time);
 
         var name = _entry.Name;
@@ -820,9 +821,9 @@ public class HubUI : SmartUIState
     {
         Touch(Scene, c, 0, 0, w, h);
         var small = h < 100;
-        var biome = _biome < _entry.Biomes.Count ? _entry.Biomes[_biome] : null;
+        var place = _spot < _entry.Spots.Count ? _entry.Spots[_spot].Picture : _entry.Behind;
         var state = _entry.Poses.Count > 0 ? _entry.Poses[_pose % _entry.Poses.Count] : PokemonAnimState.Idle;
-        DexPaint.Scene(c, w, h, DexPlaces.Of(biome), _look, MathHelper.Clamp(_arrived / 16f, 0f, 1f), time, (inside, iw, ih) =>
+        DexPaint.Scene(c, w, h, DexPlaces.Of(place), _look, MathHelper.Clamp(_arrived / 16f, 0f, 1f), time, (inside, iw, ih) =>
         {
             var set = PokemonAnimations.Get(Pokerraria.DatabaseV2.GetPokemonName(_entry.Id));
             var tone = _entry.Known ? Color.White : new Color(150, 158, 214);
@@ -852,6 +853,19 @@ public class HubUI : SmartUIState
         });
 
         DexPaint.Tag(c.At(7, 6), _entry.Number, 5.6f, P.GoldLight);
+        if (_entry.Rarity is { } rarity)
+        {
+            var tone = DexEntry.RarityColor(rarity);
+            Touch(Rarity, c, 7, 22, DexPaint.Tag(c.At(7, 22), _entry.RarityName, 5.4f, P.Mix(tone, Color.White, 0.35f), 0f, DexPaint.Mark.Gem, tone), 14);
+            if (_over == Rarity)
+                _tip = $"{_entry.RarityName}\n{_entry.RarityHint}";
+
+            // The hardest ones to find shine now and then
+            var shine = (time * 0.45f + _entry.Id * 0.37f) % 1f * 6f;
+            if (rarity >= WildRarity.VeryRare && shine < 1f)
+                P.Star(c, 12, 20, P.Additive(Color.White, MathF.Sin(shine * MathF.PI)), true);
+        }
+
         var found = Pokedex.Entries.GetValueOrDefault(_entry.Id);
         if (WorldDexMode)
         {
@@ -894,25 +908,37 @@ public class HubUI : SmartUIState
 
     private void PaintAbout(Canvas c, int w, int h, float time)
     {
-        const float size = 5.6f;
-        const int line = 11, chip = 16;
+        const float size = 5.6f, small = 5.2f;
+        const int line = 11, step = 10;
 
         // What each part takes, to share what's left between them
         var story = S.Wrap(_entry.Story, (w - 26) * c.S, size * c.S).Count * line + 11;
         var known = _entry.Known;
         var lead = (int)(S.Text.Width(Text("Habitat"), 5f * c.S) / c.S) + 20;
-        var rows = 1;
+        var spots = _entry.Spots;
+        var rows = Math.Min(1, spots.Count);
         var x = lead;
-        foreach (var biome in _entry.Biomes)
+        foreach (var spot in spots)
         {
-            var word = DexPaint.WordWidth(Text($"Biomes.{biome}"), c.S);
+            var word = DexPaint.WordWidth(Text($"Biomes.{spot.Name}"), c.S, spot.Hour != WildHour.Always);
             if (x + word > w && x > lead)
                 (x, rows) = (lead, rows + 1);
             x += word + 3;
         }
 
-        var family = known ? DexPaint.SlotHeight + 13 : 0;
-        var gap = Math.Clamp((h - story - rows * chip - family) / (known ? 3 : 2), 2, 20);
+        var side = rows > 0 ? lead + 13 : lead + 1;
+        var when = S.Wrap(_entry.When, (w - side) * c.S, small * c.S);
+        int family = known ? DexPaint.SlotHeight + 13 : 0, blocks = known ? 3 : 2;
+
+        // With little room everything gets closer, and what's said about when goes beside the last of the places. In the
+        // smallest windows, the family loses its names
+        var tight = h - story - rows * 16 - when.Count * step - family < blocks * 2;
+        var beside = tight && rows > 0 && x + 17 + S.Text.Width(_entry.When, small * c.S) / c.S <= w;
+        var chip = tight ? 14 : 16;
+        story -= tight ? 4 : 0;
+        var home = rows * chip + (beside ? 0 : when.Count * step) + (rows == 0 ? 6 : 0);
+        var named = h - story - home - family > -6;
+        var gap = Math.Clamp((h - story - home - family) / blocks, tight ? 1 : 2, 20);
 
         DexPaint.Card(c, w, story);
         S.Message(c, 13, 0, w - 26, story, _entry.Story, int.MaxValue, size, known ? new Color(226, 230, 252) : new Color(178, 186, 228), null);
@@ -920,17 +946,31 @@ public class HubUI : SmartUIState
 
         DexPaint.Caption(c.At(0, y + 4), lead - 8, Text("Habitat"));
         x = lead;
-        for (var i = 0; i < _entry.Biomes.Count; i++)
+        for (var i = 0; i < spots.Count; i++)
         {
-            var text = Text($"Biomes.{_entry.Biomes[i]}");
-            var word = DexPaint.WordWidth(text, c.S);
+            var text = Text($"Biomes.{spots[i].Name}");
+            var mark = MarkOf(spots[i].Hour);
+            var word = DexPaint.WordWidth(text, c.S, mark != null);
             if (x + word > w && x > lead)
                 (x, y) = (lead, y + chip);
-            DexPaint.Word(c.At(x, y), text, P.Mint, _biome == i, Touch(Biome + i, c, x, y, word, 13));
+            DexPaint.Word(c.At(x, y), text, P.Mint, _spot == i, Touch(Spot + i, c, x, y, word, 13), word, mark);
             x += word + 3;
         }
 
-        y += chip + gap;
+        // When, next to the sun or the moon that the places where it matters also have
+        var soft = new Color(190, 198, 236);
+        if (beside)
+            side = x + 17;
+        y += beside || rows == 0 ? 4 : chip + 1;
+        if (rows > 0)
+            DexPaint.DrawMark(c, MarkOf(_entry.Hour) ?? DexPaint.Mark.Clock, side - 14, y - 4, _entry.Hour == WildHour.Always ? soft : null);
+        foreach (var (start, length) in when)
+        {
+            S.Write(c, _entry.When.Substring(start, length), side, y, small, soft);
+            y += step;
+        }
+
+        y += gap;
         if (!known)
             return;
         var kin = _entry.Family;
@@ -942,10 +982,9 @@ public class HubUI : SmartUIState
         }
 
         // Several that come from the same one are side by side, each with its item
-        const int step = 40;
+        const int way = 40;
         var cell = kin.Count > 3 ? 60 : 64;
-        var beside = kin.Count(one => one.Beside);
-        var all = kin.Count * cell + (kin.Count - 1 - beside) * step;
+        var all = kin.Count * cell + kin.Skip(1).Count(one => !one.Beside) * way;
         x = Math.Max(0, (w - all) / 2 + (all + 2 * lead < w ? lead / 2 : 0));
         if (x < lead + 12 && all + lead + 12 <= w)
             x = lead + 12;
@@ -958,18 +997,18 @@ public class HubUI : SmartUIState
             var several = kin[i].Beside || (i + 1 < kin.Count && kin[i + 1].Beside);
             if (i > 0 && !kin[i].Beside)
             {
-                DexPaint.Step(c.At(x, y + 12), step, several || kin[i].Item > 0 ? null : Text("LevelShort", kin[i].Level), several ? default : item, seen, time);
+                DexPaint.Step(c.At(x, y + 12), way, several || kin[i].Item > 0 ? null : Text("LevelShort", kin[i].Level), several ? default : item, seen, time);
                 if (!several && kin[i].Item > 0)
-                    Touch(Means + i, c, x, y, step, 28);
+                    Touch(Means + i, c, x, y, way, 28);
                 if (_over == Means + i)
                     _tip = Lang.GetItemNameValue(kin[i].Item);
-                x += step;
+                x += way;
             }
 
             var look = LookOf(kin[i].Id, c.S);
             look.Picked = kin[i].Id == _entry.Id;
             look.Hover = Touch(Kin + i, c, x + (cell - DexPaint.SlotWidth) / 2, y, DexPaint.SlotWidth, DexPaint.SlotHeight);
-            DexPaint.Kin(c.At(x, y), cell, DexPaint.SlotHeight, seen ? Pokerraria.DatabaseV2.GetLocalizedPokemonNameDirect(kin[i].Id) : "???", look, time);
+            DexPaint.Kin(c.At(x, y), cell, DexPaint.SlotHeight, !named ? null : seen ? Pokerraria.DatabaseV2.GetLocalizedPokemonNameDirect(kin[i].Id) : "???", look, time);
             if (several && item.Sheet != null)
             {
                 item.Draw(c, x + (cell + DexPaint.SlotWidth) / 2f - 3f, y + 15f, Color.White);
@@ -979,6 +1018,8 @@ public class HubUI : SmartUIState
             x += cell;
         }
     }
+
+    private static DexPaint.Mark? MarkOf(WildHour hour) => hour switch { WildHour.Day => DexPaint.Mark.Sun, WildHour.Night => DexPaint.Mark.Moon, _ => null };
 
     private void PaintStats(Canvas c, int w, int h, float time)
     {

@@ -206,6 +206,11 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
         BattleClient = new BattleClient(this);
     }
 
+    // tModLoader doesn't say where the ones that spawn by themselves come from, and OnSpawn needs to know to give them the
+    // level that was drawn for them (see WildSpawns)
+    public override int SpawnNPC(int tileX, int tileY)
+        => NPC.NewNPC(new EntitySource_SpawnNPC(), tileX * 16 + 8, tileY * 16, Type);
+
     public override void OnSpawn(IEntitySource source)
     {
         if (source is { Context: "PokemonRelease" })

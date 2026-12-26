@@ -28,7 +28,7 @@ internal static class DexPaint
     /// <summary>
     ///     The small drawings, in the order they are in their sheet.
     /// </summary>
-    public enum Mark { Ball, Eye, Globe, Sparkle, Lock, Arrow, Order, Funnel, Ruler, Weight, GreatBall, UltraBall, MasterBall }
+    public enum Mark { Ball, Eye, Globe, Sparkle, Lock, Arrow, Order, Funnel, Ruler, Weight, GreatBall, UltraBall, MasterBall, Sun, Moon, Clock, Gem }
 
     private static readonly Color Dim = new(150, 158, 204);
     private static readonly Color Edge = new(58, 64, 122);
@@ -518,7 +518,7 @@ internal static class DexPaint
     /// <summary>
     ///     A dark label over the scene, as its number or how many were caught. Returns how wide it is.
     /// </summary>
-    public static int Tag(Canvas c, string text, float size, Color color, float align = 0f, Mark? mark = null)
+    public static int Tag(Canvas c, string text, float size, Color color, float align = 0f, Mark? mark = null, Color? tone = null)
     {
         const int h = 14;
         var room = mark == null ? 0 : 11;
@@ -527,7 +527,7 @@ internal static class DexPaint
         P.Box(c, w, h, P.Ink * 0.78f, 2);
         P.Box(c.At(1, 1), w - 2, h - 2, P.NightLow * 0.75f, 1);
         if (mark is { } drawing)
-            DrawMark(c, drawing, 1, 0);
+            DrawMark(c, drawing, 1, 0, tone);
         S.Write(c, text, 5 + room, (h - size) / 2f, size, color);
         return w;
     }
@@ -628,22 +628,24 @@ internal static class DexPaint
     }
 
     /// <summary>
-    ///     A small word that can be pointed at, as a biome or an ability. Returns how wide it is.
+    ///     A small word that can be pointed at, as a place or an ability. Returns how wide it is.
     /// </summary>
-    public static int Word(Canvas c, string text, Color tone, bool on, float hover, int w = 0)
+    public static int Word(Canvas c, string text, Color tone, bool on, float hover, int w = 0, Mark? mark = null)
     {
         const float size = 5.2f;
         if (w == 0)
-            w = WordWidth(text, c.S);
+            w = WordWidth(text, c.S, mark != null);
         var lit = Math.Max(hover, on ? 0.8f : 0f);
         P.Box(c, w, 13, P.Ink, 2);
         P.Box(c.At(1, 1), w - 2, 11, P.Mix(Edge, P.Mix(tone, P.Gold, 0.35f), lit), 1);
         P.Box(c.At(2, 2), w - 4, 9, P.Mix(new Color(32, 35, 82), P.Mix(tone, P.NightLow, 0.6f), lit), 1);
-        S.Write(c, text, w / 2f, 4f, size, P.Mix(new Color(206, 212, 244), Color.White, lit), 0.5f);
+        if (mark is { } drawing)
+            DrawMark(c, drawing, 1, 0, P.Mix(new Color(224, 224, 240), Color.White, lit));
+        S.Write(c, text, mark != null ? w / 2f + 4.5f : w / 2f, 4f, size, P.Mix(new Color(206, 212, 244), Color.White, lit), 0.5f);
         return w;
     }
 
-    public static int WordWidth(string text, int s) => (int)MathF.Ceiling(S.Text.Width(text, 5.2f * s) / s) + 13;
+    public static int WordWidth(string text, int s, bool marked = false) => (int)MathF.Ceiling(S.Text.Width(text, 5.2f * s) / s) + (marked ? 21 : 13);
 
     /// <summary>
     ///     One of the family of a Pokémon: its evolutions, from the first to the last.
@@ -654,7 +656,8 @@ internal static class DexPaint
         look.Number = null;
         var side = (w - SlotWidth) / 2;
         Slot(c.At(side, 0), look, time);
-        S.Write(c, name, w / 2f, SlotHeight + 5f, 5f, look.Picked ? P.GoldLight : look.State == 0 ? new Color(108, 114, 160) : new Color(206, 212, 244), 0.5f, w);
+        if (name != null)
+            S.Write(c, name, w / 2f, SlotHeight + 5f, 5f, look.Picked ? P.GoldLight : look.State == 0 ? new Color(108, 114, 160) : new Color(206, 212, 244), 0.5f, w);
     }
 
     /// <summary>

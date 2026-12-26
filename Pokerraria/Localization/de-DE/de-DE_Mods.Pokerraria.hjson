@@ -208,11 +208,6 @@ Configs: {
 				''' */
 		}
 
-		SpawningStage: {
-			Label: Spawn-Stufe
-			Tooltip: Die Stufe der Pokémon, die in der Wildnis erscheinen können (höhere Stufen beinhalten alle niedrigeren Stufen)
-		}
-
 		EncourageDespawning: {
 			Label: Erzwinge Despawn
 			Tooltip: Ob wilde Pokémon despawnen sollen, wenn man ein Gebiet verlässt, um Platz für neue Spawns zu machen
@@ -240,30 +235,6 @@ Configs: {
 				Ermöglicht die Nutzung von Cheat-Befehlen (z. B. /pokeclear) im Chat
 				[c/F2A754:Kann das normale Gameplay beeinflussen]
 				'''
-		}
-	}
-
-	SpawningStage: {
-		Tooltip: ""
-
-		Basic: {
-			Label: Unentwickelte Pokémon / Basis-Pokémon
-			// Tooltip: ""
-		}
-
-		Stage1: {
-			Label: Erstentwickelte / Stufe-1-Pokémon
-			// Tooltip: ""
-		}
-
-		Stage2: {
-			Label: Zweitentwickelte / Stufe-2-Pokémon
-			// Tooltip: ""
-		}
-
-		Legendary: {
-			Label: Legendäre / Mysteriöse Pokémon
-			// Tooltip: ""
 		}
 	}
 }

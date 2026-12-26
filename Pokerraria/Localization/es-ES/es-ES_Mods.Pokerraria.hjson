@@ -208,11 +208,6 @@ Configs: {
 				''' */
 		}
 
-		SpawningStage: {
-			Label: Etapa de spawneo
-			Tooltip: La etapa a la cual los Pokémon salvajes pueden spawnear (las etapas más altas incluyen a todas las inferiores)
-		}
-
 		EncourageDespawning: {
 			Label: Incentivar el despawneo
 			Tooltip: Decide si los Pokémon salvajes deberían despawnear al abandonar un área para darle más espacio a spawns futuros
@@ -236,30 +231,6 @@ Configs: {
 		DebugMode: {
 			Label: Modo de debug
 			Tooltip: Permite el uso de ciertos comandos de debug que también pueden ser utilizados para hacer trampa
-		}
-	}
-
-	SpawningStage: {
-		// Tooltip: ""
-
-		Basic: {
-			Label: Pokémon sin evolucionar/basicos
-			// Tooltip: ""
-		}
-
-		Stage1: {
-			Label: Pokémon de primera evolución/etapa 1
-			// Tooltip: ""
-		}
-
-		Stage2: {
-			Label: Pokémon de segunda evolución/etapa 2
-			// Tooltip: ""
-		}
-
-		Legendary: {
-			Label: Pokémon legendarios/singulares
-			// Tooltip: ""
 		}
 	}
 }

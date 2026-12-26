@@ -1,8 +1,8 @@
 using Pokerraria.Content.GUI.Common;
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Content.Items;
-using Pokerraria.Content.NPCs;
 using Pokerraria.Core.Loaders;
+using Pokerraria.Core.Systems;
 using Pokerraria.ID;
 using Terraria.Localization;
 
@@ -21,7 +21,17 @@ internal sealed class DexEntry
     public DexPaint.NameLook Name;
 
     public string Number, Story;
-    public List<string> Biomes = [];
+
+    // Where it's found, and a line that says when. The ones that aren't out there have no places, only the line, and are
+    // pictured in the one behind them
+    public List<DexPlaces.Spot> Spots = [];
+    public string Behind, When;
+    public WildHour Hour;
+
+    // How hard it is to find, null when it's never found in the wild
+    public WildRarity? Rarity;
+    public string RarityName, RarityHint;
+
     public List<PokemonAnimState> Poses = [];
 
     // From the first to the last of its evolutions, each with what it takes to get to it: a level or an item (neither for the
@@ -55,7 +65,6 @@ internal sealed class DexEntry
             Status = status,
             Shiny = shiny,
             Number = $"{Text("NumberPrefix")} {id:000}",
-            Biomes = NPCSpawnController.GetHabitatBiomes(schema.Types),
             Poses = PokemonAnimations.Get(schema.Identifier)?.Anims.Keys.Order().ToList() ?? [],
             Name = new DexPaint.NameLook
             {
@@ -67,6 +76,7 @@ internal sealed class DexEntry
                 Shiny = shiny
             }
         };
+        entry.AddHome(id);
         if (!known)
         {
             entry.Story = Text("SeenHint");
@@ -135,12 +145,50 @@ internal sealed class DexEntry
         return $"{schema.Height / 10f:0.0} m ({inches / 12}'{inches % 12:00}\")  ·  {schema.Weight / 10f:0.0} kg ({schema.Weight * 0.220462f:0.0} lbs)";
     }
 
+    private void AddHome(ushort id)
+    {
+        var home = WildPlaces.HomeOf(id, out var from);
+        if (home == null)
+        {
+            When = Text("When.Evolving");
+            for (var before = id; home == null && (before = Before(before)) > 0;)
+                home = WildPlaces.HomeOf(before, out _);
+            Behind = home != null ? DexPlaces.SpotsOf(home)[0].Picture : null;
+            return;
+        }
+
+        Rarity = home.Rarity;
+        RarityName = Text($"Rarities.{home.Rarity}");
+        RarityHint = Text($"RarityHints.{home.Rarity}", WildPlaces.OneIn(home.Rarity));
+        if (home.Rarity == WildRarity.Legendary)
+        {
+            When = Text("When.Unknown");
+            Behind = DexPlaces.BehindLegend(id);
+            return;
+        }
+
+        Spots = DexPlaces.SpotsOf(home);
+        var timed = Spots.Count(spot => spot.Hour != WildHour.Always);
+        Hour = timed > 0 ? home.Hour : WildHour.Always;
+        var parts = new List<string> { Text($"When.{Hour}{(timed > 0 && timed < Spots.Count ? "Elsewhere" : null)}") };
+        if (from > 1)
+            parts.Add(Text("When.From", from));
+        if (home.Mood is { Rarity: not null } mood)
+            parts.Add(Text($"When.{mood.Sky}"));
+        When = string.Join("  ·  ", parts);
+    }
+
+    private static ushort Before(ushort id)
+    {
+        _ways ??= FindWays();
+        return _ways.FirstOrDefault(one => one.Value.Any(way => way.Id == id)).Key;
+    }
+
     // Back to the first of the family, then on to the last. Up to this Pokémon only what leads to it, and from there all it can become
     private void AddFamily(ushort id)
     {
-        _ways ??= FindWays();
         var line = new List<ushort> { id };
-        while (line.Count < 4 && _ways.FirstOrDefault(one => one.Value.Any(way => way.Id == line[0])).Key is var before and > 0 && !line.Contains(before))
+        while (line.Count < 4 && Before(line[0]) is var before and > 0 && !line.Contains(before))
             line.Insert(0, before);
         Family.Add((line[0], 0, 0, false));
         for (var i = 0; i < 4 && _ways.TryGetValue(Family[^1].Id, out var ways); i++)
@@ -182,6 +230,15 @@ internal sealed class DexEntry
     }
 
     public static void Forget() => _ways = null;
+
+    public static Color RarityColor(WildRarity rarity) => rarity switch
+    {
+        WildRarity.Common => new Color(206, 212, 244),
+        WildRarity.Uncommon => BattlePaint.Mint,
+        WildRarity.Rare => new Color(104, 176, 255),
+        WildRarity.VeryRare => new Color(194, 140, 250),
+        _ => BattlePaint.Gold
+    };
 
     /// <summary>
     ///     From red for low ones up to cyan for the very high ones, as in the games.

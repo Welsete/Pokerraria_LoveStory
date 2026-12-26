@@ -1,12 +1,12 @@
-"""Desenha em código os lugares da Pokédex: um para cada bioma em que um Pokémon pode viver.
+"""Desenha em código os lugares da Pokédex: um para cada lugar em que um Pokémon pode viver.
 
 Cada lugar tem três camadas de 328x128, uma embaixo da outra no arquivo: o fundo (céu e o que está longe), o meio (o que
 está perto e o chão em que o Pokémon pisa, na linha 104) e a frente (sombras nos cantos, que dão profundidade). A aurora, as
 estrelas, a chuva, os vaga-lumes e o resto que se mexe são desenhados pelo mod (Content/GUI/Dex/DexPaint.cs).
 
 Rodar da raiz do repo: python3 tools/gui/draw_dex.py [--ver /tmp/lugares.png]
-Grava Pokerraria/Assets/GUI/Dex/<Bioma>.png, com os nomes de Mods.Pokerraria.GUI.Pokedex.Biomes, e Marks.png, com os
-desenhos pequenos dos botões (13x13 cada um, na ordem de DexPaint.Mark).
+Grava Pokerraria/Assets/GUI/Dex/<Lugar>.png, com os nomes que Content/GUI/Dex/DexPlaces.cs usa, e Marks.png, com os desenhos
+pequenos dos botões (13x13 cada um, na ordem de DexPaint.Mark). Na janela pequena (1080p) só aparecem as linhas de 54 para baixo.
 """
 import os
 import sys
@@ -267,6 +267,27 @@ def corners(l, tones, seed, up=26, reach=70, flip=False):
     return h
 
 
+def fern(l, x, y, n, size, tones, seed):
+    q = np.random.default_rng(seed)
+    for a in np.linspace(-2.7, -0.44, n):
+        px, py = float(x), float(y)
+        ln = size * (0.7 + q.random() * 0.4)
+        for k in range(int(ln)):
+            t = k / ln
+            px += np.cos(a) * (1 + t * 0.2)
+            py += np.sin(a) + t * 1.25
+            w = np.sin(min(1, t * 1.15 + 0.12) * np.pi) * size * 0.09 + 0.4
+            m2 = (np.abs(xx - px) < 0.8) & (np.abs(yy - py) <= w)
+            l.fill(m2, 0.4 + (py - yy) / (w + 1) * 0.4 + 0.2 * t, tones)
+
+
+def vine(l, x, n, tones, seed):
+    """Um cipó pendurado no teto, com folhas dos dois lados."""
+    l.flat((np.abs(xx - x - np.sin(yy * 0.12 + x) * 1.4) < 0.6) & (yy < n), tones[0])
+    for k in range(8 + seed % 3, int(n), 5):
+        l.flat(np.abs(xx - x - np.sin(k * 0.12 + x) * 1.4 - (1 if k % 2 else -1)) + np.abs(yy - k) <= 1.2, tones[1])
+
+
 def cloud(l, x, y, w, tones, seed):
     r = np.random.default_rng(seed)
     n = max(4, int(w / 7))
@@ -293,16 +314,19 @@ WOOD = c("1c1420", "2c1f2a", "433036", "5c4444", "7a5c50")
 STONE = c("14141f", "20212f", "2f3142", "424659", "595f74", "767d90")
 
 
-def woods(name, tones, leaves, moon_at=(246, 26, 11), ground=None, skin=None, tall=1.0, far=None):
+def woods(name, tones, leaves, moon_at=(246, 26, 11), ground=None, skin=None, tall=1.0, far=None, light=MOON, rising=False):
+    """Um bosque de noite. Com rising, a lua acaba de nascer: enorme, baixa e sem nada na frente dela."""
     s = sky(tones)
-    moon(s, *moon_at, MOON)
+    moon(s, *moon_at, light, 0.42 if rising else 0.5)
     far = far if far is not None else (tones[3] * 0.8 + tones[4] * 0.2, tones[3] * 0.6 + tones[5] * 0.3)
-    ridge(s, 66 - line(zlib.crc32(name.encode()), (70, 28, 11)) * 34, np.array([far[0] * 0.8, far[0], far[1]]), 50)
+    ridge(s, (98 if rising else 66) - line(zlib.crc32(name.encode()), (70, 28, 11)) * (18 if rising else 34), np.array([far[0] * 0.8, far[0], far[1]]), 50)
     m = Layer()
     r = rng(name)
     back = leaves[:4] * 0.72 + tones[4] * 0.16
     for x in np.sort(r.random(26)) * W:
-        pine(m, x, 92 + r.random() * 6, (24 + r.random() * 24) * tall, back, seed=x)
+        base, h = 92 + r.random() * 6, (24 + r.random() * 24) * tall
+        if not rising or abs(x - moon_at[0]) > moon_at[2] * 1.5:
+            pine(m, x, base, h, back, seed=x)
     ridge(m, 92 - line(7, (40, 15)) * 7, back[:3], 30, rim=False)
     for x, h, k in ((24, 80, 1), (62, 58, 2), (288, 86, 3), (318, 66, 4)):
         tree(m, x, 101, h * tall, WOOD, leaves, int(k + zlib.crc32(name.encode()) % 90))
@@ -322,6 +346,17 @@ def Forest():
 @place
 def Night():
     return woods("Night", c("070720", "0b0c30", "121444", "1c1f5c", "2c2f78", "454593", "6a63ae"), c("0c1636", "12224a", "1b3160", "2a4778", "44648e", "6c8cab"), (180, 34, 19))
+
+
+@place
+def FullMoon():
+    return woods("FullMoon", c("070720", "0c0c34", "14164c", "202468", "343a86", "5358a2", "7f7cba"), c("0c1636", "12224a", "1b3160", "2a4778", "44648e", "6c8cab"), (204, 79, 25), rising=True)
+
+
+@place
+def BloodMoon():
+    return woods("BloodMoon", c("0c0410", "18061a", "2a0a24", "420f2c", "621a34", "8a2c3c", "b84c48"), c("120a16", "1e101e", "301827", "482632", "683c40", "906054"), (204, 79, 25),
+                 light=c("6e1420", "a8222c", "d63c3a", "ee5f4e", "ff9078"), rising=True)
 
 
 @place
@@ -395,19 +430,6 @@ def Jungle():
         tree(m, x, 102, h, c("16181c", "242622", "36362a", "4c4a34", "665f40"), leaves[:6], int(x), 1.4)
     soil(m, FLOOR - 1 - line(3, (50, 20)) * 2, c("1a1512", "28201a", "3a2d22", "4e3c2a", "644e34"), 14, skin=leaves[2:], thick=7)
     grass(m, FLOOR - 1, leaves[2:], 5, 6, 1.2)
-
-    def fern(l, x, y, n, size, tones, seed):
-        q = np.random.default_rng(seed)
-        for a in np.linspace(-2.7, -0.44, n):
-            px, py = float(x), float(y)
-            ln = size * (0.7 + q.random() * 0.4)
-            for k in range(int(ln)):
-                t = k / ln
-                px += np.cos(a) * (1 + t * 0.2)
-                py += np.sin(a) + t * 1.25
-                w = np.sin(min(1, t * 1.15 + 0.12) * np.pi) * size * 0.09 + 0.4
-                m2 = (np.abs(xx - px) < 0.8) & (np.abs(yy - py) <= w)
-                l.fill(m2, 0.4 + (py - yy) / (w + 1) * 0.4 + 0.2 * t, tones)
 
     for i, x in enumerate((64, 92, 232, 262)):
         fern(m, x, 104, 7, 17 + i % 2 * 5, leaves[1:], i)
@@ -690,6 +712,123 @@ def Underground():
     f = Layer()
     corners(f, dirt[:2] * 0.55, 109, 24, 72)
     corners(f, dirt[:2] * 0.55, 108, 18, 60, True)
+    return s, m, f
+
+
+@place
+def UndergroundJungle():
+    mud = c("100f10", "1c1814", "2c251c", "3f3324", "56452f", "705c3c")
+    leaves = c("082020", "0c3228", "144a30", "226638", "3f8842", "78b04c", "b4d468")
+    s, m, k = cave("UndergroundJungle", mud, c("040e10", "081a18", "0e2a22", "173e2c", "255637", "3c744a"), 14)
+    r = rng("UndergroundJungle")
+    # Raízes na parede e musgo em toda a beira do teto
+    for x in (58, 130, 206, 274):
+        branch(s, x, 10, 1.57 + (r.random() - 0.5) * 0.7, 22 + r.random() * 12, 1.8, c("123026", "1c4430", "2a5a3a"), r, 1)
+    edge = m.a & ~np.roll(m.a, -3, 0) & (yy < 60)
+    m.fill(edge, 0.55 + (noise(191, (5, 2)) - 0.5) * 0.9, leaves[2:])
+    # Uma colmeia no canto, com a luz do mel
+    comb = c("4a2408", "7c420c", "b86a14", "e89c28", "ffd060")
+    for l2 in (s, m):
+        l2.glow(np.clip(1 - np.hypot(xx - 244, yy - 62) / 60, 0, 1) ** 1.6 * 0.6, (120, 66, 14))
+    n = noise(192, (6, 3))
+    m.fill((np.abs(xx - 244 - np.sin(yy * 0.2) * 0.8) < 1.6) & (yy < 46), 0.6 - (xx - 244) * 0.2, leaves[1:5])
+    for y0, w0 in ((44, 14), (52, 21), (61, 23), (70, 19), (78, 11)):
+        d = np.hypot((xx - 244) / w0, (yy - y0) / 7.5)
+        m.fill(d <= 1, 0.62 - (xx - 244) / w0 * 0.3 - (yy - y0) / 7.5 * 0.3 + (n - 0.5) * 0.35, comb[:4])
+    for x0, y0 in ((236, 53), (251, 60), (242, 70)):
+        m.fill(np.hypot((xx - x0) / 1.2, yy - y0) <= 2.6, 0.9 - (yy - y0) * 0.08, comb[2:])
+    m.fill((np.abs(xx - 242) <= 1.1) & (yy > 83) & (yy < 95), 0.9 - (yy - 83) / 20, comb[2:])
+    soil(m, FLOOR - 1.5 - line(3, (34, 13)) * 3, mud, 193, (9, 4), skin=leaves[2:], thick=6)
+    grass(m, FLOOR - 1, leaves[2:], 5, 5, 1.3)
+    for i, x in enumerate((30, 62, 236, 268)):
+        fern(m, x, 104, 7, 16 + i % 2 * 6, leaves[1:], i + 4)
+    for i, x in enumerate((44, 78, 104, 142, 190, 216, 288)):
+        vine(m, x, 24 + r.random() * 30, leaves[3:5], i)
+    # Flores da selva, a única coisa cor-de-rosa lá embaixo
+    for x in (84, 272):
+        m.flat((np.abs(xx - x) < 0.6) & (yy > FLOOR - 9) & (yy < FLOOR), leaves[4])
+        d = np.hypot(xx - x, yy - FLOOR + 10)
+        m.fill(d <= 3.1, 0.9 - d / 5, c("a02860", "e8508c", "ff9cb8", "ffe0a0"))
+    f = Layer()
+    corners(f, leaves[:2] * 0.5, 139, 24, 72)
+    corners(f, leaves[:2] * 0.5, 138, 18, 60, True)
+    fern(f, 4, H + 2, 8, 42, leaves[:3] * 0.6, 79)
+    return s, m, f
+
+
+@place
+def UndergroundSnow():
+    ice = c("182a54", "284478", "42699e", "6c98c0", "a6cbdf", "e2f4fa", "ffffff")
+    s, m, k = cave("UndergroundSnow", ice[:5], c("060c24", "0b1838", "122850", "1c3e6c", "2e5c8a", "4c80a8"), 26)
+    r = rng("UndergroundSnow")
+    # A luz que atravessa o gelo, de cima
+    for x0, w0, k0 in ((132, 9, 0.5), (164, 15, 0.8), (208, 7, 0.45)):
+        beam = np.clip(1 - np.abs(xx - x0 - (yy - 60) * -0.22) / (w0 + yy * 0.1), 0, 1) * np.clip(1 - yy / 118, 0, 1)
+        s.glow(beam * k0, (92, 138, 170))
+    # Rachaduras no gelo da parede
+    for x0, y0, a0 in ((70, 44, 0.5), (100, 74, -0.6), (232, 38, 2.4), (252, 70, 3.6), (196, 84, -1.0)):
+        branch(s, x0, y0, a0, 15, 0.6, ice[2:5], r, 2)
+    # Pilares de gelo e cristais
+    for x0, w0 in ((34, 9), (290, 11)):
+        half = w0 * (0.62 + 0.55 * np.abs((yy - 58) / 50) ** 1.7) + (noise(203, (5, 3)) - 0.5) * 3
+        d = (xx - x0) / half
+        m.fill((np.abs(d) <= 1) & (yy > 4) & (yy < 104), 0.6 - d * 0.42 + (noise(204, (4, 2), (1, 6)) - 0.5) * 0.6, ice[1:5])
+        m.flat((np.abs(d + 0.55) < 0.12) & (yy > 14) & (yy < 98), ice[5])
+    for x, b, h, w, lean in ((56, 104, 30, 5, 0.18), (68, 104, 18, 4, 0.3), (262, 104, 34, 5, -0.18), (250, 104, 20, 4, -0.3), (14, 104, 22, 5, 0.1), (314, 104, 26, 5, -0.08)):
+        crystal(m, x, b, h, w, lean, ice[1:6])
+    soil(m, FLOOR - 1.5 - line(3, (34, 13)) * 3, ice[:5], 205, (16, 7), skin=ice[3:], thick=6)
+    # Um poço congelado, com a luz de cima
+    pond = (np.abs(xx - 164) < 56 - (yy - FLOOR) * 2.2) & (yy >= FLOOR) & (yy < FLOOR + 10)
+    m.fill(pond, 0.62 - (yy - FLOOR) / 22 + (noise(206, (14, 5), (3, 0.4)) - 0.5) * 0.6 + np.exp(-((xx - 160) / 16) ** 2) * 0.3, c("1c4a78", "2c6c9c", "4a94bc", "86c4d8", "d4f0f4"))
+    m.flat(pond & (yy < FLOOR + 1), ice[5])
+    f = Layer()
+    corners(f, ice[:2] * 0.5, 149, 24, 72)
+    corners(f, ice[:2] * 0.5, 148, 18, 60, True)
+    return s, m, f
+
+
+@place
+def UndergroundDesert():
+    sand = c("2c1a20", "4a2c28", "70462f", "986640", "c08c56", "e6bc7c", "ffe6ae")
+    s, m, k = cave("UndergroundDesert", sand[:5], c("160b14", "24121a", "3a1e20", "553026", "74462e", "966240"), 14)
+    r = rng("UndergroundDesert")
+    # As camadas da pedra, uma cor em cima da outra
+    bands = np.sin((yy + line(211, (60, 24))[None, :] * 22) * 0.42)
+    s.tint(np.clip(bands * 0.5, 0, 0.34), sand[4])
+    s.tint(np.clip(-bands * 0.5, 0, 0.3), sand[0])
+
+    bone, dark = c("8a6448", "c49a6c", "ecd09c", "fff2d0"), sand[1] * 0.9
+    # Um fóssil enrolado na parede
+    cx, cy, size = 92, 77, 21
+    d, a = np.hypot(xx - cx, yy - cy), np.arctan2(yy - cy, xx - cx)
+    turn = np.log(np.clip(d, 1.6, 99) / size) / 0.21 - a
+    s.fill((d <= size + 2) & (np.abs(np.sin(turn / 2)) <= 1), 0.2 + 0 * xx, np.array([dark, sand[2]]))
+    ribs = np.sin(a * 15 + d * 0.3)
+    s.fill(d <= size, 0.5 + np.cos(turn) * 0.42 + ribs * 0.12 - (xx - cx) / size * 0.12, bone, 0.7)
+    # E as costelas de um bem maior, com a espinha em arco
+    spine = 67 - np.sin(np.clip((xx - 200) / 84, 0, 1) * np.pi) * 9
+    for i in range(7):
+        x0, ln = 208 + i * 11.5, 16 + np.sin((i + 1) / 8 * np.pi) * 14
+        t = np.clip((yy - spine) / ln, 0, 1)
+        bow = x0 + np.sin(t * 2.6) * 8
+        s.fill((np.abs(xx - bow) < 1.9 - t * 1.0) & (yy > spine) & (yy < spine + ln), 0.75 - (xx - bow) * 0.16 - t * 0.35, bone)
+    s.fill((np.abs(yy - spine) < np.clip((xx - 192) / 12, 0.6, 2.2) * np.clip((302 - xx) / 24, 0.4, 1) + (np.sin(xx * 1.1) > 0.3) * 1.2) & (xx > 192) & (xx < 300), 0.7 - (yy - spine) * 0.12, bone)
+    # Areia que escorre do teto
+    for x0, w0 in ((26, 4.2), (310, 5.0)):
+        grain = noise(int(x0), (1.6, 1.2), (0.8, 7)) - 0.36 - np.abs(xx - x0) / w0 * 0.34 + yy / 900
+        m.fill((np.abs(xx - x0) < w0 * (0.7 + yy / 260)) & (yy > 12) & (yy < 104) & (grain > 0), 0.35 + grain * 2.2, sand[3:])
+        heap = 104 - np.clip(1 - np.abs(xx - x0) / 26, 0, 1) ** 1.3 * 11
+        m.fill((yy >= heap) & (yy < 106), 0.85 - (yy - heap) / 12 - (xx - x0) / 90, sand[2:])
+    # Âmbar aceso no chão
+    amber = c("6a2c08", "b05810", "f09424", "ffd060", "fff4c0")
+    for x, b, h, w, lean in ((54, 104, 20, 4, 0.16), (64, 104, 12, 3, 0.34), (268, 104, 24, 5, -0.14), (256, 104, 13, 3, -0.36)):
+        for l2 in (s, m):
+            l2.glow(np.clip(1 - np.hypot(xx - x, yy - b + h * 0.5) / (h * 1.7), 0, 1) ** 1.6 * 0.5, (120, 66, 14))
+        crystal(m, x, b, h, w, lean, amber)
+    soil(m, FLOOR - 1.5 - line(3, (34, 13)) * 3, sand[:5], 212, (18, 6), skin=sand[3:], thick=6)
+    f = Layer()
+    corners(f, sand[:2] * 0.5, 159, 24, 72)
+    corners(f, sand[:2] * 0.5, 158, 18, 60, True)
     return s, m, f
 
 
@@ -988,7 +1127,7 @@ def Graveyard():
 
 # Os desenhos pequenos ---------------------------------------------------------
 
-INKS = {"#": "0a0916", "w": "fff6e0", "s": "c8bcc4", "g": "ffcd50", "o": "d69634", "r": "f0506a", "d": "b02c50", "b": "5aa0f0", "c": "bfe4ff", "m": "60d6a0", "l": "b07ae8", "p": "f0deff", "v": "7a4cb4", "k": "2c2a3c"}
+INKS = {"#": "0a0916", "w": "fff6e0", "s": "c8bcc4", "g": "ffcd50", "o": "d69634", "r": "f0506a", "d": "b02c50", "b": "5aa0f0", "c": "bfe4ff", "m": "60d6a0", "l": "b07ae8", "p": "f0deff", "v": "7a4cb4", "k": "2c2a3c", "h": "8c84a0"}
 
 MARKS = ["""
 ...#####...
@@ -1141,6 +1280,46 @@ MARKS = ["""
 .#wwwwwss#.
 ..#wssss#..
 ...#####...
+""", """
+....g....
+.g.....g.
+...ggg...
+..gwwgg..
+g.gwggo.g
+..gggoo..
+...goo...
+.g.....g.
+....g....
+""", """
+...pp....
+.ppp.....
+.pp......
+ppl......
+ppl......
+pppl.....
+.pppl...p
+..pppppl.
+...plll..
+""", """
+..wwwww..
+.w..s..w.
+w...s...w
+w...s...w
+w...sss.w
+w.......w
+w.......w
+.w.....w.
+..wwwww..
+""", """
+..#######..
+.#wwwwsss#.
+#wwwwwssss#
+#swwwwsshh#
+.#swwwshh#.
+..#swwhh#..
+...#swh#...
+....#h#....
+.....#.....
 """]
 
 

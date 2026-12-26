@@ -208,11 +208,6 @@ Configs: {
 				''' */
 		}
 
-		SpawningStage: {
-			// Label: Spawning Stage
-			// Tooltip: The stage of Pokémon that can spawn in the wild (higher stages include all lower stages)
-		}
-
 		EncourageDespawning: {
 			// Label: Encourage Despawning
 			// Tooltip: Whether or not to encourage wild Pokémon to despawn when leaving an area to make room for new spawns
@@ -240,30 +235,6 @@ Configs: {
 				Enables the use of cheat commands (e.g. /pokeclear) in the chat
 				[c/F2A754:May disrupt normal gameplay]
 				''' */
-		}
-	}
-
-	SpawningStage: {
-		// Tooltip: ""
-
-		Basic: {
-			// Label: Unevolved/Basic Pokémon
-			// Tooltip: ""
-		}
-
-		Stage1: {
-			// Label: First-Evolved/Stage 1 Pokémon
-			// Tooltip: ""
-		}
-
-		Stage2: {
-			// Label: Second-Evolved/Stage 2 Pokémon
-			// Tooltip: ""
-		}
-
-		Legendary: {
-			// Label: Legendary/Mythical Pokémon
-			// Tooltip: ""
 		}
 	}
 }

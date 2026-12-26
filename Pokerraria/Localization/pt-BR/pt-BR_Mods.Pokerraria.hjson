@@ -543,11 +543,6 @@ Configs: {
 				'''
 		}
 
-		SpawningStage: {
-			Label: Estágio de Aparecimento
-			Tooltip: O estágio dos Pokémon que podem aparecer na natureza (estágios maiores incluem todos os menores)
-		}
-
 		EncourageDespawning: {
 			Label: Incentivar Desaparecimento
 			Tooltip: Se os Pokémon selvagens devem desaparecer quando você sai de uma área, abrindo espaço para novos aparecerem
@@ -644,30 +639,6 @@ Configs: {
 			Tooltip: ""
 		}
 	}
-
-	SpawningStage: {
-		Tooltip: ""
-
-		Basic: {
-			Label: Pokémon Não Evoluídos/Básicos
-			Tooltip: ""
-		}
-
-		Stage1: {
-			Label: Pokémon na Primeira Evolução/Estágio 1
-			Tooltip: ""
-		}
-
-		Stage2: {
-			Label: Pokémon na Segunda Evolução/Estágio 2
-			Tooltip: ""
-		}
-
-		Legendary: {
-			Label: Pokémon Lendários/Míticos
-			Tooltip: ""
-		}
-	}
 }
 
 GUI: {
@@ -761,6 +732,7 @@ GUI: {
 		PerfectIVs: "Genes perfeitos"
 		ToggleShiny: "Shiny"
 		FaintActive: "Desmaiar"
+		SpawnLocal: "Chamar um daqui"
 		SpawnWild: "Chamar qualquer um"
 		SpawnOnix: "Chamar Onix"
 		SpawnLucario: "Chamar Lucario"
@@ -885,7 +857,8 @@ GUI: {
 			PerfectIVs: "Põe 31 em todos os IVs do Pokémon que está fora da bola."
 			ToggleShiny: "Troca as cores do Pokémon que está fora da bola."
 			FaintActive: "Zera a vida do Pokémon que está fora da bola."
-			SpawnWild: "Um Pokémon selvagem sorteado aparece na sua frente."
+			SpawnLocal: "Um dos que vivem onde você está aparece na sua frente, com a raridade de verdade."
+			SpawnWild: "Um Pokémon selvagem sorteado entre todos aparece na sua frente."
 			SpawnOnix: "Um Onix selvagem aparece na sua frente."
 			SpawnLucario: "Um Lucario selvagem aparece na sua frente."
 			SpawnVulpix: "Um Vulpix selvagem aparece na sua frente."
@@ -1407,28 +1380,59 @@ GUI: {
 		}
 		Biomes: {
 			Forest: Floresta
-			Underworld: Submundo
-			Meteorite: Meteorito
-			Dungeon: Masmorra
-			Beach: Praia
-			Rain: Chuva
-			Surface: Superfície
-			Space: Espaço
+			ForestRain: Floresta com chuva
+			ForestFullMoon: Floresta na lua cheia
+			ForestBloodMoon: Floresta na Lua de Sangue
 			Jungle: Selva
+			Beach: Praia
+			Desert: Deserto
+			Snow: Neve
 			Corruption: Corrupção
 			Crimson: Carmim
-			Desert: Deserto
+			Hallow: Consagrado
+			HallowRain: Consagrado com chuva
+			Meteorite: Meteorito
+			Space: Espaço
+			Graveyard: Cemitério
 			Underground: Subterrâneo
 			Caverns: Cavernas
-			GlowingMushroom: Cogumelos Brilhantes
-			GemCave: Cavernas de Gemas
-			Marble: Cavernas de Mármore
-			Granite: Cavernas de Granito
-			Snow: Neve
-			Hallow: Consagrado
-			HallowRain: Consagrado na chuva
-			Graveyard: Cemitério
-			Night: Noite
+			UndergroundJungle: Selva subterrânea
+			UndergroundSnow: Neve subterrânea
+			UndergroundDesert: Deserto subterrâneo
+			GlowingMushroom: Cogumelos brilhantes
+			Marble: Mármore
+			Granite: Granito
+			GemCave: Cavernas de gemas
+			Dungeon: Masmorra
+			Underworld: Submundo
+			Anywhere: Qualquer lugar
+		}
+		Rarities: {
+			Common: Comum
+			Uncommon: Incomum
+			Rare: Raro
+			VeryRare: Muito raro
+			Legendary: Lendário
+		}
+		RarityHints: {
+			Common: Um dos que mais aparecem onde vive
+			Uncommon: 1 em cada {0} Pokémon de onde vive
+			Rare: 1 em cada {0} Pokémon de onde vive
+			VeryRare: 1 em cada {0} Pokémon de onde vive
+			Legendary: Ninguém encontrou um ainda
+		}
+		When: {
+			Always: A qualquer hora
+			Day: Só de dia
+			DayElsewhere: Só de dia. No resto, sempre
+			Night: Só à noite
+			NightElsewhere: Só à noite. No resto, sempre
+			From: A partir do nível {0}
+			Rain: Mais fácil com chuva
+			Blizzard: Mais fácil na nevasca
+			SlimeRain: Mais fácil na Chuva de Geleias
+			Evolving: "Não aparece no mundo: só evoluindo"
+			Unknown: Ninguém sabe onde vive. Ainda.
 		}
 		AnimStates: {
 			Idle: Parado
@@ -2970,7 +2974,7 @@ NPCs.ProfessorOak: {
 		Intro5: Aperte {1} para ver o Resumo dos seus Pokémon e {2} para abrir a sua Pokédex. Completá-la é o meu sonho... você me ajuda a preencher as páginas?
 		Intro6: Mas antes, todo treinador precisa de um parceiro. Tenho alguns Pokémon aqui comigo. Vamos, escolha um!
 		StillChoosing: Ah, {0}! Ainda decidindo? Sem pressa. O primeiro parceiro é um amigo para a vida toda!
-		Tip1: Cada Pokémon vive em um bioma diferente. Se um deles for difícil de achar, explore outro lugar!
+		Tip1: Cada Pokémon tem os seus lugares, e alguns só aparecem de dia ou à noite. Viu um que escapou? A Pokédex mostra onde e quando procurar outro.
 		Tip2: A Grande Bola e a Ultra Bola capturam Pokémon com mais facilidade que uma Poké Bola comum. Valem cada moeda!
 		Tip3: Seus Pokémon podem segurar um item. Restos ou uma Fruta Oran ajudam muito numa batalha difícil.
 		Tip4: Brock, o Líder de Ginásio de Pewter City, aceita desafios depois que o Olho de Cthulhu for derrotado.
