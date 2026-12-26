@@ -65,10 +65,15 @@ public abstract partial class TrainerNPC
     /// <param name="topic">Its key, like "Before2".</param>
     protected virtual bool CanTell(string topic) => true;
 
+    /// <summary>
+    ///     Whether nobody gets to talk with them before the battle. What they'd have said then waits for the end of it.
+    /// </summary>
+    protected virtual bool BattlesFirst => false;
+
     // Everything they have to tell now, in order
     private IEnumerable<string> Topics(Player player)
     {
-        string[] groups = KnownBy(player) switch { Known.After => ["After"], _ when !CanChallenge(player) => ["Locked", "Before"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] };
+        string[] groups = KnownBy(player) switch { Known.After => BattlesFirst ? ["Before", "After"] : ["After"], _ when !CanChallenge(player) => ["Locked", "Before"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] };
         foreach (var group in groups)
         {
             for (var i = 1; Says($"Talks.{group}{i}.Say"); i++)
@@ -83,7 +88,9 @@ public abstract partial class TrainerNPC
 
     public override void SetChatButtons(ref string button, ref string button2)
     {
-        button = Language.GetTextValue("Mods.Pokerraria.NPCs.Trainers.BattleButton");
+        // Nothing to press while they don't take anyone: what they say is why
+        if (CanChallenge(Main.LocalPlayer))
+            button = Language.GetTextValue("Mods.Pokerraria.NPCs.Trainers.BattleButton");
         if (_topic != null)
             button2 = Language.GetTextValue(_topic + ".Ask");
     }
@@ -112,7 +119,7 @@ public abstract partial class TrainerNPC
     /// <summary>
     ///     Which of their short lines they greet someone with who walks by (see <see cref="Talk" />).
     /// </summary>
-    internal string HailFor(Player player) => KnownBy(player) switch
+    internal string HailFor(Player player) => !CanChallenge(player) && Says("Barks.HailLocked1") ? "HailLocked" : KnownBy(player) switch
     {
         Known.After when Says("Barks.HailAfter1") => "HailAfter",
         Known.Stranger when Says("Barks.HailStranger1") => "HailStranger",

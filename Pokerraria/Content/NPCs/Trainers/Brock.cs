@@ -3,6 +3,7 @@ using Pokerraria.Content.Depth;
 using Pokerraria.Content.Items;
 using Pokerraria.Content.Items.PokeBalls;
 using Pokerraria.Content.WorldGeneration;
+using Pokerraria.Core.Battling;
 using Pokerraria.ID;
 
 namespace Pokerraria.Content.NPCs.Trainers;
@@ -26,7 +27,7 @@ public class Brock : GymLeader
     };
 
     // The guardian of the mountain takes a good fight to bring down
-    protected override float ToughnessOf(ushort id) => id == NationalDexID.Onix ? 2f : 1f;
+    protected override Stoutness StoutOf(ushort id) => id == NationalDexID.Onix ? Stoutness.Guardian : null;
 
     protected override int LookAlike => NPCID.Guide;
 

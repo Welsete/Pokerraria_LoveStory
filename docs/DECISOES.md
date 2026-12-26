@@ -180,20 +180,25 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 
 - 2026-12-26 · O ginásio parece de outra realidade, e isso entra na história: o Brock estava em Kanto e de repente estava ali.
 - 2026-12-26 · Dois treinadores no ginásio antes do líder, como nos jogos. O visual e o jeito deles ficaram com o Claude.
+- 2026-12-26 · Não dá para lutar com eles antes do Olho de Cthulhu, e ninguém passa por eles sem vencer.
+- 2026-12-26 · Os Pokémon deles têm que ser parrudos, mas só na luta. "Não quero bater com um dugtrio bombado pela floresta."
+- 2026-12-26 · O motivo de um pedaço de Kanto ter vindo parar aqui está decidido, com o final que vem dele. Está em `PLOT_TWIST.md` (é segredo do jogo).
 - 2026-12-26 · O Centro Pokémon também vai ser refeito nesse nível.
 
-Escolhas do Claude, que valem se o Welsete gostar no teste:
+Escolhas do Claude. O Welsete jogou no mesmo dia e, fora os três pontos dos treinadores aí em cima, "até agora está tudo ótimo":
 
 - É o Ginásio de Pewter inteiro que veio parar ali, numa noite em que o céu acendeu. O Brock deixou os irmãos em casa com a janta no fogo, e procura o caminho de volta. O Onix tinha ficado para fora e cavou até achar ele: por isso o portão, e por isso alguém mora nas cavernas.
-- **Mica** (primeira caverna, perto da corda): pulou a roleta para ver uma luta sem pagar e veio junto. Quer ser Líder. Diglett nível 10 e Sandshrew nível 11.
-- **Xisto** (arena, antes do Brock): vigia noturno do Museu de Pewter, entrou para apagar uma luz que não era lâmpada. Os dois fósseis da vitrine acordaram. Kabuto nível 10 e Omanyte nível 11.
-- Na primeira vez em cada mundo eles veem o jogador ("!"), andam até ele e chamam para a luta, como nos jogos. Quem perde só é chamado de novo depois de se afastar. Quem está sem Pokémon de pé passa direto. O Brock não exige vencer os dois.
+- **Mica** (primeira caverna, perto da corda): pulou a catraca para ver uma luta sem pagar e veio junto. Quer ser Líder. Diglett nível 13 e Sandshrew nível 14.
+- **Xisto** (na entrada do salão): vigia noturno do Museu de Pewter, entrou para apagar uma luz que não era lâmpada. Os dois fósseis da vitrine acordaram. Kabuto nível 13 e Omanyte nível 14.
+- Na primeira vez em cada mundo eles veem o jogador ("!"), andam até ele e chamam para a luta, como nos jogos. Quem perde só é chamado de novo depois de se afastar, ou quando fala com eles.
+- O que fecha o caminho é do próprio lugar, em vez de uma parede invisível. A **catraca** é a que a Mica pulou: veio junto e parou na primeira caverna, e o Brock pôs ela para tomar conta. A **boca do gigante** em volta do salão é um fóssil que a mesma luz acordou, só um pouco: fecha na cara de quem vem de fora e abre quando o Xisto assobia. Quem está dentro sempre consegue sair. Quem perde do Xisto volta para o lado de fora da boca.
+- As duas olham o Olho de Cthulhu e a vitória naquele mundo, e cada jogador tem as suas (`Content/NPCs/Trainers/GymGates.cs`). Sem Pokémon de pé ninguém é chamado, e também não passa. Enquanto está fechado, o botão Batalhar não aparece. Para testar o Brock direto: F8, Ginásios, "Passar sem lutar".
+- Os quatro Pokémon têm 1,7 vez a vida de um igual (1,8 os do Xisto) e cada golpe tira de 24% a 40% dela, ou de 34% a 48% se for super eficaz. Em lutas simuladas isso dá de 6 a 9 turnos, contra 2 a 5 de antes, perto do que dura a luta do Brock. São um pouco maiores que os selvagens. Os números ficam em `Core/Battling/BattleShell.cs` (`Stoutness.Trained`), e nada disso vale fora da luta deles.
 - Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto).
-- O motivo de tudo isso ter acontecido está em `PLOT_TWIST.md`, como proposta.
 
 ### O Centro Pokémon de Viridian (2026-12-26)
 
-Escolhas do Claude, que valem se o Welsete gostar no teste:
+Escolhas do Claude, aprovadas no mesmo teste:
 
 - É o Centro Pokémon de Viridian, que caiu na mesma noite que o Ginásio de Pewter. Veio inteiro, com um pedaço da rua de cada lado e o chão de Kanto preso embaixo (canos, raízes, fios). Onde os dois mundos se encostam corre uma luz de aurora.
 - As portas da frente dão para o Terraria, e são cortinas de luz. As janelas de trás continuam em Viridian, sempre na mesma noite: a noite em que o céu acendeu. O relógio do salão parou nela.
@@ -205,8 +210,6 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - A marca do lugar é um coração com uma linha de batimento, desenho nosso. A música do Centro continua a mesma.
 
 ## Em aberto
-
-- O que trouxe o Ginásio de Pewter para cá? Proposta do Claude na última linha da tabela de `PLOT_TWIST.md` (não ler sem querer spoiler).
 
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?
 - Capítulo 1: que time a Aurora usa nas batalhas?

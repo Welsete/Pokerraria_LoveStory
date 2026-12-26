@@ -132,6 +132,7 @@ public sealed partial class AdminPanelUI
                 new("TeleportBrockDungeon", TeleportToBrockDungeon),
                 new("TeleportBrockGym", TeleportToBrockGym),
                 new("TeleportCrackedFloor", TeleportToCrackedFloor),
+                new("OpenGates", () => GymGates.Free = !GymGates.Free) { On = () => GymGates.Free },
                 new("RebuildBrockGym", RebuildBrockGym),
                 new("BuildBrockGym", BuildBrockGymHere)
             ]),

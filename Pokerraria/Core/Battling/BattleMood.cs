@@ -222,7 +222,7 @@ public sealed class BattleMood : ModSystem
         if (mon == null)
             return 48f;
         var tall = PokemonEntityLoader.IDToNPCType?.TryGetValue(mon.ID, out var type) == true && ContentSamples.NpcsByNetId.TryGetValue(type, out var sample) ? sample.height : 40f;
-        return MathHelper.Clamp(Math.Max(tall * 1.1f, PokemonAnimations.ReachOf(mon) * 1.35f), 36f, 118f);
+        return MathHelper.Clamp(Math.Max(tall * 1.1f * (mon.Stout?.Size ?? 1f), PokemonAnimations.ReachOf(mon) * 1.35f), 36f, 118f);
     }
 
     /// <summary>

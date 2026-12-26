@@ -791,6 +791,7 @@ GUI: {
 			ganhar dar give pegar receber item itens
 			construir constroi criar gerar fazer build
 			reformar reforma refazer renovar reconstruir atualizar rebuild
+			treinador treinadores trainer trainers mica xisto catraca boca
 			masmorra dungeon caverna armadilha armadilhas porao cellar
 			ginasio gym arena salao sala lider
 			professor oak carvalho
@@ -919,6 +920,7 @@ GUI: {
 		TeleportBrockDungeon: "Ir à masmorra"
 		TeleportCrackedFloor: "Ir ao chão rachado"
 		RebuildBrockGym: "Reformar o ginásio"
+		OpenGates: "Passar sem lutar"
 		BuildBrockGym: "Construir aqui"
 		SceneChallenge: "Desafio"
 		SceneEntrance: "Entrada do Onix"
@@ -1047,6 +1049,7 @@ GUI: {
 			TeleportBrockDungeon: "Leva você para o começo da masmorra antes do ginásio."
 			TeleportCrackedFloor: "Leva você ao chão que só alguns Pokémon conseguem abrir."
 			RebuildBrockGym: "Deixa o ginásio deste mundo com a cara nova, no mesmo lugar: a entrada, as cavernas, o salão e o baú atrás do Brock. O que estava nos baús vai junto."
+			OpenGates: "A Mica e o Xisto deixam você passar sem luta, e sem esperar o Olho de Cthulhu."
 			BuildBrockGym: "Constrói o Ginásio do Brock em volta de você. Troca os blocos do lugar!"
 			SceneChallenge: "Brock mostra a arena antes da luta."
 			SceneEntrance: "O portão explode e o Onix ataca por baixo da terra."
@@ -2406,22 +2409,35 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: "Oi! Eu sou a Mica. Um dia vou ser Líder de Ginásio, aí você vai dizer que me conheceu antes. Quer treinar?"
-			Spotted: "Ei! Você veio lá de cima! Então sabe lutar! Vem, vem, vem, a minha primeira luta de verdade!"
+			Locked: "Fechado! Ordem do Brock: enquanto aquele olho gigante estiver aberto lá em cima, ninguém passa da catraca. Nem eu!"
+			Spotted: "Ei! O olho fechou e alguém desceu! Só passa na catraca quem me vencer. Vem, vem, vem, a minha primeira luta de verdade!"
 			Again: "Voltou! O Brock diz que quem perde e volta é que presta. Vamos de novo?"
 			Rematch: "Revanche? O Sandshrew nem dormiu de tanta vontade!"
-			Defeated: "Perdi! Foi a melhor luta desde que a gente veio parar aqui. Toma, estava no fundo da minha mochila."
+			Defeated: "Perdi! Foi a melhor luta desde que a gente veio parar aqui. A catraca é toda sua! E toma, estava no fundo da minha mochila."
 		}
 
 		Talks: {
+			Locked1: {
+				Ask: "Por que o olho?"
+				Say: "O Onix sente ele olhando e sai batendo em tudo, com a gente aqui dentro! O Brock disse que quando o olho fechar ele acalma. Aí pode lutar, aí pode passar, aí pode tudo."
+			}
+			Locked2: {
+				Ask: "E quem fecha o olho?"
+				Say: "O Brock acha que já sabe. Alguém contou para ele como ia ser: primeiro o olho fecha, depois uma pessoa desce pela corda. Você desceu antes! Sobe lá e desce de novo na hora certa."
+			}
 			Before1: {
 				Ask: "Como você chegou aqui?"
-				Say: "Pulei a roleta do Ginásio de Pewter para ver uma luta sem pagar. Aí o céu acendeu todo verde, o chão pulou, e quando eu fui embora a porta da rua dava numa caverna."
+				Say: "Pulei a catraca do Ginásio de Pewter para ver uma luta sem pagar. Aí o céu acendeu todo verde, o chão pulou, e quando eu fui embora a porta da rua dava numa caverna."
 			}
 			Before2: {
-				Ask: "Por que não sobe a corda?"
-				Say: "Já subi. Lá em cima tem floresta, tem lago, e de noite tem um olho do tamanho de uma casa. Só não tem Pewter. Aí eu desci de novo."
+				Ask: "E essa catraca?"
+				Say: "É a mesma! Eu pulei ela para entrar de graça, e ela veio junto e parou bem aqui. Agora sou eu que tomo conta. O Brock chama isso de justiça."
 			}
 			Before3: {
+				Ask: "Por que não sobe a corda?"
+				Say: "Já subi. Lá em cima tem floresta, tem lago, e uma noite tinha um olho do tamanho de uma casa. Só não tem Pewter. Aí eu desci de novo."
+			}
+			Before4: {
 				Ask: "E esses barulhos?"
 				Say: "É ele. Tem dois olhos e anda por dentro da parede. O Brock disse que ele não morde. O Brock disse isso correndo."
 			}
@@ -2441,13 +2457,18 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: "Xisto, vigia noturno do Museu de Pewter. Quarenta anos de ronda e nunca sumiu uma peça. Aí sumiu a cidade."
+			Locked: "Fechado. O Brock deixou por escrito: ninguém entra na arena enquanto aquele olho estiver aberto lá em cima. Regulamento é regulamento."
 			Spotted: "Alto lá. Visita a esta hora, e sem crachá. O regulamento é claro: primeiro a gente luta, depois você passa."
 			Again: "De novo? O regulamento não proíbe. Também, ele não previa nada disto."
 			Rematch: "Boa noite. Ou bom dia. Aqui embaixo é sempre hora da ronda. Quer lutar mais uma?"
-			Defeated: "Muito bem. Vou anotar no livro da portaria: \"entrou por mérito\". Leve isto, é da lojinha do museu."
+			Defeated: "Muito bem. Vou anotar no livro da portaria: \"entrou por mérito\". Leve isto, é da lojinha do museu. Pode abrir, grandão!"
 		}
 
 		Talks: {
+			Locked1: {
+				Ask: "Por que o olho?"
+				Say: "Com ele aberto o Onix fica nervoso, e o Brock não luta com Pokémon nervoso. Em quarenta anos de ronda eu aprendi a mesma coisa: visita só entra com a casa em ordem."
+			}
 			Before1: {
 				Ask: "O que um vigia faz aqui?"
 				Say: "O Museu fica do lado do Ginásio. Vi uma luz verde por baixo da porta da arena e entrei para apagar. Não era lâmpada."
@@ -2457,10 +2478,14 @@ NPCs: {
 				Say: "Passei quarenta anos do lado destes dois na vitrine da sala três. Pedra, os dois. A luz passou por eles, e de manhã estavam pedindo comida. Aquilo não atravessa só parede."
 			}
 			Before3: {
+				Ask: "Essa boca fechou sozinha?"
+				Say: "É fóssil, como os meus dois. A luz passou por ele também, só que ele é grande demais para acordar inteiro. Acordou a boca. Fecha para quem vem de fora, e só abre quando eu assobio."
+			}
+			Before4: {
 				Ask: "Que horas são?"
 				Say: "Boa pergunta. Meu relógio parou na hora do clarão. De vez em quando ele anda. Para trás."
 			}
-			Before4: {
+			Before5: {
 				Ask: "Mais alguém passou por aqui?"
 				Say: "Uma pessoa de capuz, com um baú. Pedi o nome para o livro da portaria, como manda o regulamento. A resposta foi: \"Deixe em branco. Um dia o senhor preenche.\" Está em branco até hoje."
 			}
@@ -3343,6 +3368,8 @@ NPCs.Brock.Barks: {
 NPCs.Mica.Barks: {
 	Hail1: "Cuidado com o degrau! Não tem degrau, é que o chão cai."
 	Hail2: "Hoje ele passou duas vezes. Eu contei."
+	HailLocked1: "Fechado! O olho ainda está aberto!"
+	HailLocked2: "Ninguém passa antes de o olho fechar. Nem pulando!"
 	HailAfter1: "Oi de novo! Trouxe comida?"
 	HailAfter2: "Fala para o Brock que eu estou treinando!"
 	BattleStart1: "Diglett, igual a gente ensaiou!"
@@ -3350,11 +3377,17 @@ NPCs.Mica.Barks: {
 	Recall1: "{0}! Volta, volta, volta! Você foi demais!"
 	TheirsFell1: "Caiu? Caiu! A gente derrubou {0}!"
 	Victory1: "Eu ganhei? EU GANHEI! Brock! Você viu?"
+	Stop1: "Ei! Primeiro a luta, depois a catraca!"
+	Stop2: "Não adianta empurrar. Eu já tentei."
+	StopLocked1: "Fechado! Só quando aquele olho fechar!"
+	StopTired1: "Sem Pokémon de pé eu não luto! Cura eles e volta!"
 }
 
 NPCs.Xisto.Barks: {
 	Hail1: "Tudo em ordem por aqui. Dentro do possível."
 	Hail2: "Favor não alimentar as peças do museu."
+	HailLocked1: "Fechado até o olho fechar também."
+	HailLocked2: "Sem visitas hoje. Ordem do Brock."
 	HailAfter1: "Pode passar. Seu nome já está no livro."
 	HailAfter2: "Ronda feita. Nenhuma peça faltando. Duas mastigando."
 	BattleStart1: "Kabuto, a visita quer ver você de perto."
@@ -3362,6 +3395,10 @@ NPCs.Xisto.Barks: {
 	Recall1: "{0}, de volta para a vitrine. Belo trabalho."
 	TheirsFell1: "{0} precisa sentar um pouco. A casa espera."
 	Victory1: "Visita encerrada. Volte no próximo horário."
+	Stop1: "Cuidado com os dentes. Primeiro a luta."
+	Stop2: "Ele só abre para quem passa por mim."
+	StopLocked1: "Nem ele abre, nem eu. Volte quando o olho lá de cima fechar."
+	StopTired1: "Com a equipe desmaiada eu não posso deixar. Cure e volte."
 }
 
 NPCs.Misty.Barks: {

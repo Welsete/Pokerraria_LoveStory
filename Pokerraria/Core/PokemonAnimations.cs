@@ -465,15 +465,17 @@ public sealed class PokemonAnimations : ModSystem
     {
         if (Get(data?.Schema.Identifier, data) is not { } set)
             return 0f;
+        // Some of a trainer's are bigger than the others
+        var size = data?.Stout?.Size ?? 1f;
         if (set.Reach > 0f || !TryGetPicture(data, out var texture, out var source, out _))
-            return set.Reach;
+            return set.Reach * size;
         var pixels = new Color[source.Width * source.Height];
         texture.GetData(0, source, pixels, 0, pixels.Length);
         // They all look to the left
         var front = 0;
         while (front < source.Width / 2 - 1 && Empty(front))
             front++;
-        return set.Reach = (source.Width / 2f - front) * set.WorldScale;
+        return (set.Reach = (source.Width / 2f - front) * set.WorldScale) * size;
 
         bool Empty(int x)
         {

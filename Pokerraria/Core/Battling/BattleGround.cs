@@ -39,6 +39,15 @@ public sealed class BattleGround : ModPlayer
     private static int _back; // Ticks left of the way back
     private static Vector2 _backFrom, _backTo;
 
+    // The trainer, and where the player was before going to their arena
+    private static TrainerNPC _host;
+    private static Vector2 _was;
+
+    /// <summary>
+    ///     Whether they are in their places right now.
+    /// </summary>
+    internal static bool Taken => _taken;
+
     /// <summary>
     ///     Where the feet of each one go, on the floor.
     /// </summary>
@@ -92,6 +101,7 @@ public sealed class BattleGround : ModPlayer
         var player = Main.LocalPlayer;
         var alone = Main.netMode == NetmodeID.SinglePlayer;
         var host = client?.Foe as TrainerNPC;
+        (_host, _was) = (host, player.Bottom);
         var (team, rivals) = (TerramonPlayer.LocalPlayer.Party, client?.Foe?.GetBattleTeam() ?? []);
         _playerAt = RoomFor(team, rivals);
         if (host?.Stage is { } arena)
@@ -178,6 +188,13 @@ public sealed class BattleGround : ModPlayer
         _taken = false;
         if (!_court)
         {
+            // Whoever loses to someone who guards the arena doesn't get to stay in it
+            if (_host is GymTrainer guard && GymGates.Closed(Main.LocalPlayer, guard.Name))
+            {
+                var (npc, there, here) = (_foe, _foeWas, _was);
+                GymGates.TakeBack(() => PutBack(npc, there, here));
+            }
+
             GiveBack();
             return;
         }
@@ -191,7 +208,19 @@ public sealed class BattleGround : ModPlayer
             return;
         }
 
-        (_backFrom, _backTo, _back) = (_foe.Bottom, (_foeSwam ? null : Ground(_foe.Bottom)) ?? _foeWas, WayBack);
+        // Those who have a post go back to it. The others stay about where they are
+        (_backFrom, _backTo, _back) = (_foe.Bottom, (_foeSwam || _host is GymTrainer ? null : Ground(_foe.Bottom)) ?? _foeWas, WayBack);
+    }
+
+    private static void PutBack(NPC npc, Vector2 there, Vector2 here)
+    {
+        if (npc is { active: true })
+            (npc.Bottom, npc.velocity) = (there, Vector2.Zero);
+        var player = Main.LocalPlayer;
+        (player.Bottom, player.velocity) = (here, Vector2.Zero);
+        player.fallStart = player.fallStart2 = (int)(player.position.Y / 16f);
+        if (TerramonPlayer.LocalPlayer.ActivePetProjectile is { } pet)
+            pet.Projectile.Bottom = here;
     }
 
     // The nearest place to stand around there, or null if there's none

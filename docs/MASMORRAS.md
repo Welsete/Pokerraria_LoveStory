@@ -16,14 +16,14 @@ nos mundos feitos até a 0.6.1 até alguém usar "Reformar o ginásio" (painel F
 | Parte | O que acontece |
 |---|---|
 | Entrada (superfície) | O crânio de um gigante saindo de uma colina, com a boca aberta segurada por madeira. A corda desce pela garganta. De vez em quando alguém olha de dentro do olho. |
-| 1. A queda | O fundo da corda. Dois olhos em uma toca, uma placa, e a **Mica**, a primeira treinadora (Diglett 10, Sandshrew 11). |
+| 1. A queda | O fundo da corda. Dois olhos em uma toca, uma placa, e a **Mica**, a primeira treinadora (Diglett 13, Sandshrew 14), do lado da **catraca** que só abre para quem vence ela. |
 | 2. As costelas | Um abismo com espinhos no fundo. As costelas soltas caem pouco depois da primeira pisada e voltam em uns 5 segundos. |
 | 3. O sopro | A montanha respira por três bocas. Quem fica em cima na hora certa sobe. |
 | 4. A escada | Um pedregulho cai e rola atrás de quem desce. Um buraco no meio da escada serve de abrigo, e no fim tem um fosso para pular. |
 | 5. As alavancas | Três iguais, sem pista: uma abre o portão, as outras soltam uma pedra. Um olho esculpido acorda, segue quem chega, fica bravo com a errada e fecha quando o portão abre. Embaixo do chão rachado, o porão com o segundo baú. |
 | 6. A corrida | O chão cai atrás de quem corre, com alguém passando por baixo. Quem cai acha uma corda no começo. |
-| 7. A boca do salão | A última placa, e a galeria de entrada do salão. |
-| A arena | O **Xisto** faz a ronda na metade de cá (Kabuto 10, Omanyte 11). Depois dele, o Brock. |
+| 7. A boca do salão | A última placa, e a galeria de entrada do salão, que é a boca de um gigante. Quem toma conta é o **Xisto** (Kabuto 13, Omanyte 14): ela fecha quando alguém chega perto e só abre para quem vence ele. |
+| A arena | A luta com o Xisto é na metade de cá. Depois dela, o Brock. |
 | O baú | Atrás do Brock, em dois degraus de pedra. Só abre para quem venceu ele naquele mundo. |
 
 Regras que valem para qualquer mudança:
@@ -34,9 +34,16 @@ Regras que valem para qualquer mudança:
 - Tudo volta ao lugar quando ninguém está mais lá dentro. O chão rachado do porão fica aberto.
 
 Os dois treinadores (`Content/NPCs/Trainers/GymTrainer.cs`) chamam o jogador assim que veem ele, uma vez por mundo. Quem
-perde precisa se afastar uns 40 blocos antes de ser chamado de novo. A dificuldade foi medida no motor da batalha: quem já
-tem time para o Brock passa pelos dois sem susto, e quem está um pouco abaixo tem uma luta de verdade. O pior caso é o
-Charmander contra o Xisto (time no nível 12: vence umas 7 em cada 10).
+perde precisa se afastar uns 40 blocos antes de ser chamado de novo, ou falar com eles. Antes do Olho de Cthulhu os dois só
+conversam. Os Pokémon deles aguentam mais do que os selvagens (`Stoutness.Trained`, em `Core/Battling/BattleShell.cs`), só
+nessas lutas. A dificuldade foi medida no motor da batalha, em centenas de lutas: de 6 a 9 turnos cada uma. Um time normal
+para essa altura vence quase sempre, um inicial sozinho vence o Xisto 2 em cada 3 vezes, e um time de nível 10 fica perto da
+metade.
+
+A catraca e a boca (`Content/NPCs/Trainers/GymGates.cs`) não são blocos. Cada jogo segura só o próprio jogador, e só quem
+vem de fora: o mundo não muda, e ninguém fica preso lá dentro. Se mexer no desenho desses dois lugares, o teto ali tem que
+continuar baixo (até 8 blocos), para ninguém passar por cima. Nos mundos com a masmorra de tijolo não tem catraca nem Mica,
+só a boca. Para testar o resto sem lutar: F8, Ginásios, "Passar sem lutar".
 
 Onde está cada coisa:
 
@@ -46,6 +53,7 @@ Onde está cada coisa:
   cada parte). **O que se vê atrás:** `Content/Depth/CaveDepth` e `BrockCaves`.
 - **A entrada:** `BrockDigSite` (blocos), `JawDepth` e `BrockJaw` (o que se vê dentro do crânio), arte em
   `tools/gym/draw_jaw.py`.
+- **A catraca e os dentes:** arte em `tools/gym/draw_gates.py`.
 - Corda, costela e buraco: quem joga ocupa mais de um bloco de largura. Deixe sempre um bloco livre de cada lado.
 
 ## Como as duas são feitas (técnico)

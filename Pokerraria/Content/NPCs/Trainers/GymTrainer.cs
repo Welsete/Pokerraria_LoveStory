@@ -14,7 +14,8 @@ namespace Pokerraria.Content.NPCs.Trainers;
 
 /// <summary>
 ///     Someone who's in a Gym before its Leader, like in the games: the first time in a world that they see a player, they
-///     call them out, walk up to them and battle. After that they're there to talk, or for a rematch.
+///     call them out, walk up to them and battle. Nobody goes by without beating them (see <see cref="GymGates" />), and they
+///     only battle when their Leader does. After that they're there to talk, or for a rematch.
 /// </summary>
 public abstract class GymTrainer : TrainerNPC
 {
@@ -55,8 +56,19 @@ public abstract class GymTrainer : TrainerNPC
 
     protected override double WalkPixelsPerFrame => 6.0;
 
-    // Not as well trained as the Leader's
-    protected override (int Min, int Max) IVRange => (0, 15);
+    // Not as well trained as the Leader's, but made to last
+    protected override (int Min, int Max) IVRange => (10, 20);
+
+    protected override Stoutness StoutOf(ushort id) => Stoutness.Trained;
+
+    /// <summary>
+    ///     Whether their Leader lets anyone in.
+    /// </summary>
+    protected abstract bool GymOpen { get; }
+
+    public override bool CanChallenge(Player player) => GymOpen;
+
+    protected override bool BattlesFirst => true;
 
     // They live there
     protected override int LeaveDelayAfterBattle => -1;
@@ -75,7 +87,7 @@ public abstract class GymTrainer : TrainerNPC
     protected override void OnLoss(Player player) => _hadEnough = true;
 
     // They have something else in mind for whoever they haven't battled yet
-    internal override bool Hails(Player player) => _meeting == Meeting.None && player.GetModPlayer<GymPlayer>() is var gyms && (gyms.HasWonHere(Name) || gyms.HasLostHere(Name));
+    internal override bool Hails(Player player) => _meeting == Meeting.None && !GymGates.Veiled && player.GetModPlayer<GymPlayer>() is var gyms && (!CanChallenge(player) || gyms.HasWonHere(Name) || gyms.HasLostHere(Name));
 
     // Whether they see someone they haven't battled in this world, who can
     private bool Sees(Player player)
@@ -83,7 +95,7 @@ public abstract class GymTrainer : TrainerNPC
         var away = player.Center - NPC.Center;
         if (_hadEnough && away.LengthSquared() > Forgets * Forgets)
             _hadEnough = false;
-        if (_hadEnough || _holding is { NPC.active: true } || MathF.Abs(away.X) > Sight || MathF.Abs(away.Y) > 40f || player.dead || player.talkNPC >= 0 || player.velocity.Y != 0f ||
+        if (_hadEnough || !CanChallenge(player) || GymGates.Free || GymGates.Veiled || _holding is { NPC.active: true } || MathF.Abs(away.X) > Sight || MathF.Abs(away.Y) > 40f || player.dead || player.talkNPC >= 0 || player.velocity.Y != 0f ||
             NPC.velocity.Y != 0f || player.GetModPlayer<GymPlayer>().HasWonHere(Name) || AdminPanelUI.IsOpen || Cutscenes.Playing || Echoes.Playing || Cinema.GymScenes.Playing ||
             BattleClient is not { Foe: null } || HomeX == 0f)
             return false;
@@ -164,23 +176,25 @@ public abstract class GymTrainer : TrainerNPC
 
 /// <summary>
 ///     Got into Pewter's Gym without paying, to watch a battle from the stands, and was there on the night the whole hall came
-///     to this world. She's in the first cave, by the rope.
+///     to this world. She's in the first cave, by the rope, in charge of the turnstile she jumped.
 /// </summary>
 public class Mica : GymTrainer
 {
     protected override (ushort ID, byte Level)[] TeamSpec { get; } =
     [
-        (NationalDexID.Diglett, 10),
-        (NationalDexID.Sandshrew, 11)
+        (NationalDexID.Diglett, 13),
+        (NationalDexID.Sandshrew, 14)
     ];
 
     protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
     {
-        [NationalDexID.Diglett] = [MoveID.MudSlap, MoveID.Scratch, MoveID.Growl, MoveID.SandAttack],
-        [NationalDexID.Sandshrew] = [MoveID.Scratch, MoveID.PoisonSting, MoveID.DefenseCurl, MoveID.SandAttack]
+        [NationalDexID.Diglett] = [MoveID.MudSlap, MoveID.Astonish, MoveID.FurySwipes, MoveID.Growl],
+        [NationalDexID.Sandshrew] = [MoveID.FurySwipes, MoveID.Rollout, MoveID.DefenseCurl, MoveID.PoisonSting]
     };
 
-    protected override int WanderRange => 3;
+    protected override bool GymOpen => Terraria.NPC.downedBoss1;
+
+    protected override int WanderRange => 2;
 
     protected override float WanderSpeed => 1f;
 
@@ -193,31 +207,43 @@ public class Mica : GymTrainer
     }
 
     internal override Vector2? Post
-        => BrockGymSystem.HasDepths && BrockGymSystem.Depths is { IsEmpty: false } caves ? new Vector2((caves.X + 20) * 16f + 8f, (caves.Y + BrockDepths.Floor) * 16f) : null;
+        => BrockGymSystem.HasDepths && BrockGymSystem.Depths is { IsEmpty: false } caves ? new Vector2((caves.X + 17) * 16f + 8f, (caves.Y + BrockDepths.Floor) * 16f) : null;
 }
 
 /// <summary>
 ///     The night guard of Pewter's Museum. He went into the Gym to turn off a light that wasn't a lamp, and two fossils of
-///     his came to life with it. He does his rounds in the arena.
+///     his came to life with it. So did the mouth of the giant around the hall, a little, and it only opens for him.
 /// </summary>
 public class Xisto : GymTrainer
 {
     // Halls from before 0.6 have no room for a battle away from Brock's place
     private const int Room = 60, Middle = 20, Round = 24;
 
+    // By the wall of the challengers, right before the teeth
+    private const int Door = 9;
+
     protected override (ushort ID, byte Level)[] TeamSpec { get; } =
     [
-        (NationalDexID.Kabuto, 10),
-        (NationalDexID.Omanyte, 11)
+        (NationalDexID.Kabuto, 13),
+        (NationalDexID.Omanyte, 14)
     ];
 
     protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
     {
-        [NationalDexID.Kabuto] = [MoveID.Scratch, MoveID.Leer, MoveID.Harden, MoveID.SandAttack],
-        [NationalDexID.Omanyte] = [MoveID.Constrict, MoveID.WaterGun, MoveID.Withdraw, MoveID.Leer]
+        [NationalDexID.Kabuto] = [MoveID.AquaJet, MoveID.MegaDrain, MoveID.MudShot, MoveID.Harden],
+        [NationalDexID.Omanyte] = [MoveID.WaterGun, MoveID.Rollout, MoveID.Bite, MoveID.Withdraw]
     };
 
-    protected override int WanderRange => 5;
+    protected override bool GymOpen => Terraria.NPC.downedBoss1;
+
+    protected override (int Min, int Max) IVRange => (10, 25);
+
+    // He knows how to take care of a fossil
+    protected override Stoutness StoutOf(ushort id) => Stoutness.Trained with { HP = 1.8f };
+
+    protected override int WanderRange => GymGates.HasMouth ? 1 : 5;
+
+    protected override bool CanTell(string topic) => topic != "Before3" || GymGates.HasMouth;
 
     protected override IEnumerable<(int Type, int Stack)> FirstWinRewards(Player player)
     {
@@ -226,11 +252,11 @@ public class Xisto : GymTrainer
     }
 
     internal override Vector2? Post
-        => BrockGymSystem.Exists && BrockGymSystem.Arena is { Width: >= Room } arena ? new Vector2((arena.X + Round) * 16f + 8f, arena.Bottom * 16f) : null;
+        => BrockGymSystem.Exists && BrockGymSystem.Arena is { Width: >= Room } arena ? new Vector2((GymGates.HasMouth ? BrockGymSystem.Interior.X + Door : arena.X + Round) * 16f + 8f, arena.Bottom * 16f) : null;
 
     // The near half of the arena, with Brock and everyone else watching
     internal override Vector2? Stage
-        => BrockGymSystem.Exists && BrockGymSystem.Arena is { Width: >= Room } arena && arena.Contains(NPC.Center.ToTileCoordinates()) ? new Vector2((arena.X + Middle) * 16f, arena.Bottom * 16f) : null;
+        => BrockGymSystem.Exists && BrockGymSystem.Arena is { Width: >= Room } arena && BrockGymSystem.Interior.Contains(NPC.Center.ToTileCoordinates()) ? new Vector2((arena.X + Middle) * 16f, arena.Bottom * 16f) : null;
 }
 
 /// <summary>
@@ -257,13 +283,15 @@ public class GymTrainers : ModSystem
 }
 
 /// <summary>
-///     Whoever is called out waits for them.
+///     Whoever is called out waits for them, and so does whoever is being taken back to the door.
 /// </summary>
 public class GymTrainerPlayer : ModPlayer
 {
+    private bool Held => GymTrainer.Holds(Player) || (Player.whoAmI == Main.myPlayer && GymGates.Veiled);
+
     public override void SetControls()
     {
-        if (!GymTrainer.Holds(Player))
+        if (!Held)
             return;
         Player.controlLeft = Player.controlRight = Player.controlUp = Player.controlDown = Player.controlJump = false;
         Player.controlHook = Player.controlMount = Player.controlUseItem = Player.controlUseTile = Player.controlThrow = false;
@@ -271,7 +299,7 @@ public class GymTrainerPlayer : ModPlayer
 
     public override void PreUpdate()
     {
-        if (!GymTrainer.Holds(Player))
+        if (!Held)
             return;
         Player.immune = Player.immuneNoBlink = true;
         Player.immuneTime = Math.Max(Player.immuneTime, 4);

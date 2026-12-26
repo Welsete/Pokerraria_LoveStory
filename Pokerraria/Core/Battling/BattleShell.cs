@@ -8,18 +8,40 @@ using Terraria.Audio;
 namespace Pokerraria.Core.Battling;
 
 /// <summary>
-///     What makes the best Pokémon of a Gym Leader last: more HP than others of its level, and plates of rock around it that
-///     let only a part of each blow through. Nobody brings it down in one, and nobody spends the day on it, because every
-///     blow takes a good part of it, whatever it was. In the fight against Brock the plates also hold until the scene that
+///     How a trainer's Pokémon that is made for a longer fight takes the blows. Every blow takes a part of its HP between two
+///     limits, whatever it was, so nobody brings it down in one and nobody spends the day on it.
+/// </summary>
+/// <param name="HP">How many times the HP of others of its level it has.</param>
+/// <param name="Least">The part of its HP a blow takes, at least...</param>
+/// <param name="Most">...and at most.</param>
+/// <param name="LeastWeak">The same for one it's weak to.</param>
+/// <param name="MostWeak">The same for one it's weak to.</param>
+/// <param name="Critical">How much more a critical hit can take.</param>
+/// <param name="Bare">How much more everything takes once there's little left of it.</param>
+/// <param name="Plates">Whether plates of rock go around it, that also hold for the scenes of the battle.</param>
+/// <param name="Size">How many times the size of others like it it's drawn.</param>
+public sealed record Stoutness(float HP, float Least, float Most, float LeastWeak, float MostWeak, float Critical, float Bare = 1f, bool Plates = false, float Size = 1f)
+{
+    /// <summary>
+    ///     The best one of a Gym Leader, in its armor of rock (see <see cref="BattleShell" />).
+    /// </summary>
+    public static readonly Stoutness Guardian = new(2f, 0.1f, 0.15f, 0.16f, 0.22f, 1.4f, 1.4f, true);
+
+    /// <summary>
+    ///     Those of whoever is in a Gym before its Leader: three or four blows each, and a little bigger than the wild ones.
+    /// </summary>
+    public static readonly Stoutness Trained = new(1.7f, 0.24f, 0.4f, 0.34f, 0.48f, 1.25f, Size: 1.3f);
+}
+
+/// <summary>
+///     What makes some Pokémon of a trainer last (see <see cref="Stoutness" />), and the plates of rock around the best one of
+///     a Gym Leader: every blow breaks some of them. In the fight against Brock the plates also hold until the scene that
 ///     comes next is over (see <see cref="BattleMoments" />).
 /// </summary>
 internal static class BattleShell
 {
-    // The parts of its HP that a blow takes, at least and at most, and the same for one it's weak to
-    private const float Least = 0.1f, Most = 0.15f, LeastWeak = 0.16f, MostWeak = 0.22f;
-
-    // How much more it can be: a critical hit, a move that hits many times, and once there are no plates left
-    private const float Critical = 1.4f, Many = 1.3f, Bare = 1.4f;
+    // How much more a move that hits many times can take
+    private const float Many = 1.3f;
 
     // It has plates down to each of these parts of its HP, and each plate is worth this much
     private const float First = 0.6f, Last = 0.3f, Plate = 0.1f;
@@ -29,7 +51,7 @@ internal static class BattleShell
     /// </summary>
     /// <param name="side">The side (1 or 2) it's on.</param>
     /// <param name="slot">Its place in the team, from 0.</param>
-    internal static string Command(int side, int slot, int hp)
+    internal static string Command(int side, int slot, int hp, Stoutness stout)
         => $">eval (() => {{ const mon = battle.sides[{side - 1}].pokemon[{slot}], hurt = mon.damage.bind(mon), shell = mon.shell = {{ part: 0, held: 0, blow: '', taken: 0 }}; " +
            $"mon.baseMaxhp = mon.maxhp = mon.hp = {hp}; " +
            "mon.damage = (damage, source, effect) => { " +
@@ -37,9 +59,9 @@ internal static class BattleShell
            "if (damage > 0 && !free && source && source !== mon && effect && effect.effectType === 'Move') { " +
            "const hit = mon.getMoveHitData(effect), weak = hit.typeMod > 0, blow = battle.turn + effect.id; " +
            "if (shell.blow !== blow) { shell.blow = blow; shell.taken = 0; } " +
-           $"const all = mon.maxhp * (mon.hp <= Math.ceil(mon.maxhp * {Number(Last)}) ? {Number(Bare)} : 1); " +
-           $"const least = Math.round(all * (weak ? {Number(LeastWeak)} : {Number(Least)})); " +
-           $"const most = Math.round(all * (weak ? {Number(MostWeak)} : {Number(Most)}) * (hit.crit ? {Number(Critical)} : 1) * (effect.multihit ? {Number(Many)} : 1)); " +
+           $"const all = mon.maxhp * (mon.hp <= Math.ceil(mon.maxhp * {Number(Last)}) ? {Number(stout.Bare)} : 1); " +
+           $"const least = Math.round(all * (weak ? {Number(stout.LeastWeak)} : {Number(stout.Least)})); " +
+           $"const most = Math.round(all * (weak ? {Number(stout.MostWeak)} : {Number(stout.Most)}) * (hit.crit ? {Number(stout.Critical)} : 1) * (effect.multihit ? {Number(Many)} : 1)); " +
            "if (!shell.taken) damage = Math.max(damage, least); " +
            // One that hits many times shares it among them
            "if (effect.multihit) damage = Math.min(damage, Math.ceil(most * 0.4)); " +
@@ -80,7 +102,7 @@ internal static class BattleShell
     /// <summary>
     ///     The parts of the HP of this Pokémon where its plates hold, or null if it has none.
     /// </summary>
-    internal static float[] MarksOf(PokemonData mon) => mon is { Toughness: > 1f } ? Marks : null;
+    internal static float[] MarksOf(PokemonData mon) => mon is { Stout.Plates: true } ? Marks : null;
 
     private static readonly float[] Marks = [Last, First];
 
@@ -110,7 +132,7 @@ internal static class BattleShell
     {
         var foe = BattleClient.LocalClient?.Foe as TrainerNPC;
         var mon = foe?.BattlePokemon;
-        if (mon is not { Toughness: > 1f } || !BattleStage.Open || BattleMood.BodyOf(foe) is not { } body)
+        if (mon is not { Stout.Plates: true } || !BattleStage.Open || BattleMood.BodyOf(foe) is not { } body)
         {
             Clear();
             return;

@@ -13,6 +13,18 @@ Quem escreveu foi **o próprio jogador, vindo do futuro**. No futuro a Aurora fi
 tempo e deixou as páginas para o seu eu do passado. Ele está "fora do lugar e do tempo" e some aos poucos porque não
 pertence a este tempo. A revelação fica para um capítulo mais à frente.
 
+### O que essa viagem custou (decidido pelo Welsete em 2026-12-26)
+
+Quando voltou no tempo, ele abriu a maior rachadura de todas, e pedaços de Kanto vieram junto: o Ginásio do Brock, o da
+Misty e o Centro da Joy, com quem estava dentro. Isso dá peso ao segredo: essa gente toda está longe de casa por causa
+dele, e nenhum deles sabe.
+
+E dá o final: **é ele quem tem que levar todo mundo de volta.** Combina com a ideia do Welsete da realidade quebrando como
+um espelho: a cena em que ele abre a rachadura outra vez, agora de propósito, para mandar cada um para casa.
+
+Pistas que já estão no jogo: as janelas do Centro que mostram sempre a mesma noite, a pessoa de capuz que acena para a
+porta (é ele), e os relógios da Joy e do Xisto, que andam para trás. Nenhuma fala do jogo conta o motivo.
+
 ## Regras para escrever qualquer página (ou fala que toque no assunto)
 
 1. **Toda frase tem que ser verdade nas duas leituras.** Lida como se fosse a Aurora, faz sentido; relida sabendo que
@@ -58,9 +70,11 @@ Terraria, com quem estava dentro. Isso qualquer um pode contar no jogo. O motivo
 | O Xisto pediu o nome de quem trouxe o baú: "Deixe em branco. Um dia o senhor preenche" | A Aurora não quis dizer o nome, e um dia vão saber | É o nome do jogador, que ainda nem tinha chegado |
 | Quando o jogador vence, o livro do Xisto abre sozinho naquela página | Coincidência, ou a rachadura mexendo com as coisas | O nome que falta é o de quem acabou de vencer |
 | O relógio do Xisto anda para trás, e os fósseis da vitrine acordaram vivos | A luz é estranha e ninguém sabe o que ela é | O que se abriu no céu atravessa o tempo, e não só o lugar |
+| A boca do gigante em volta do salão também acordou, e só abre quando o Xisto assobia | O mesmo dos fósseis | O mesmo dos fósseis |
+| A Mica conta que alguém disse ao Brock como ia ser: "primeiro o olho fecha, depois uma pessoa desce pela corda" | A Aurora sabia que o jogador vinha | Ele se lembra da ordem em que tudo aconteceu |
 | O Onix ficou para fora e cavou até achar o Brock; agora fica olhando para o céu | Saudade de casa | O mesmo |
 | O Ginásio de Cerulean e a Misty também vieram parar deste lado | As rachaduras estão trazendo Kanto aos pedaços | O mesmo, e a culpa é da linha de baixo |
-| O que trouxe o salão numa noite só (proposta do Claude, falta o Welsete dizer se vale) | As rachaduras que prenderam a Aurora | Foi a travessia dele. Quando o jogador do futuro voltou no tempo, abriu a maior rachadura de todas, e um pedaço de Kanto veio junto. Toda essa gente está longe de casa por causa dele, e é ele quem vai ter que levar todo mundo de volta |
+| O que trouxe o salão numa noite só | As rachaduras que prenderam a Aurora | Foi a travessia dele. Quando o jogador do futuro voltou no tempo, abriu a maior rachadura de todas, e um pedaço de Kanto veio junto. Toda essa gente está longe de casa por causa dele, e é ele quem vai ter que levar todo mundo de volta |
 | "Aquele baú é seu. Acho que sempre foi" | É um presente da Aurora para ele | É dele mesmo |
 | O Brock manda para a Misty sem saber por quê, com a resposta "já na boca", como se já tivesse mandado antes | O Brock está cansado e confunde as coisas; ou a rachadura mexe com quem vive perto dela | O Brock já mandou ele para o mar da primeira vez |
 | "Se o céu rachar em cima do mar, não fuja. Disso eu também lembro" | Um conselho de quem ouviu a história da rachadura | Uma lembrança de um dia que ainda não chegou |

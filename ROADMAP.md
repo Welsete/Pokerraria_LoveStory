@@ -110,8 +110,10 @@ Pronta no `main`, falta publicar.
 - [x] Sem os prédios antigos de ginásio e Liga nos mundos novos, e um botão no F8 que tira eles dos outros
       [construtor-mundo]
 - [x] História do Brock: ele estava em Kanto e de repente apareceu ali [roteirista-lovestory]
-- [x] Dois treinadores no Ginásio do Brock, antes dele: a Mica (nível 10 e 11) e o Xisto (10 e 11, mais duro de derrubar)
-      [npcs-e-sprites + programador-batalha]
+- [x] Dois treinadores no Ginásio do Brock, antes dele: a Mica e o Xisto (níveis 13 e 14) [npcs-e-sprites +
+      programador-batalha]
+- [x] Ninguém luta com os dois antes do Olho de Cthulhu nem passa sem vencer: a catraca da Mica e a boca do gigante. Os
+      Pokémon deles são parrudos, só na luta deles [programador-batalha + construtor-mundo]
 - [x] Centro Pokémon refeito no nível do ginásio: o Centro de Viridian que caiu do céu, com salão em 3D, janelas que
       ainda dão para Kanto, os Pokémon do PC passeando lá dentro, cura nova e nove conversas da Joy [construtor-mundo]
 - [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas, o ginásio inteiro
@@ -148,7 +150,8 @@ Eventos no estilo das invasões do Terraria (como o Exército Goblin): aparecem 
       [construtor-mundo + roteirista-lovestory]
 
 - [ ] **Quebra de realidade (ideia de 2026-12-26):** a tela se parte como um espelho e cada caco mostra outro lugar ou
-      outro tempo. Para o final do jogo ou para o evento de algum lendário (?) qual dos dois [animador-vfx + roteirista-lovestory]
+      outro tempo. Para o final do jogo ou para o evento de algum lendário (?) qual dos dois. O final que o Welsete aprovou tem
+      um lugar para ela (`docs/PLOT_TWIST.md`, tem spoiler) [animador-vfx + roteirista-lovestory]
 
 ## Chefes Pokémon no estilo Terraria (ideia do Welsete, 2026-11-03; ainda sem versão)
 

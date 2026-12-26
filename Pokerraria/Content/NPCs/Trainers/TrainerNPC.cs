@@ -356,7 +356,8 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
             return;
         }
 
-        NPC.velocity.X = dir * WanderSpeed;
+        // Whoever ended up far from their place doesn't stroll back to it
+        NPC.velocity.X = dir * (Math.Abs(NPC.Center.X - HomeX) > (WanderRange + 6) * 16f ? Math.Max(WanderSpeed, 1.8f) : WanderSpeed);
         Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed,
             ref NPC.gfxOffY);
     }
@@ -596,7 +597,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
 
         // Coming out of the ball: grows from a small white shape
         var sendOut = Math.Clamp((Main.GameUpdateCount - _sendOutStart) / (float)SendOutTicks, 0f, 1f);
-        var grow = MathHelper.Lerp(0.15f, 1f, 1f - (1f - sendOut) * (1f - sendOut));
+        var grow = MathHelper.Lerp(0.15f, 1f, 1f - (1f - sendOut) * (1f - sendOut)) * (data.Stout?.Size ?? 1f);
         color = Color.Lerp(Color.White, color, sendOut);
 
         // Going back to it: all red, smaller and smaller along the light
@@ -624,7 +625,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
                 hovering);
             for (var layer = 0; layer <= (red > 0f ? 2 : 0); layer++)
                 spriteBatch.Draw(texture, position, source, layer == 0 ? color : new Color(255, 60, 70, 0) * red, 0f, origin, set.WorldScale * grow, effects, 0f);
-            height = source.Height * set.WorldScale * 0.6f;
+            height = source.Height * set.WorldScale * (data.Stout?.Size ?? 1f) * 0.6f;
         }
         else if (PokemonAnimations.TryGetSheetFrame(data.ID, data.IsShiny, out var sheet, out var frame))
         {
@@ -795,7 +796,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
                 var data = PokemonData.Create(s.ID, s.Level).Build();
                 data.IVs = new PokemonIVs(RollIV(min, max), RollIV(min, max), RollIV(min, max),
                     RollIV(min, max), RollIV(min, max), RollIV(min, max));
-                data.Toughness = ToughnessOf(s.ID);
+                data.Stout = StoutOf(s.ID);
                 data.HP = data.MaxHP; // IVs changed the max HP
                 if (TeamMoves != null && TeamMoves.TryGetValue(s.ID, out var moves))
                     data.Moves = new PokemonMoves(moves);
@@ -805,9 +806,9 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     }
 
     /// <summary>
-    ///     How many times the HP of others like it this one has.
+    ///     What makes this one of their team last longer than others like it, or null.
     /// </summary>
-    protected virtual float ToughnessOf(ushort id) => 1f;
+    protected virtual Stoutness StoutOf(ushort id) => null;
 
     private static byte RollIV(int min, int max) => (byte)Math.Clamp(Main.rand.Next(min, max + 1), 0, 31);
 

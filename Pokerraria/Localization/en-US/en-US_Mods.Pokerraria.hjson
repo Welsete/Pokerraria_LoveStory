@@ -780,6 +780,7 @@ GUI: {
 			give get receive item items
 			build make create construct
 			rebuild remake renew restore update reform
+			trainer trainers mica xisto turnstile mouth
 			dungeon cave trap traps cellar
 			gym arena hall leader
 			professor oak
@@ -908,6 +909,7 @@ GUI: {
 		TeleportBrockDungeon: "Go to the dungeon"
 		TeleportCrackedFloor: "Go to the cracked floor"
 		RebuildBrockGym: "Renew the Gym"
+		OpenGates: "Walk past trainers"
 		BuildBrockGym: "Build it here"
 		SceneChallenge: "Challenge"
 		SceneEntrance: "Onix comes in"
@@ -1036,6 +1038,7 @@ GUI: {
 			TeleportBrockDungeon: "Takes you to the start of the dungeon before the gym."
 			TeleportCrackedFloor: "Takes you to the floor only some Pokémon can break."
 			RebuildBrockGym: "Gives the Gym of this world its new looks, in the same place: the way in, the caves, the hall and the chest behind Brock. What was in the chests goes along."
+			OpenGates: "Mica and Xisto let you by without a battle, and without waiting for the Eye of Cthulhu."
 			BuildBrockGym: "Builds Brock's Gym around you. It replaces the blocks that are there!"
 			SceneChallenge: "Brock shows his arena before the battle."
 			SceneEntrance: "The gate blows up and Onix attacks from below."
@@ -2395,22 +2398,35 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: "Hi! I'm Mica. I'm going to be a Gym Leader one day, and then you'll say you knew me before. Want to train?"
-			Spotted: "Hey! You came from up there! Then you can battle! Come on, come on, my first real battle!"
+			Locked: "Closed! Brock's orders: while that giant eye is open up there, nobody goes through the turnstile. Not even me!"
+			Spotted: "Hey! The eye closed and somebody came down! Only who beats me goes through the turnstile. Come on, come on, my first real battle!"
 			Again: "You're back! Brock says the ones who lose and come back are the good ones. Again?"
 			Rematch: "A rematch? Sandshrew couldn't even sleep waiting for this!"
-			Defeated: "I lost! That was the best battle since we ended up here. Take this, it was at the bottom of my backpack."
+			Defeated: "I lost! That was the best battle since we ended up here. The turnstile is all yours! And take this, it was at the bottom of my backpack."
 		}
 
 		Talks: {
+			Locked1: {
+				Ask: "Why the eye?"
+				Say: "Onix feels it looking and goes around banging on everything, with us in here! Brock said he'll calm down once the eye closes. Then you can battle, then you can go through, then you can do anything."
+			}
+			Locked2: {
+				Ask: "And who closes the eye?"
+				Say: "Brock thinks he already knows. Someone told him how it would go: first the eye closes, then a person comes down the rope. You came down too early! Go back up and come down again at the right time."
+			}
 			Before1: {
 				Ask: "How did you get here?"
 				Say: "I jumped the turnstile at Pewter's Gym to watch a battle without paying. Then the sky went all green, the ground jumped, and when I tried to leave, the street door opened into a cave."
 			}
 			Before2: {
-				Ask: "Why don't you climb the rope?"
-				Say: "I did. Up there you've got a forest, a lake, and at night an eye the size of a house. No Pewter, though. So I climbed back down."
+				Ask: "What about that turnstile?"
+				Say: "It's the same one! I jumped it to get in for free, and it came along and landed right here. Now I'm the one in charge of it. Brock calls that justice."
 			}
 			Before3: {
+				Ask: "Why don't you climb the rope?"
+				Say: "I did. Up there you've got a forest, a lake, and one night there was an eye the size of a house. No Pewter, though. So I climbed back down."
+			}
+			Before4: {
 				Ask: "What are those noises?"
 				Say: "That's him. He has two eyes and walks inside the walls. Brock said he doesn't bite. Brock said that while running."
 			}
@@ -2430,13 +2446,18 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: "Xisto, night guard at the Pewter Museum. Forty years of rounds and not one piece ever went missing. Then the city did."
+			Locked: "Closed. Brock left it in writing: nobody enters the arena while that eye is open up there. Rules are rules."
 			Spotted: "Halt. A visitor at this hour, and without a badge. The rules are clear: first we battle, then you go through."
 			Again: "Again? The rules don't forbid it. Then again, they didn't see any of this coming."
 			Rematch: "Good evening. Or good morning. Down here it's always time for my rounds. Care for another battle?"
-			Defeated: "Very well. I'll write it in the front desk's book: \"came in on merit\". Take this, it's from the museum shop."
+			Defeated: "Very well. I'll write it in the front desk's book: \"came in on merit\". Take this, it's from the museum shop. You can open now, big fellow!"
 		}
 
 		Talks: {
+			Locked1: {
+				Ask: "Why the eye?"
+				Say: "While it's open Onix gets nervous, and Brock doesn't battle with a nervous Pokémon. Forty years of rounds taught me the same thing: visitors only come in when the house is in order."
+			}
 			Before1: {
 				Ask: "What is a guard doing here?"
 				Say: "The Museum is next to the Gym. I saw a green light under the arena's door and went in to turn it off. It wasn't a lamp."
@@ -2446,10 +2467,14 @@ NPCs: {
 				Say: "I spent forty years next to these two in the case in room three. Stone, both of them. The light went through them, and in the morning they were asking for food. That thing goes through more than walls."
 			}
 			Before3: {
+				Ask: "Did that mouth close by itself?"
+				Say: "It's a fossil, like my two. The light went through it too, but it's far too big to wake up whole. Only the mouth did. It shuts for anyone who comes from outside, and only opens when I whistle."
+			}
+			Before4: {
 				Ask: "What time is it?"
 				Say: "Good question. My watch stopped when the light came. Every now and then it moves. Backwards."
 			}
-			Before4: {
+			Before5: {
 				Ask: "Did anyone else come by?"
 				Say: "Someone in a hood, with a chest. I asked for a name for the front desk's book, as the rules say. The answer was: \"Leave it blank. One day you'll fill it in.\" It's still blank."
 			}
@@ -3332,6 +3357,8 @@ NPCs.Brock.Barks: {
 NPCs.Mica.Barks: {
 	Hail1: "Watch the step! There's no step, the floor just falls."
 	Hail2: "He went by twice today. I counted."
+	HailLocked1: "Closed! The eye is still open!"
+	HailLocked2: "Nobody goes by before the eye closes. Not even jumping!"
 	HailAfter1: "Hi again! Did you bring food?"
 	HailAfter2: "Tell Brock I'm training!"
 	BattleStart1: "Diglett, just like we practiced!"
@@ -3339,11 +3366,17 @@ NPCs.Mica.Barks: {
 	Recall1: "{0}! Come back, come back! You were awesome!"
 	TheirsFell1: "Down? Down! We took down {0}!"
 	Victory1: "I won? I WON! Brock! Did you see that?"
+	Stop1: "Hey! First the battle, then the turnstile!"
+	Stop2: "No use pushing. I already tried."
+	StopLocked1: "Closed! Only when that eye closes!"
+	StopTired1: "I don't battle if none of yours can stand! Heal them and come back!"
 }
 
 NPCs.Xisto.Barks: {
 	Hail1: "All in order here. As far as possible."
 	Hail2: "Please don't feed the exhibits."
+	HailLocked1: "We're closed until that eye is too."
+	HailLocked2: "No visitors today. Brock's orders."
 	HailAfter1: "Go ahead. Your name is in the book."
 	HailAfter2: "Rounds done. No pieces missing. Two of them chewing."
 	BattleStart1: "Kabuto, our visitor wants a closer look at you."
@@ -3351,6 +3384,10 @@ NPCs.Xisto.Barks: {
 	Recall1: "{0}, back to the case. Fine work."
 	TheirsFell1: "{0} needs to sit down for a bit. The house can wait."
 	Victory1: "The visit is over. Please come back at the next opening time."
+	Stop1: "Mind the teeth. First the battle."
+	Stop2: "It only opens for those who get past me."
+	StopLocked1: "It won't open, and neither will I. Come back when that eye up there closes."
+	StopTired1: "I can't let you in with your whole team down. Heal them and come back."
 }
 
 NPCs.Misty.Barks: {

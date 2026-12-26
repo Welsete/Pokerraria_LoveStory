@@ -42,6 +42,12 @@ public static class TerramonSoundID
     // A trainer in a Gym sees someone to battle
     public static readonly SoundStyle TrainerSees = new("Pokerraria/Sounds/trainer_sees") { Volume = 0.6f };
     public static readonly SoundStyle CenterDoor = new("Pokerraria/Sounds/center_door") { Volume = 0.45f };
+    // The turnstile and the giant's mouth, in Brock's Gym
+    public static readonly SoundStyle GateClank = new("Pokerraria/Sounds/gate_clank") { Volume = 0.5f };
+    public static readonly SoundStyle GateTurn = new("Pokerraria/Sounds/gate_turn") { Volume = 0.45f };
+    public static readonly SoundStyle GateOpen = new("Pokerraria/Sounds/gate_open") { Volume = 0.5f };
+    public static readonly SoundStyle JawShut = new("Pokerraria/Sounds/jaw_shut") { Volume = 0.75f };
+    public static readonly SoundStyle JawOpen = new("Pokerraria/Sounds/jaw_open") { Volume = 0.65f };
 
     public static readonly SoundStyle BattleDecide = new("Pokerraria/Sounds/battle_decide") { Volume = 0.3f };
     public static readonly SoundStyle BattleCancel = new("Pokerraria/Sounds/battle_cancel") { Volume = 0.3f };

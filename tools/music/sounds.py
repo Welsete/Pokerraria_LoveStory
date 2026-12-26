@@ -196,7 +196,76 @@ def door():
     return x, 0.5
 
 
-SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
+def metal(t, at, base, loud, fade=0.16, seed=1):
+    """A blow on a pipe: tones that don't agree with each other, and the knock itself."""
+    x = np.zeros_like(t)
+    for k, part, hold in ((1, 1.0, 1.0), (1.51, 0.7, 0.8), (2.34, 0.55, 0.6), (3.17, 0.42, 0.42), (4.6, 0.26, 0.26)):
+        x += np.sin(2 * np.pi * base * k * np.maximum(0, t - at)) * pluck(t, at, 0.001, fade * hold) * part
+    return (x + sweep(noise(t, seed), [(0, 2600), (t[-1], 1500)], 1.3) * pluck(t, at, 0.001, 0.018) * 2.2) * loud
+
+
+def gate_clank():
+    """The turnstile, pushed by someone it doesn't let through: it gives a little and stops against its catch."""
+    t = time(0.7)
+    x = metal(t, 0.0, 196, 0.55, 0.07, 101) + metal(t, 0.055, 147, 1.0, 0.2, 102)
+    x += np.sin(glide([(0, 150), (0.06, 150), (0.2, 58), (0.7, 52)], t)) * pluck(t, 0.055, 0.002, 0.09) * 1.5
+    return x, 0.45
+
+
+def gate_turn():
+    """Its arms going round: a ratchet that slows down."""
+    t = time(0.95)
+    x = np.zeros_like(t)
+    for i, at in enumerate((0.0, 0.07, 0.145, 0.23, 0.33, 0.45, 0.60)):
+        x += metal(t, at, 330 + 24 * (i % 2), 0.8 - 0.07 * i, 0.035, 110 + i)
+    x += np.sin(glide([(0, 90), (0.6, 90), (0.75, 46), (0.95, 44)], t)) * pluck(t, 0.6, 0.003, 0.08) * 1.1
+    return x, 0.35
+
+
+def gate_open():
+    """It takes the ticket: a relay, and two notes that go up."""
+    t = time(1.1)
+    x = metal(t, 0.0, 420, 0.5, 0.03, 120)
+    for at, f, fade in ((0.09, 783.99, 0.1), (0.21, 1174.66, 0.32)):
+        a = 2 * np.pi * f * np.maximum(0, t - at)
+        x += (pulse(a, 0.5, 7) * 0.5 + np.sin(a) * 0.5 + np.sin(2 * a) * 0.15) * pluck(t, at, 0.004, fade) * 0.9
+    x += metal(t, 0.34, 262, 0.6, 0.07, 121)
+    return x, 0.4
+
+
+def jaw_shut():
+    """The mouth of a giant closes at once: bone against bone, and the hall that answers."""
+    t = time(1.5)
+    x = np.sin(glide([(0, 170), (0.05, 74), (0.4, 40), (1.5, 34)], t)) * pluck(t, 0, 0.002, 0.24) * 1.8
+    for at, f, loud in ((0.0, 610, 1.0), (0.018, 830, 0.8), (0.045, 520, 0.7), (0.10, 940, 0.35)):
+        for k, part in ((1, 1.0), (1.72, 0.6), (2.9, 0.35)):
+            x += np.sin(2 * np.pi * f * k * np.maximum(0, t - at)) * pluck(t, at, 0.001, 0.028) * part * loud
+        x += sweep(noise(t, int(130 + at * 1000)), [(0, 1900), (1.5, 900)], 1.2) * pluck(t, at, 0.001, 0.03) * 1.8 * loud
+    # What falls from the ceiling
+    rng = np.random.default_rng(139)
+    for at in rng.uniform(0.18, 1.1, 14):
+        x += np.sin(2 * np.pi * rng.uniform(1100, 3000) * np.maximum(0, t - at)) * pluck(t, at, 0.001, 0.016) * rng.uniform(0.05, 0.16)
+    return np.tanh(x * 0.9), 0.75
+
+
+def jaw_open():
+    """It opens, slowly, with a yawn from very far down."""
+    t = time(2.1)
+    # Dry joints
+    x, at, rng = np.zeros_like(t), 0.02, np.random.default_rng(141)
+    while at < 1.15:
+        f = rng.uniform(210, 420)
+        x += (np.sin(2 * np.pi * f * np.maximum(0, t - at)) + 0.5 * np.sin(2 * np.pi * f * 2.7 * np.maximum(0, t - at))) * pluck(t, at, 0.001, 0.014) * rng.uniform(0.4, 1.0)
+        at += rng.uniform(0.02, 0.075) * (0.7 + at)
+    x += sweep(noise(t, 142), [(0, 700), (1.1, 1300), (2.1, 500)], 0.6) * np.interp(t, [0, 0.1, 0.9, 1.3, 2.1], [0, 0.35, 0.5, 0.1, 0])
+    throat = glide([(0, 44), (0.7, 73), (1.4, 62), (2.1, 36)], t)
+    air = np.interp(t, [0, 0.25, 0.8, 1.4, 2.1], [0, 0.4, 1, 0.7, 0])
+    x += sum(np.sin(k * throat + k * 0.5) / k ** 0.9 for k in range(1, 7)) * air * (0.72 + 0.28 * np.sin(2 * np.pi * 11 * t)) * 0.5
+    x += np.sin(glide([(0, 60), (1.18, 60), (1.36, 38), (2.1, 34)], t)) * pluck(t, 1.18, 0.004, 0.16) * 1.1
+    return np.tanh(x * 0.9), 0.7
+
+
+SOUNDS = dict(gate_clank=gate_clank, gate_turn=gate_turn, gate_open=gate_open, jaw_shut=jaw_shut, jaw_open=jaw_open, battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
               cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees, center_door=door)
 
 if __name__ == '__main__':

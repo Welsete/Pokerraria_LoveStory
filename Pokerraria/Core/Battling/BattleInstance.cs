@@ -144,14 +144,14 @@ public sealed class BattleInstance
                 : $">eval {mon}.hp = Math.min({hp}, {mon}.maxhp)");
         }
 
-        // ...and one of a Gym Leader's can have more than others like it
+        // ...and one of a trainer's can have more than others like it
         if (client.Provider is Content.NPCs.Trainers.TrainerNPC trainer)
         {
             var team = trainer.GetBattleTeam();
             for (var i = 0; i < Math.Min(team.Length, packedTeam.Length); i++)
             {
-                if (team[i] is { Toughness: > 1f } tough)
-                    Stream.Write(BattleShell.Command(plr, i, tough.MaxHP));
+                if (team[i] is { Stout: { } stout } tough)
+                    Stream.Write(BattleShell.Command(plr, i, tough.MaxHP, stout));
             }
         }
 

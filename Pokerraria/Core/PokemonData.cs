@@ -82,13 +82,13 @@ public class PokemonData
     }
 
     public ushort MaxHP
-        => (ushort)(Math.Floor((2 * Schema.BaseStats.HP + IVs.HP + (int)(EVs.HP / 4d) + 100) * Level / 100d + 10) * Toughness);
+        => (ushort)(Math.Floor((2 * Schema.BaseStats.HP + IVs.HP + (int)(EVs.HP / 4d) + 100) * Level / 100d + 10) * (Stout?.HP ?? 1f));
 
     /// <summary>
-    ///     How many times the HP of others like it it has: a Gym Leader's best one is made for a longer fight (see
-    ///     <see cref="Battling.BattleShell" />). It's part of how that team is built, and never saved.
+    ///     What makes it last longer than others like it, or null: some of a trainer's are made for a longer fight. It's part
+    ///     of how that team is built for a battle, and never saved, so nobody finds one like that in the wild.
     /// </summary>
-    internal float Toughness = 1f;
+    internal Battling.Stoutness Stout;
 
     public ushort RegenHP { get; private set; }
 
