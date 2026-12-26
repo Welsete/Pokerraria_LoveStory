@@ -1,4 +1,8 @@
+using Pokerraria.Content.Configs;
+using Pokerraria.Content.GUI.Balloons;
+using Pokerraria.Content.NPCs.Trainers;
 using Pokerraria.Content.WorldGeneration;
+using Pokerraria.Core;
 using Pokerraria.Core.Systems;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -13,8 +17,9 @@ public class NurseJoy : ModNPC
 {
     private const int GreetingCount = 4;
 
-    // Whether the local player's chat with her is on the "about the Center" page
-    private static bool _aboutPage;
+    // What the player already asked her, and what comes next
+    private static readonly HashSet<string> Asked = [];
+    private static string _topic;
 
     // Her own sheet, facing right, 41x54 per frame (about as tall as the player with hair, a little wider than the art): standing, greeting, holding a Poké Ball, four walking frames and
     // sitting (tools/sprites/cut_frames.py --dark-pupils --wide=1.15)
@@ -94,34 +99,80 @@ public class NurseJoy : ModNPC
         var frameHeight = texture.Height / Main.npcFrameCount[Type];
         var source = new Rectangle(0, NPC.frame.Y, texture.Width, frameHeight);
         var effects = NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-        var feet = NPC.Bottom - screenPos + new Vector2(0f, NPC.gfxOffY);
+        // There's a step behind her counter
+        var step = PokemonCenterSystem.Frame.IsEmpty ? 0f : 10f;
+        var feet = NPC.Bottom - screenPos + new Vector2(0f, NPC.gfxOffY - step);
         spriteBatch.Draw(texture, feet.Floor(), source, NPC.GetAlpha(drawColor), 0f,
             new Vector2(texture.Width / 2f, frameHeight), 1f, effects, 0f);
         return false;
     }
 
+    // Her counter, in front of her. The old building has one made of tables
+    public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+    {
+        if (PokemonCenterSystem.Frame.IsEmpty)
+            return;
+        var counter = ModContent.Request<Texture2D>("Pokerraria/Assets/Center/Counter").Value;
+        var foot = (PokemonCenterSystem.JoySpot.ToWorldCoordinates(8f, 0f) - screenPos).Floor();
+        spriteBatch.Draw(counter, foot, null, drawColor, 0f, new Vector2(counter.Width / 2f, counter.Height), 2f, SpriteEffects.None, 0f);
+    }
+
     public override bool CanChat() => true;
+
+    /// <summary>
+    ///     Nobody asked anything yet: another player came into a world.
+    /// </summary>
+    internal static void ForgetTalks() => Asked.Clear();
+
+    // Everything she has to tell now, in order. The old building never fell from anywhere
+    private static IEnumerable<string> Topics(Player player)
+    {
+        yield return "About";
+        if (PokemonCenterSystem.Frame.IsEmpty)
+            yield break;
+        foreach (var topic in (string[])["Window", "Door", "Wave", "Clock", "Family"])
+            yield return topic;
+        // They're only seen in the scenery
+        if (ClientConfig.Instance.GymScenery && player.Pokerraria().GetPC().Boxes.Any(box => box.RemainingCapacity < PCBox.Capacity))
+            yield return "Guests";
+        if (player.GetModPlayer<GymPlayer>().HasWonHere(nameof(Brock)))
+            yield return "Brock";
+        yield return "Home";
+    }
+
+    private static void FindTopic() => _topic = Topics(Main.LocalPlayer).FirstOrDefault(topic => !Asked.Contains(topic));
 
     public override string GetChat()
     {
-        _aboutPage = false;
+        FindTopic();
+        if (_topic == null)
+        {
+            // Everything was told: it starts over
+            Asked.Clear();
+            FindTopic();
+        }
+
         return Dialogue("Greeting" + Main.rand.Next(1, GreetingCount + 1), Main.LocalPlayer.name);
     }
 
     public override void SetChatButtons(ref string button, ref string button2)
     {
         button = Dialogue("HealButton");
-        button2 = Dialogue(_aboutPage ? "BackButton" : "AboutButton");
+        if (_topic != null)
+            button2 = Language.GetTextValue($"Mods.Pokerraria.NPCs.NurseJoy.Talks.{_topic}.Ask");
     }
 
     public override void OnChatButtonClicked(bool firstButton, ref string shopName)
     {
         if (!firstButton)
         {
-            _aboutPage = !_aboutPage;
-            Main.npcChatText = _aboutPage
-                ? Dialogue("About", LevelCap.Compute(Main.LocalPlayer))
-                : Dialogue("Greeting1", Main.LocalPlayer.name);
+            if (_topic == null)
+                return;
+            Asked.Add(_topic);
+            var all = Topics(Main.LocalPlayer).ToList();
+            var said = _topic == "About" ? Dialogue("About", LevelCap.Compute(Main.LocalPlayer)) : Language.GetTextValue($"Mods.Pokerraria.NPCs.NurseJoy.Talks.{_topic}.Say", Main.LocalPlayer.name);
+            Main.npcChatText = all.Count > 1 ? Talk.Numbered(said, all.Count(Asked.Contains), all.Count) : said;
+            FindTopic();
             SoundEngine.PlaySound(in SoundID.MenuTick);
             return;
         }

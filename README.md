@@ -123,7 +123,13 @@ Each Gym Leader accepts your challenge after a Terraria boss and the previous ba
 
 ### Pokémon Center
 
-A Pokémon Center is built next to spawn in every new world. **Nurse Joy** heals your team for free, Chansey and Blissey walk around helping her, and it has a **PC** for your boxes. PCs can also be placed in any valid house. It even plays the Pokémon Center music.
+<div align="center">
+<img src=".github/assets/screens/center.png" width="900" alt="Viridian's Pokémon Center, that fell into Terraria with a slice of its street: the windows of the hall still look on a night in Kanto">
+</div>
+
+Every new world gets a Pokémon Center next to spawn. It isn't from here either: it's Viridian's, that fell into Terraria in one piece, with a slice of its street and all. The front door opens to your world. The back windows don't.
+
+**Nurse Joy** heals your team for free and has a story or two to tell, Chansey and Blissey help, and there are **PCs** for your boxes. The Pokémon you keep in them stroll around the hall, sleep in the ward and jump along with the big heart that beats while your team is healed. PCs can also be placed in any valid house.
 
 ## 🐾 Pokémon that feel alive
 

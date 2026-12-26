@@ -1,3 +1,4 @@
+using Pokerraria.Content.NPCs.Town;
 using EasyPacketsLib;
 using Pokerraria.Core.Systems;
 using Terraria.ModLoader.IO;
@@ -86,7 +87,11 @@ public class GymPlayer : ModPlayer
         CancelScheduledSpawn();
     }
 
-    public override void OnEnterWorld() => TrainerNPC.ForgetTalks();
+    public override void OnEnterWorld()
+    {
+        TrainerNPC.ForgetTalks();
+        NurseJoy.ForgetTalks();
+    }
 
     public override void PostUpdate()
     {

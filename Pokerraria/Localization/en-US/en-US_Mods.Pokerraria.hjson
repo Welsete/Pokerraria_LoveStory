@@ -489,8 +489,8 @@ Configs: {
 		}
 
 		GymScenery: {
-			Label: 3D Gym Scenery
-			Tooltip: Whether Brock's hall shows the arena of the mountain in depth where its walls would be. Only you see it, and the world doesn't change
+			Label: 3D Scenery
+			Tooltip: Whether Brock's Gym and the Pokémon Center show scenery with real depth where their walls would be. Only you see it, and the world doesn't change
 		}
 
 		GymScenes: {
@@ -779,7 +779,7 @@ GUI: {
 			evolve evolution
 			give get receive item items
 			build make create construct
-			rebuild remake renew restore update
+			rebuild remake renew restore update reform
 			dungeon cave trap traps cellar
 			gym arena hall leader
 			professor oak
@@ -789,9 +789,9 @@ GUI: {
 			move moves attack attacks
 			teach learn
 			iv ivs genes perfect
-			center pokecenter nurse
+			center pokecenter nurse joy hospital
 			sky rift crack aurora
-			echo shadow ghost
+			echo shadow ghost hood hooded
 			obey obedience disobey
 			'''
 		NothingFound: "Nothing by that name"
@@ -928,6 +928,7 @@ GUI: {
 		ToggleSkyRift: "Crack in the sky"
 		EchoWatches: "Echo that watches"
 		EchoHides: "Echo that hides the page"
+		EchoAcross: "Echo across the street"
 		CallOak: "Call Professor Oak"
 		ToggleTime: "Night"
 		ToggleRain: "Rain"
@@ -935,6 +936,7 @@ GUI: {
 		CallLegend: "A legendary"
 		CallTornado: "A far tornado"
 		TeleportPokemonCenter: "Go to the Center"
+		RebuildPokemonCenter: "Renew the Center"
 		BuildPokemonCenter: "Build it here"
 		KillHostiles: "Kill monsters"
 		RevealMap: "Reveal the map"
@@ -1054,6 +1056,7 @@ GUI: {
 			ToggleSkyRift: "Opens the crack now, until the night ends. By itself it only comes in the world where its page was read."
 			EchoWatches: "Someone shows up far away, looking at you."
 			EchoHides: "Someone shows up nearby and hides a page."
+			EchoAcross: "Whoever stops across the street now and then, as seen from the windows of the Pokémon Center. Be inside the Center before you click."
 			CallOak: "He comes and tells his story again."
 			ToggleTime: "Switches between day and night."
 			ToggleRain: "Starts or stops the world's rain."
@@ -1061,6 +1064,7 @@ GUI: {
 			CallLegend: "A legendary crosses the sky."
 			CallTornado: "A tornado forms on the horizon."
 			TeleportPokemonCenter: "Takes you into the Pokémon Center."
+			RebuildPokemonCenter: "Changes the Center of this world for the new one, in the same place. What you left inside the old building is lost!"
 			BuildPokemonCenter: "Builds the Pokémon Center where you are. It replaces the blocks that are there!"
 			KillHostiles: "Kills the Terraria monsters nearby."
 			RevealMap: "Shows the whole map. It may freeze for a few seconds."
@@ -1088,6 +1092,7 @@ GUI: {
 		BrockGymNotRebuilt: "It couldn't be renewed: you're in a battle, there isn't enough world around it or there's a chest in the way."
 		NoPokemonCenter: This world has no Pokémon Center. Create a new world or use the "Build it here" button.
 		PokemonCenterBuilt: The Pokémon Center was built where you were standing.
+		PokemonCenterRebuilt: The Pokémon Center was renewed. Go in and look out of the window.
 		NoCrackedFloor: "There is no closed cracked floor in this world. New worlds have it, or build Brock's Gym here again."
 		ChargeTurn: "(charging turn)"
 		SkyRiftOn: "Crack in the sky on: go to the surface and look up."
@@ -3224,8 +3229,6 @@ NPCs.ProfessorOak: {
 WorldGen.PokemonCenterPass: Building the Pokémon Center
 
 PokemonCenter: {
-	Sign: Pokémon Center. Nurse Joy heals your Pokémon for free! Around here wild Pokémon are always weak, a good place to start. The PC works only inside houses (door, light, table and chair) and here at the Center.
-	Announce: "The Pokémon Center is {0} tiles {1} of the spawn point. Look for the white building with the red roof, or the Poké Ball on the map."
 	MapName: Pokémon Center
 	PCNeedsHouse: A PC can only be set up inside a valid house (door, light, table and chair) or at the Pokémon Center.
 }
@@ -3234,19 +3237,54 @@ NPCs.NurseJoy: {
 	DisplayName: Nurse Joy
 
 	Dialogue: {
-		Greeting1: Welcome to the Pokémon Center, {0}! Shall I take your Pokémon for a while?
+		Greeting1: Hello, {0}! This is the Pokémon Center. Shall I take your Pokémon for a while?
 		Greeting2: Hello, {0}! Chansey and Blissey are ready to help. Would you like your Pokémon healed?
 		Greeting3: Your Pokémon look tired, {0}. A little rest here will fix them right up!
 		Greeting4: Good to see you, {0}! We restore your Pokémon to full health, free of charge.
 		HealButton: Heal my Pokémon
-		AboutButton: About the Center
-		BackButton: Back
 		About: "Here we heal Pokémon for free, and wild Pokémon around the Center and the spawn point stay weak. With your badges, your Pokémon obey you up to Lv. {0}: above that they may ignore orders. Every Gym badge raises that limit."
 		NoPokemon: You don't have any Pokémon yet! Talk to Professor Oak first.
 		InBattle: Finish your battle first, then come back!
 		AlreadyHealthy: Your Pokémon are already in perfect health!
 		Healing: Okay, I'll take your Pokémon for a few seconds...
 		Healed: Thank you for waiting! Your Pokémon are fighting fit. We hope to see you again!
+	}
+
+	// What she has to tell (docs/PLOT_TWIST.md). About is in Dialogue; Guests only shows with Pokémon in the PC, and Brock after beating him
+	Talks: {
+		About.Ask: "How does this place work?"
+		Window: {
+			Ask: "What about that window?"
+			Say: "That's Viridian. I mean, that's what's behind the Center. Through the front door we're here. Through the window, we're still there. And it's always the same night: the night the sky lit up."
+		}
+		Door: {
+			Ask: "Can you get out that way?"
+			Say: "I've tried. The glass doesn't even scratch, and the back door opens to dirt and roots. The chair leaning on it is because of Chansey, who keeps going to see if it got any better."
+		}
+		Wave: {
+			Ask: "Does anyone see you from the street?"
+			Say: "I waved until my arm got tired. Only one person has ever waved back: in a hood, across the street. And it wasn't at me. It was at the front door, and there was nobody there. You came the next day."
+		}
+		Clock: {
+			Ask: "Is that clock right?"
+			Say: "It stopped when the light flashed, and now and then it moves a little. Backwards. On Tuesday an appointment was over before it started. The Pokémon left feeling great."
+		}
+		Family: {
+			Ask: "Do you have family in Kanto?"
+			Say: "A cousin in every city, all with my name. We used to call each other every Sunday. The phone still rings on Sundays. It's only static, but I pick up and tell it about my whole week."
+		}
+		Guests: {
+			Ask: "Whose Pokémon are those?"
+			Say: "Yours! They're the ones you keep in the PC. I let them out for a while. There's nothing wrong with the ones in the ward: they just found out how good the beds are."
+		}
+		Brock: {
+			Ask: "Do you know Brock?"
+			Say: "He came every week with a Pokémon that had nothing wrong with it, and asked me to look again. Is he all right? Then tell him his next appointment is set. No date yet, but it's set."
+		}
+		Home: {
+			Ask: "And when you find the way back?"
+			Say: "I turn off the lights, lock the door and go home. But the sign stays on. There's always someone coming from far away with a Pokémon in their arms."
+		}
 	}
 }
 
@@ -3255,6 +3293,7 @@ NPCs.CenterChansey: {
 	Chat1: Chansey! ♪ (Chansey is carrying a tray of fresh eggs.)
 	Chat2: Chan-sey! (Chansey bows politely to {0}.)
 	Chat3: Chansey? (Chansey checks if your Pokémon are alright.)
+	Chat4: Chansey... (Chansey looks at the back door. The chair is still there.)
 }
 
 NPCs.CenterBlissey: {
@@ -3262,6 +3301,7 @@ NPCs.CenterBlissey: {
 	Chat1: Blissey! ♪ (Blissey hums while tidying the counter.)
 	Chat2: Bliss-ey! (Blissey gives {0} a warm smile.)
 	Chat3: Blissey... (Blissey looks proud of its work at the Center.)
+	Chat4: Bliss? (Blissey waves at the window. Nobody waves back. Almost never.)
 }
 
 // Short lines of the characters, in balloons (Content/GUI/Balloons/Talk.cs). Hail: when passing by; {0} is the player's name.
@@ -3411,7 +3451,7 @@ NPCs.Blue.Barks: {
 }
 
 NPCs.NurseJoy.Barks: {
-	Hail1: "Welcome to the Pokémon Center!"
+	Hail1: "Come on in! The Center is always open."
 	Hail2: "Are your Pokémon tired?"
 	Hail3: "Good to see you again, {0}!"
 }

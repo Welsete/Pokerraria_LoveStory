@@ -185,8 +185,19 @@ def sees():
     return x, 0.2
 
 
+def door():
+    """The curtain of light at the doors of the Pokémon Center: two glass bells, and air that goes by."""
+    t = time(1.25)
+    x = np.zeros_like(t)
+    for at, f, loud in ((0.0, 987.8, 1.0), (0.17, 1480.0, 0.8)):
+        for k, part, fade in ((1, 1.0, 0.42), (2.01, 0.34, 0.26), (2.76, 0.30, 0.18), (5.4, 0.12, 0.08)):
+            x += np.sin(2 * np.pi * f * k * np.maximum(0, t - at)) * pluck(t, at, 0.004, fade) * part * loud
+    x += sweep(noise(t, 91), [(0, 900), (0.35, 4200), (1.25, 1600)], 1.6) * pluck(t, 0.0, 0.16, 0.26) * 0.9
+    return x, 0.5
+
+
 SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
-              cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees)
+              cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees, center_door=door)
 
 if __name__ == '__main__':
     to = sys.argv[1] if len(sys.argv) > 1 else OUT

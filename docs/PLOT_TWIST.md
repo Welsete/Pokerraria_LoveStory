@@ -68,3 +68,19 @@ Terraria, com quem estava dentro. Isso qualquer um pode contar no jogo. O motivo
 
 O Brock nunca diz de quem é o nome nem lembra dos rostos: ele acha estranho, e só. O mural também não mostra o nome. O Xisto
 nunca diz o que acha do livro, e a Mica não sabe de nada: ela só quer lutar e ver o mar.
+
+## No Centro Pokémon
+
+É o Centro de Viridian, que caiu na mesma noite que o Ginásio de Pewter. Os textos estão em `Localization`:
+`NPCs.NurseJoy.Talks`. Quem aparece na rua é o `Walker`, em `Content/Depth/CenterDepth.cs`.
+
+| Onde | Leitura falsa (Aurora) | Leitura verdadeira (jogador do futuro) |
+|---|---|---|
+| As janelas de trás ainda dão para Viridian, sempre na noite em que o céu acendeu | O prédio ficou preso entre os mundos, como ela | Aquela é a noite da travessia dele, e ela nunca terminou de acontecer |
+| Alguém de capuz para do outro lado da rua, olha para a porta da frente e levanta a mão | É a Aurora, que já sabe quem vai chegar | É ele. Está naquela noite, e acena para quem ainda vai entrar por aquela porta, porque um dia foi ele quem entrou |
+| "Não tinha ninguém ali. Você chegou no dia seguinte" | Ela sabia que o jogador vinha | Ele acenou para si mesmo, e errou por um dia |
+| O relógio do salão parou na hora do clarão, e quando anda é para trás. Uma consulta terminou antes de começar | A luz mexe com as coisas | O que se abriu no céu atravessa o tempo, como no relógio do Xisto |
+| O telefone que toca aos domingos, só com chiado | As primas da Joy ainda ligam de Kanto | O mesmo |
+| "Sempre tem alguém chegando de longe com um Pokémon no colo" | A Joy falando do trabalho dela | Pode ser ele, na próxima vez em que precisar de ajuda (gancho para um capítulo mais à frente, sem compromisso) |
+
+A Joy não sabe de nada: ela conta o que viu e segue trabalhando. Ela nunca diz se era homem ou mulher, e nunca viu o rosto.

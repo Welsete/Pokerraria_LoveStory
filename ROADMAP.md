@@ -112,9 +112,10 @@ Pronta no `main`, falta publicar.
 - [x] História do Brock: ele estava em Kanto e de repente apareceu ali [roteirista-lovestory]
 - [x] Dois treinadores no Ginásio do Brock, antes dele: a Mica (nível 10 e 11) e o Xisto (10 e 11, mais duro de derrubar)
       [npcs-e-sprites + programador-batalha]
-- [ ] Centro Pokémon refeito no nível do ginásio [construtor-mundo]
-- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas e o ginásio inteiro
-      [qa-release]
+- [x] Centro Pokémon refeito no nível do ginásio: o Centro de Viridian que caiu do céu, com salão em 3D, janelas que
+      ainda dão para Kanto, os Pokémon do PC passeando lá dentro, cura nova e nove conversas da Joy [construtor-mundo]
+- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas, o ginásio inteiro
+      e o Centro novo [qa-release]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 

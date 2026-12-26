@@ -12,6 +12,9 @@ public abstract class CenterPokemon : ModNPC
 {
     private const float WalkSpeed = 0.7f;
 
+    // From the middle of the counter to where it doesn't get in the way, in tiles
+    private const int CounterReach = 10;
+
     /// <summary>
     ///     The name of its animation folder (Assets/Pokemon/Anim/&lt;name&gt;).
     /// </summary>
@@ -53,7 +56,12 @@ public abstract class CenterPokemon : ModNPC
             if (--WanderTimer <= 0f)
             {
                 WanderTimer = Main.rand.Next(180, 420);
-                TargetX = Main.rand.Next(inside.X + 2, inside.Right - 2) * 16f;
+                // Each keeps to its side of the counter: in front of it, it would hide Joy from whoever is talking to her
+                var joy = PokemonCenterSystem.JoySpot.X;
+                var (from, to) = PokemonCenterSystem.Frame.IsEmpty ? (inside.X + 2, inside.Right - 2)
+                    : NPC.Center.X < joy * 16f ? (inside.X + 2, joy - CounterReach)
+                    : (joy + CounterReach, inside.Right - 2);
+                TargetX = Main.rand.Next(from, to) * 16f;
                 NPC.netUpdate = true;
             }
 
@@ -105,7 +113,8 @@ public abstract class CenterPokemon : ModNPC
     public override bool CanChat() => true;
 
     public override string GetChat()
-        => Language.GetTextValue($"Mods.Pokerraria.NPCs.{Name}.Chat{Main.rand.Next(1, 4)}", Main.LocalPlayer.name);
+        // The last one is about the building that came from Kanto
+        => Language.GetTextValue($"Mods.Pokerraria.NPCs.{Name}.Chat{Main.rand.Next(1, PokemonCenterSystem.Frame.IsEmpty ? 4 : 5)}", Main.LocalPlayer.name);
 }
 
 public class CenterChansey : CenterPokemon

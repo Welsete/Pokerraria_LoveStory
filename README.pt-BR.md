@@ -123,7 +123,13 @@ Cada Líder de Ginásio aceita seu desafio depois de um chefe do Terraria e da i
 
 ### Centro Pokémon
 
-Todo mundo novo ganha um Centro Pokémon perto do spawn. A **Enfermeira Joy** cura sua equipe de graça, Chansey e Blissey andam por lá ajudando, e tem um **PC** para as suas caixas. Também dá para colocar PCs em qualquer casa válida. E toca até a música do Centro Pokémon.
+<div align="center">
+<img src=".github/assets/screens/center.png" width="900" alt="O Centro Pokémon de Viridian, que caiu no Terraria com um pedaço da rua: pelas janelas do salão ainda se vê a noite de Kanto">
+</div>
+
+Todo mundo novo ganha um Centro Pokémon perto do spawn. Ele também não é daqui: é o de Viridian, que caiu inteiro no Terraria, com um pedaço da rua e tudo. A porta da frente dá para o seu mundo. As janelas de trás, não.
+
+A **Enfermeira Joy** cura sua equipe de graça e tem o que contar, Chansey e Blissey ajudam, e tem **PCs** para as suas caixas. Os Pokémon que você guarda neles passeiam pelo salão, dormem na enfermaria e pulam junto com o coração que bate enquanto a sua equipe é curada. Também dá para colocar PCs em qualquer casa válida.
 
 ## 🐾 Pokémon que parecem vivos
 

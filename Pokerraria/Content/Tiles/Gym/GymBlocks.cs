@@ -12,7 +12,7 @@ namespace Pokerraria.Content.Tiles.Gym;
 ///     A picture made of blocks: each block and wall shows the piece of it for the place it's in, under the light of the
 ///     world.
 /// </summary>
-/// <param name="name">Its files, in <c>Assets/Gym</c>.</param>
+/// <param name="name">Its files, in <c>Assets</c>.</param>
 /// <param name="wide">How many tiles it has across...</param>
 /// <param name="tall">...and down.</param>
 /// <param name="cell">How many pixels of it each tile takes: 16, or 8 for one that's drawn twice as big.</param>
@@ -44,9 +44,9 @@ internal sealed class RockPicture(string name, int wide, int tall, int cell, Fun
     {
         if (_light != null)
             return;
-        _picture = ModContent.Request<Texture2D>("Pokerraria/Assets/Gym/" + name, AssetRequestMode.ImmediateLoad);
-        _glow = ModContent.Request<Texture2D>($"Pokerraria/Assets/Gym/{name}Glow", AssetRequestMode.ImmediateLoad);
-        var cells = ModContent.Request<Texture2D>($"Pokerraria/Assets/Gym/{name}Cells", AssetRequestMode.ImmediateLoad).Value;
+        _picture = ModContent.Request<Texture2D>("Pokerraria/Assets/" + name, AssetRequestMode.ImmediateLoad);
+        _glow = ModContent.Request<Texture2D>($"Pokerraria/Assets/{name}Glow", AssetRequestMode.ImmediateLoad);
+        var cells = ModContent.Request<Texture2D>($"Pokerraria/Assets/{name}Cells", AssetRequestMode.ImmediateLoad).Value;
         var pixels = new Color[wide * tall * 2];
         cells.GetData(pixels);
         var light = new Vector3[wide * tall];
@@ -127,11 +127,11 @@ internal static class GymPicture
     /// </summary>
     public const int Wide = 109, Tall = 62, InsideX = 2, InsideY = 10;
 
-    private static readonly RockPicture Hall = new("Frame", Wide, Tall, 16, () => BrockGymSystem.Frame, _ => GymDepth.Fires);
-    private static readonly RockPicture Dais = new("Dais", BrockGymSystem.DaisWide, BrockGymSystem.DaisTall, 8, () => BrockGymSystem.Dais, _ => GymDepth.Fires);
-    private static readonly RockPicture Caves = new("Depths", BrockDepths.Wide, BrockDepths.Tall, 8, () => BrockGymSystem.Depths, CaveDepth.LitAt);
+    private static readonly RockPicture Hall = new("Gym/Frame", Wide, Tall, 16, () => BrockGymSystem.Frame, _ => GymDepth.Fires);
+    private static readonly RockPicture Dais = new("Gym/Dais", BrockGymSystem.DaisWide, BrockGymSystem.DaisTall, 8, () => BrockGymSystem.Dais, _ => GymDepth.Fires);
+    private static readonly RockPicture Caves = new("Gym/Depths", BrockDepths.Wide, BrockDepths.Tall, 8, () => BrockGymSystem.Depths, CaveDepth.LitAt);
 
-    private static readonly RockPicture Jaw = new("Jaw", BrockDigSite.Wide, BrockDigSite.Tall, 8, () => BrockGymSystem.Jaw, _ => JawDepth.Day, 0.16f);
+    private static readonly RockPicture Jaw = new("Gym/Jaw", BrockDigSite.Wide, BrockDigSite.Tall, 8, () => BrockGymSystem.Jaw, _ => JawDepth.Day, 0.16f);
 
     /// <summary>
     ///     The colors its tiles have on the map: rock, cut stone, bone, trimmings, crystals and what's behind.

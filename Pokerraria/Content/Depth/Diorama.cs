@@ -24,13 +24,15 @@ internal struct Eye
     public float Tilt; // How much its head leans, in radians
     public Vector2 View; // How much of the world it sees at the distance Away, in the world's pixels
     public float Away;
+    public float Lift; // How far over the middle of what it sees it is. What's at a depth of 0 stays where it is
 
     /// <summary>
     ///     How far from Terraria's world the eye is. The smaller, the more depth is felt.
     /// </summary>
     public const float Usual = 900f;
 
-    public static Eye Straight(Vector2 middle, Vector2 view, float away = Usual) => new() { At = new Vector3(middle, -away), View = view, Away = away };
+    /// <param name="lift">How far over the middle it looks from: more of the floor is seen.</param>
+    public static Eye Straight(Vector2 middle, Vector2 view, float away = Usual, float lift = 0f) => new() { At = new Vector3(middle.X, middle.Y - lift, -away), View = view, Away = away, Lift = lift };
 
     public readonly void Matrices(out Matrix view, out Matrix projection)
     {
@@ -43,7 +45,8 @@ internal struct Eye
         // Seen from this side, a right-handed look along +Z has X going left: mirrored back here
         view = flip * Matrix.CreateScale(1f, 1f, -1f) * Matrix.CreateLookAt(new Vector3(At.X, -At.Y, -At.Z), new Vector3(to.X, -to.Y, -to.Z), up);
         const float near = 24f;
-        projection = Matrix.CreatePerspective(View.X * near / Away, View.Y * near / Away, near, 9000f);
+        var (half, low) = (View * 0.5f * near / Away, Lift * near / Away);
+        projection = Matrix.CreatePerspectiveOffCenter(-half.X, half.X, -half.Y - low, half.Y - low, near, 9000f);
     }
 
     /// <summary>
@@ -137,6 +140,7 @@ internal sealed class Diorama : IDisposable
     // Close by every pixel of a stone is seen; far away they melt together instead of sparkling
     private static readonly SamplerState Sharp = new() { Filter = TextureFilter.MinLinearMagPointMipLinear, AddressU = TextureAddressMode.Wrap, AddressV = TextureAddressMode.Wrap, MipMapLevelOfDetailBias = -1.1f };
     private static readonly DepthStencilState Look = new() { DepthBufferEnable = true, DepthBufferWriteEnable = false };
+    private static readonly RasterizerState Cut = new() { CullMode = CullMode.None, ScissorTestEnable = true };
 
     public RenderTarget2D Picture { get; private set; }
 
@@ -241,15 +245,31 @@ internal sealed class Diorama : IDisposable
         _device.SamplerStates[0] = Sharp;
     }
 
+    /// <summary>
+    ///     From now on only what's lower than this in the picture is drawn, until <see cref="Whole" />: what a floor shows of
+    ///     what's over it.
+    /// </summary>
+    public void Below(Eye eye, Vector3 at)
+    {
+        var top = (int)MathF.Ceiling((eye.See(at).Y * 0.5f + 0.5f) * Picture.Height);
+        top = Math.Clamp(top, 0, Picture.Height - 1);
+        _device.ScissorRectangle = new Rectangle(0, top, Picture.Width, Picture.Height - top);
+        _device.RasterizerState = Cut;
+    }
+
+    public void Whole() => _device.RasterizerState = RasterizerState.CullNone;
+
     public void Draw(Baked baked, Color tint) => Draw(baked, tint, Matrix.Identity);
 
-    public void Draw(Baked baked, Color tint, Matrix place)
+    /// <param name="solid">Less than 1 for something polished, that lets what's under it be seen.</param>
+    public void Draw(Baked baked, Color tint, Matrix place, float solid = 1f)
     {
-        _device.BlendState = BlendState.Opaque;
+        _device.BlendState = solid < 1f ? BlendState.AlphaBlend : BlendState.Opaque;
         _device.DepthStencilState = DepthStencilState.Default;
         _device.SamplerStates[0] = Sharp;
         _device.SetVertexBuffer(baked.Corners);
         _solid.World = place;
+        _solid.Alpha = solid;
         _solid.DiffuseColor = tint.ToVector3();
         for (var k = 0; k < Model.Kinds; k++)
         {
@@ -263,6 +283,7 @@ internal sealed class Diorama : IDisposable
 
         _solid.World = Matrix.Identity;
         _solid.DiffuseColor = Vector3.One;
+        _solid.Alpha = 1f;
         _device.SetVertexBuffer(null);
     }
 
@@ -360,6 +381,35 @@ internal sealed class Diorama : IDisposable
         _card[2] = new VertexPositionColorTexture(c, bottom, Vector2.Zero);
         _card[3] = new VertexPositionColorTexture(d, bottom, Vector2.Zero);
         Card(_stones[(int)Stone.Plain], true);
+    }
+
+    /// <summary>
+    ///     A long piece of light with a picture on it that repeats itself along the way, like a curtain of the aurora.
+    /// </summary>
+    /// <param name="edges">From one end to the other: its top, its bottom, how much of the picture goes by and its color.</param>
+    /// <param name="v0">Which part of the picture's height it shows, from here...</param>
+    /// <param name="v1">...to here. In whole pictures.</param>
+    public void Ribbon(Texture2D picture, ReadOnlySpan<(Vector3 Top, Vector3 Bottom, float U, Color Tint)> edges, float v0, float v1)
+    {
+        if (edges.Length < 2)
+            return;
+        if (_loose.Length < edges.Length * 2)
+            _loose = new VertexPositionColorTexture[edges.Length * 3];
+        for (var i = 0; i < edges.Length; i++)
+        {
+            var (top, bottom, u, tint) = edges[i];
+            _loose[i * 2] = new VertexPositionColorTexture(top, tint, new Vector2(u, v0));
+            _loose[i * 2 + 1] = new VertexPositionColorTexture(bottom, tint, new Vector2(u, v1));
+        }
+
+        _device.SamplerStates[0] = SamplerState.PointWrap;
+        _device.BlendState = BlendState.Additive;
+        _device.DepthStencilState = Look;
+        _solid.Texture = picture;
+        _solid.FogEnabled = false;
+        _solid.CurrentTechnique.Passes[0].Apply();
+        _device.DrawUserPrimitives(PrimitiveType.TriangleStrip, _loose, 0, edges.Length * 2 - 2);
+        _solid.FogEnabled = true;
     }
 
     /// <summary>

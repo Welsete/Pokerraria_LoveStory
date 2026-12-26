@@ -139,6 +139,22 @@ internal sealed class Model
         }
     }
 
+    /// <summary>
+    ///     Something round and flat that looks at the eye, with a round part of a picture on it.
+    /// </summary>
+    /// <param name="middle">The middle of that part, in whole pictures, and how far it goes.</param>
+    public void Face(Vector3 at, float radius, int sides, Stone stone, Color tint, Vector2 middle, float reach, float glow = 0f)
+    {
+        var first = Corners.Count;
+        Corners.Add(new Corner { At = at, Out = -Vector3.UnitZ, Uv = middle, Tint = tint, Glow = glow });
+        for (var i = 0; i < sides; i++)
+        {
+            var (sin, cos) = MathF.SinCos(MathHelper.TwoPi * i / sides);
+            Corners.Add(new Corner { At = at + new Vector3(cos * radius, sin * radius, 0f), Out = -Vector3.UnitZ, Uv = middle + new Vector2(cos, sin) * reach, Tint = tint, Glow = glow });
+            Faces[(int)stone].AddRange([first, first + 1 + i, first + 1 + (i + 1) % sides]);
+        }
+    }
+
     public void Tri(Vector3 a, Vector3 b, Vector3 c, Stone stone, Color tint, Vector3? face = null, float glow = 0f)
     {
         var normal = face ?? Vector3.Normalize(Vector3.Cross(c - a, b - a));
@@ -199,7 +215,7 @@ internal sealed class Model
     /// <summary>
     ///     A rough boulder with flat facets. It's another one with each <paramref name="seed" />.
     /// </summary>
-    public void Boulder(Vector3 at, Vector3 size, int seed, Stone stone, Color tint, Matrix? turn = null, float rough = 0.34f)
+    public void Boulder(Vector3 at, Vector3 size, int seed, Stone stone, Color tint, Matrix? turn = null, float rough = 0.34f, float glow = 0f)
     {
         Span<Vector3> corners = stackalloc Vector3[BallCorners.Length];
         for (var i = 0; i < corners.Length; i++)
@@ -215,7 +231,7 @@ internal sealed class Model
             face = face.LengthSquared() > 1e-6f ? Vector3.Normalize(face) : -Vector3.UnitY;
             if (Vector3.Dot(face, (a + b + c) / 3f - at) < 0f)
                 face = -face;
-            Tri(a, b, c, stone, tint, face);
+            Tri(a, b, c, stone, tint, face, glow);
         }
     }
 

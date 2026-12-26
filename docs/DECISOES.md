@@ -191,6 +191,19 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto).
 - O motivo de tudo isso ter acontecido está em `PLOT_TWIST.md`, como proposta.
 
+### O Centro Pokémon de Viridian (2026-12-26)
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- É o Centro Pokémon de Viridian, que caiu na mesma noite que o Ginásio de Pewter. Veio inteiro, com um pedaço da rua de cada lado e o chão de Kanto preso embaixo (canos, raízes, fios). Onde os dois mundos se encostam corre uma luz de aurora.
+- As portas da frente dão para o Terraria, e são cortinas de luz. As janelas de trás continuam em Viridian, sempre na mesma noite: a noite em que o céu acendeu. O relógio do salão parou nela.
+- Os Pokémon que o jogador guarda no PC passeiam pelo salão: no tapete, no sofá, nas camas da enfermaria, andando. Quando ele volta depois de um tempo, são outros. Com o PC vazio aparecem alguns clientes de sempre.
+- Na cura as luzes baixam e o coração atrás do balcão bate: cada batida acende o salão inteiro e todo mundo pula.
+- A Joy tem nove assuntos, e um puxa o outro: como funciona, a janela, a porta dos fundos, quem acena da rua, o relógio, a família, os Pokémon do PC (só com Pokémon guardado), o Brock (só depois de vencer ele) e a volta para casa.
+- De vez em quando, uma vez a cada 6 a 14 minutos lá dentro, alguém de capuz para do outro lado da rua. O botão "Eco na rua do Centro" do F8 chama na hora.
+- O prédio tem um andar só, no lugar dos dois de antes, e ocupa a mesma largura (96 blocos). Os mundos que já existem ficam com o antigo até alguém apertar "Reformar o Centro" no F8.
+- A marca do lugar é um coração com uma linha de batimento, desenho nosso. A música do Centro continua a mesma.
+
 ## Em aberto
 
 - O que trouxe o Ginásio de Pewter para cá? Proposta do Claude na última linha da tabela de `PLOT_TWIST.md` (não ler sem querer spoiler).

@@ -489,8 +489,8 @@ Configs: {
 		}
 
 		GymScenery: {
-			Label: Cenário 3D do Ginásio
-			Tooltip: Se o salão do Brock mostra a arena da montanha em profundidade no lugar das paredes. Só você vê, e o mundo não muda
+			Label: Cenário 3D
+			Tooltip: Se o Ginásio do Brock e o Centro Pokémon mostram um cenário com profundidade no lugar das paredes. Só você vê, e o mundo não muda
 		}
 
 		GymScenes: {
@@ -800,9 +800,9 @@ GUI: {
 			golpe golpes move moves ataque ataques attack
 			ensinar aprender learn teach
 			iv ivs genes status perfeito perfect
-			centro center pokecenter enfermeira nurse
+			centro center pokecenter enfermeira nurse joy hospital
 			ceu sky rachadura rift aurora
-			eco vulto fantasma echo
+			eco vulto fantasma echo capuz encapuzado
 			obedecer obedece obey obediencia desobedecer
 			'''
 		NothingFound: "Nada com esse nome"
@@ -939,6 +939,7 @@ GUI: {
 		ToggleSkyRift: "Rachadura no céu"
 		EchoWatches: "Eco que observa"
 		EchoHides: "Eco que esconde a página"
+		EchoAcross: "Eco na rua do Centro"
 		CallOak: "Chamar o Professor Carvalho"
 		ToggleTime: "Noite"
 		ToggleRain: "Chuva"
@@ -946,6 +947,7 @@ GUI: {
 		CallLegend: "Lendário"
 		CallTornado: "Tornado ao longe"
 		TeleportPokemonCenter: "Ir ao Centro Pokémon"
+		RebuildPokemonCenter: "Reformar o Centro"
 		BuildPokemonCenter: "Construir aqui"
 		KillHostiles: "Matar monstros"
 		RevealMap: "Revelar o mapa"
@@ -1065,6 +1067,7 @@ GUI: {
 			ToggleSkyRift: "Abre a rachadura agora, só até o fim da noite. Sozinha ela só aparece no mundo onde a página foi lida."
 			EchoWatches: "Alguém aparece ao longe, olhando para você."
 			EchoHides: "Alguém aparece perto e guarda uma página."
+			EchoAcross: "Quem às vezes para do outro lado da rua, visto pelas janelas do Centro Pokémon. Entre no Centro antes de clicar."
 			CallOak: "Ele vem e conta a história de novo."
 			ToggleTime: "Troca entre o dia e a noite."
 			ToggleRain: "Começa ou para a chuva do mundo."
@@ -1072,6 +1075,7 @@ GUI: {
 			CallLegend: "Um lendário passa pelo céu."
 			CallTornado: "Um tornado se forma lá no horizonte."
 			TeleportPokemonCenter: "Leva você para dentro do Centro Pokémon."
+			RebuildPokemonCenter: "Troca o Centro deste mundo pelo novo, no mesmo lugar. O que você deixou dentro do prédio antigo se perde!"
 			BuildPokemonCenter: "Constrói o Centro Pokémon onde você está. Troca os blocos do lugar!"
 			KillHostiles: "Mata os monstros do Terraria que estão por perto."
 			RevealMap: "Mostra o mapa inteiro. Pode travar por alguns segundos."
@@ -1099,6 +1103,7 @@ GUI: {
 		BrockGymNotRebuilt: "Não deu para reformar: você está numa luta, falta mundo em volta ou tem um baú no caminho."
 		NoPokemonCenter: Este mundo não tem Centro Pokémon. Crie um mundo novo ou use o botão "Construir aqui".
 		PokemonCenterBuilt: O Centro Pokémon foi construído onde você estava.
+		PokemonCenterRebuilt: O Centro Pokémon foi reformado. Entre e olhe pela janela.
 		NoCrackedFloor: "Não há chão rachado fechado neste mundo. Ele existe em mundos novos, ou depois de construir o Ginásio do Brock de novo."
 		ChargeTurn: "(turno de carga)"
 		SkyRiftOn: "Rachadura no céu ligada: saia para a superfície e olhe para cima."
@@ -3235,8 +3240,6 @@ NPCs.ProfessorOak: {
 WorldGen.PokemonCenterPass: Construindo o Centro Pokémon
 
 PokemonCenter: {
-	Sign: Centro Pokémon. A Enfermeira Joy cura seus Pokémon de graça! Por aqui os Pokémon selvagens são sempre fracos, um bom lugar para começar. O PC só funciona dentro de casas (porta, luz, mesa e cadeira) e aqui no Centro.
-	Announce: "O Centro Pokémon fica a {0} blocos a {1} do ponto de nascimento. Procure o prédio branco de telhado vermelho, ou a Poké Bola no mapa."
 	MapName: Centro Pokémon
 	PCNeedsHouse: O PC só pode ser colocado dentro de uma casa válida (porta, luz, mesa e cadeira) ou no Centro Pokémon.
 }
@@ -3245,19 +3248,54 @@ NPCs.NurseJoy: {
 	DisplayName: Enfermeira Joy
 
 	Dialogue: {
-		Greeting1: Bem-vindo ao Centro Pokémon, {0}! Posso cuidar dos seus Pokémon um pouquinho?
+		Greeting1: Olá, {0}! Este é o Centro Pokémon. Posso cuidar dos seus Pokémon um pouquinho?
 		Greeting2: Olá, {0}! A Chansey e a Blissey estão prontas para ajudar. Quer que eu cure seus Pokémon?
 		Greeting3: Seus Pokémon parecem cansados, {0}. Um descanso aqui e eles ficam novinhos!
 		Greeting4: Que bom te ver, {0}! Aqui seus Pokémon recuperam toda a energia, sem custo nenhum.
 		HealButton: Curar meus Pokémon
-		AboutButton: Sobre o Centro
-		BackButton: Voltar
 		About: "Aqui curamos Pokémon de graça, e os Pokémon selvagens perto do Centro e do ponto de nascimento continuam fracos. Com as suas insígnias, seus Pokémon obedecem até o Nv. {0}: acima disso eles podem ignorar suas ordens. Cada insígnia de ginásio aumenta esse limite."
 		NoPokemon: Você ainda não tem Pokémon! Fale primeiro com o Professor Carvalho.
 		InBattle: Termine a sua batalha primeiro e depois volte aqui!
 		AlreadyHealthy: Seus Pokémon já estão com a saúde perfeita!
 		Healing: Certo, vou cuidar dos seus Pokémon por alguns segundos...
 		Healed: Obrigada por esperar! Seus Pokémon estão totalmente recuperados. Volte sempre!
+	}
+
+	// O que ela conta (docs/PLOT_TWIST.md). About fica em Dialogue; Guests só aparece com Pokémon no PC, e Brock depois de vencer ele
+	Talks: {
+		About.Ask: "Como funciona aqui?"
+		Window: {
+			Ask: "E essa janela?"
+			Say: "É Viridian. Quer dizer, é o que tem atrás do Centro. Pela porta da frente a gente está aqui. Pela janela, a gente ainda está lá. E é sempre a mesma noite: a noite em que o céu acendeu."
+		}
+		Door: {
+			Ask: "Dá para sair por lá?"
+			Say: "Já tentei. O vidro nem risca, e a porta dos fundos abre para terra e raiz. A cadeira encostada nela é por causa da Chansey, que insiste em ir ver se melhorou."
+		}
+		Wave: {
+			Ask: "Alguém vê vocês da rua?"
+			Say: "Eu acenei até cansar o braço. Só uma pessoa já acenou de volta: de capuz, do outro lado da rua. E não foi para mim. Foi para a porta de entrada, e não tinha ninguém ali. Você chegou no dia seguinte."
+		}
+		Clock: {
+			Ask: "Esse relógio está certo?"
+			Say: "Parou na hora do clarão, e de vez em quando anda um pouco. Para trás. Na terça uma consulta terminou antes de começar. O Pokémon saiu ótimo."
+		}
+		Family: {
+			Ask: "Você tem família em Kanto?"
+			Say: "Uma prima em cada cidade, todas com o meu nome. Todo domingo a gente se ligava. O telefone ainda toca aos domingos. É só chiado, mas eu atendo e conto a semana inteira."
+		}
+		Guests: {
+			Ask: "De quem são esses Pokémon?"
+			Say: "Seus! São os que você guarda no PC. Eu deixo eles saírem um pouco. Os da enfermaria não têm nada: é que descobriram que a cama é boa."
+		}
+		Brock: {
+			Ask: "Você conhece o Brock?"
+			Say: "Ele vinha toda semana com um Pokémon que não tinha nada, e pedia para eu olhar de novo. Está tudo bem com ele? Então avise que a próxima consulta já está marcada. Sem data, mas está marcada."
+		}
+		Home: {
+			Ask: "E quando acharem o caminho de volta?"
+			Say: "Eu apago a luz, fecho a porta e vou para casa. Mas o letreiro fica aceso. Sempre tem alguém chegando de longe com um Pokémon no colo."
+		}
 	}
 }
 
@@ -3266,6 +3304,7 @@ NPCs.CenterChansey: {
 	Chat1: Chansey! ♪ (A Chansey está carregando uma bandeja de ovos.)
 	Chat2: Chan-sey! (A Chansey faz uma reverência educada para {0}.)
 	Chat3: Chansey? (A Chansey confere se seus Pokémon estão bem.)
+	Chat4: Chansey... (A Chansey olha para a porta dos fundos. A cadeira continua lá.)
 }
 
 NPCs.CenterBlissey: {
@@ -3273,6 +3312,7 @@ NPCs.CenterBlissey: {
 	Chat1: Blissey! ♪ (A Blissey cantarola enquanto arruma o balcão.)
 	Chat2: Bliss-ey! (A Blissey dá um sorriso caloroso para {0}.)
 	Chat3: Blissey... (A Blissey parece orgulhosa do trabalho no Centro.)
+	Chat4: Bliss? (A Blissey acena para a janela. Ninguém acena de volta. Quase nunca.)
 }
 
 // Falas curtas dos personagens, em balões (Content/GUI/Balloons/Talk.cs). Hail: ao passar por perto; {0} é o nome do jogador.
@@ -3422,7 +3462,7 @@ NPCs.Blue.Barks: {
 }
 
 NPCs.NurseJoy.Barks: {
-	Hail1: "Bem-vindo ao Centro Pokémon!"
+	Hail1: "Pode entrar! O Centro está sempre aberto."
 	Hail2: "Seus Pokémon parecem cansados?"
 	Hail3: "Que bom ver você de novo, {0}!"
 }

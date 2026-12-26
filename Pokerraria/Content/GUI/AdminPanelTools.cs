@@ -1,6 +1,7 @@
 using Pokerraria.Content.Cinema;
 using Pokerraria.Content.Commands;
 using Pokerraria.Content.Configs;
+using Pokerraria.Content.Depth;
 using Pokerraria.Content.Effects;
 using Pokerraria.Content.Items;
 using Pokerraria.Content.Items.PokeBalls;
@@ -170,6 +171,7 @@ public sealed partial class AdminPanelUI
                 new("ToggleSkyRift", ToggleSkyRift) { On = () => SkyRift.Forced },
                 new("EchoWatches", () => Echoes.ShowNow(false)),
                 new("EchoHides", () => Echoes.ShowNow(true)),
+                new("EchoAcross", CenterDepth.CallWalker),
                 new("CallOak", CallProfessorOak)
             ])
         ]),
@@ -185,6 +187,7 @@ public sealed partial class AdminPanelUI
             ]),
             new("SectionCenter", [
                 new("TeleportPokemonCenter", TeleportToPokemonCenter),
+                new("RebuildPokemonCenter", RebuildPokemonCenter),
                 new("BuildPokemonCenter", BuildPokemonCenterHere)
             ]),
             new("SectionAround", [
@@ -934,6 +937,29 @@ public sealed partial class AdminPanelUI
         if (Main.netMode == NetmodeID.MultiplayerClient)
             NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
                 TeleportationStyleID.RodOfDiscord);
+    }
+
+    /// <summary>
+    ///     Builds the Center again where it is: worlds made until 0.6.1 get the one that came from Viridian. Singleplayer
+    ///     only, like the others.
+    /// </summary>
+    private static void RebuildPokemonCenter()
+    {
+        if (Main.netMode != NetmodeID.SinglePlayer)
+        {
+            Main.NewText(Text("SingleplayerOnly"), TerramonCommand.ChatColorRed);
+            return;
+        }
+
+        if (!PokemonCenterSystem.Exists)
+        {
+            Main.NewText(Text("NoPokemonCenter"), TerramonCommand.ChatColorRed);
+            return;
+        }
+
+        PokemonCenterBuilder.Renew();
+        TeleportToPokemonCenter();
+        Say("PokemonCenterRebuilt");
     }
 
     /// <summary>

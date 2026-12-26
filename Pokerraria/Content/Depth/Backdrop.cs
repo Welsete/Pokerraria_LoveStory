@@ -11,10 +11,17 @@ namespace Pokerraria.Content.Depth;
 ///     Puts a piece of 3D scenery behind Terraria's blocks, in a place of the world: it's painted before each frame and shown
 ///     over the walls of that place.
 /// </summary>
-internal sealed class Backdrop : IDisposable
+internal sealed class Backdrop(Diorama diorama, float lift = 0f) : IDisposable
 {
-    private readonly Diorama _diorama = new(Main.instance.GraphicsDevice, Picture("Gym/Stone")) { Haze = new Color(17, 14, 32), HazeFrom = 260f, HazeTo = 1500f };
+    private readonly Diorama _diorama = diorama;
     private Vector2 _middle; // Where the middle of the picture is in the world
+
+    /// <summary>
+    ///     For what's under the mountain, made of its stones.
+    /// </summary>
+    public Backdrop() : this(new Diorama(Main.instance.GraphicsDevice, Picture("Gym/Stone")) { Haze = new Color(17, 14, 32), HazeFrom = 260f, HazeTo = 1500f })
+    {
+    }
 
     /// <summary>
     ///     A picture of the mod's, ready to be used.
@@ -48,7 +55,7 @@ internal sealed class Backdrop : IDisposable
         const int pixel = Diorama.Pixel;
         _middle = new Vector2(MathF.Round(middle.X / pixel), MathF.Round(middle.Y / pixel)) * pixel;
         int w = Fit(seen.X / pixel, _diorama.Picture?.Width ?? 0), h = Fit(seen.Y / pixel, _diorama.Picture?.Height ?? 0);
-        var eye = Eye.Straight(_middle - origin, new Vector2(w, h) * pixel);
+        var eye = Eye.Straight(_middle - origin, new Vector2(w, h) * pixel, Eye.Usual, lift);
         _diorama.Begin(eye, w, h);
         paint(_diorama, eye);
         Main.instance.GraphicsDevice.SetRenderTarget(null);

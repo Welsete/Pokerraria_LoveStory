@@ -41,6 +41,7 @@ public static class TerramonSoundID
 
     // A trainer in a Gym sees someone to battle
     public static readonly SoundStyle TrainerSees = new("Pokerraria/Sounds/trainer_sees") { Volume = 0.6f };
+    public static readonly SoundStyle CenterDoor = new("Pokerraria/Sounds/center_door") { Volume = 0.45f };
 
     public static readonly SoundStyle BattleDecide = new("Pokerraria/Sounds/battle_decide") { Volume = 0.3f };
     public static readonly SoundStyle BattleCancel = new("Pokerraria/Sounds/battle_cancel") { Volume = 0.3f };

@@ -36,6 +36,11 @@ public class HealingMachine : ModSystem
     /// </summary>
     public static bool Busy => _joy >= 0;
 
+    /// <summary>
+    ///     How bright the balls on it are right now, 0 to 1.
+    /// </summary>
+    internal static float Shine => Busy && _age >= GlowStart && _age < GlowStart + GlowTime ? Glow(_age - GlowStart) : 0f;
+
     private static int GlowStart => FirstBallTime + (Balls.Count - 1) * BallInterval + PopTime + 14;
     private static int EndTime => GlowStart + GlowTime + HoldTime + FadeTime;
 
@@ -126,7 +131,10 @@ public class HealingMachine : ModSystem
         var x = joy.Bottom.X + 64f;
         var column = (int)(x / 16f);
         var row = (int)(joy.Bottom.Y / 16f) - 1;
-        var surface = joy.Bottom.Y - 32f;
+        // The new Center has its counter in a picture (see NurseJoy)
+        var surface = joy.Bottom.Y - (WorldGeneration.PokemonCenterSystem.Frame.IsEmpty ? 32f : 28f);
+        if (!WorldGeneration.PokemonCenterSystem.Frame.IsEmpty)
+            return new Vector2(x, surface);
         for (var y = row; y > row - 4 && WorldGen.InWorld(column, y); y--)
         {
             var tile = Main.tile[column, y];
@@ -154,9 +162,6 @@ public class HealingMachine : ModSystem
 
     // Where a ball sits, from the machine's bottom middle: three slots in the back row, three in the front
     private static Vector2 Slot(int index) => new(-24f + index % 3 * 16f, index < 3 ? -28f : -18f);
-
-    // The machine is drawn this much bigger than its design, with every edge on the 2-pixel grid tiles use
-    private const float Scale = 1.5f;
 
     private static float Snap(float value) => 2f * MathF.Round(value / 2f);
 
@@ -246,46 +251,13 @@ public class HealingMachine : ModSystem
         spriteBatch.End();
     }
 
-    // The machine, drawn in 2-pixel blocks like the tiles: a white body with two rows of ball slots, a pink stripe and
-    // a dark base, and a small monitor on the right that lights up green while it heals
+    // The machine and, next to it in its picture, what lights up on it (tools/center/draw_counter.py)
     private static void DrawMachine(SpriteBatch spriteBatch, Vector2 bottom, Color shade, float glow)
     {
-        var pixel = TextureAssets.MagicPixel.Value;
-        var outline = new Color(58, 62, 74).MultiplyRGB(shade);
-        void Box(float x, float y, float w, float h, Color color)
-        {
-            int left = (int)Snap(x * Scale), top = (int)Snap(y * Scale);
-            spriteBatch.Draw(pixel, new Rectangle((int)bottom.X + left, (int)bottom.Y + top,
-                Math.Max(2, (int)Snap((x + w) * Scale) - left), Math.Max(2, (int)Snap((y + h) * Scale) - top)), color);
-        }
-
-        // Monitor on its stand
-        Box(13, -40, 16, 14, outline);
-        var screen = Color.Lerp(new Color(40, 70, 80), new Color(120, 255, 170), glow);
-        Box(15, -38, 12, 10, screen.MultiplyRGB(Color.Lerp(shade, Color.White, glow)));
-        Box(17, -34, 2, 2, new Color(255, 140, 180).MultiplyRGB(shade)); // a little heart on the screen
-        Box(19, -34, 2, 2, new Color(255, 140, 180).MultiplyRGB(shade));
-        Box(18, -32, 2, 2, new Color(255, 140, 180).MultiplyRGB(shade));
-        Box(20, -26, 2, 4, outline);
-
-        // Body
-        Box(-26, -22, 52, 22, outline);
-        Box(-24, -20, 48, 18, new Color(236, 238, 244).MultiplyRGB(shade));
-        Box(-24, -20, 48, 2, new Color(255, 255, 255).MultiplyRGB(shade));
-        Box(-24, -8, 48, 3, new Color(232, 90, 140).MultiplyRGB(shade));
-        Box(-26, -2, 52, 2, new Color(40, 42, 52).MultiplyRGB(shade));
-
-        // Slots, darker where a ball isn't sitting
-        var hole = new Color(110, 116, 130).MultiplyRGB(shade);
-        for (var i = 0; i < 6; i++)
-        {
-            var slot = Slot(i);
-            Box(slot.X / Scale - 5, slot.Y / Scale - 1, 10, 3, hole);
-        }
-
-        // A green light on the front that blinks while it heals
-        Box(16, -16, 4, 4, outline);
-        Box(17, -15, 2, 2, (glow > 0.5f ? new Color(120, 255, 140) : new Color(60, 120, 70)).MultiplyRGB(shade));
+        var picture = ModContent.Request<Texture2D>("Pokerraria/Assets/Center/Machine").Value;
+        var foot = new Vector2(21f, 34f);
+        spriteBatch.Draw(picture, bottom, new Rectangle(0, 0, 40, 34), shade, 0f, foot, 2f, SpriteEffects.None, 0f);
+        spriteBatch.Draw(picture, bottom, new Rectangle(40, 0, 40, 34), Color.White with { A = 0 } * (0.22f + 0.78f * glow), 0f, foot, 2f, SpriteEffects.None, 0f);
     }
 
     private static Texture2D BallTexture(BallID ball)

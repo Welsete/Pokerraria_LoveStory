@@ -1,4 +1,7 @@
+using System.Text;
 using Pokerraria.Content.NPCs.Town;
+using Pokerraria.Content.Tiles.Center;
+using Pokerraria.Content.Tiles.Interactive;
 using Terraria.DataStructures;
 using Terraria.IO;
 using Terraria.Localization;
@@ -10,10 +13,10 @@ using Terraria.WorldBuilding;
 namespace Pokerraria.Content.WorldGeneration;
 
 /// <summary>
-///     The Pokémon Center next to spawn, built from a Blueprint Builder design: two floors under a red roof with a giant
-///     Poké Ball, Nurse Joy healing Pokémon for free at the counter downstairs, Chansey and Blissey helping out, and a
-///     room of PCs upstairs. Its surroundings are a safe zone where wild Pokémon stay weak (see
-///     <see cref="Core.Systems.WildPokemonLevels" />).
+///     The Pokémon Center next to spawn: Viridian's, that fell into this world in one piece, with some of its street and the
+///     ground under it (see <c>docs/PLOT_TWIST.md</c>). Nurse Joy heals Pokémon for free at the counter, with Chansey and
+///     Blissey helping out, and there's a room of PCs. Its surroundings are a safe zone where wild Pokémon stay weak (see
+///     <see cref="Core.Systems.WildPokemonLevels" />). Worlds made until 0.6.1 have an older building, with two floors.
 /// </summary>
 public class PokemonCenterSystem : ModSystem
 {
@@ -26,6 +29,12 @@ public class PokemonCenterSystem : ModSystem
     ///     Where Nurse Joy stands: the floor tile under her feet.
     /// </summary>
     public static Point JoySpot { get; internal set; }
+
+    /// <summary>
+    ///     The tiles its picture is on (see <see cref="Tiles.Center.CenterPicture" />), or <see cref="Rectangle.Empty" /> if
+    ///     this world has none, or the old building.
+    /// </summary>
+    public static Rectangle Frame { get; internal set; }
 
     public static bool Exists => Interior != Rectangle.Empty;
 
@@ -50,7 +59,7 @@ public class PokemonCenterSystem : ModSystem
 
     public override void ClearWorld()
     {
-        Interior = Rectangle.Empty;
+        Interior = Frame = Rectangle.Empty;
         JoySpot = Point.Zero;
     }
 
@@ -59,6 +68,8 @@ public class PokemonCenterSystem : ModSystem
         if (!Exists)
             return;
         tag["pokemonCenter"] = new[] { Interior.X, Interior.Y, Interior.Width, Interior.Height, JoySpot.X, JoySpot.Y };
+        if (!Frame.IsEmpty)
+            tag["pokemonCenterFrame"] = new[] { Frame.X, Frame.Y, Frame.Width, Frame.Height };
     }
 
     public override void LoadWorldData(TagCompound tag)
@@ -68,6 +79,9 @@ public class PokemonCenterSystem : ModSystem
             Interior = new Rectangle(data[0], data[1], data[2], data[3]);
             JoySpot = new Point(data[4], data[5]);
         }
+
+        if (tag.TryGet<int[]>("pokemonCenterFrame", out var frame) && frame.Length >= 4)
+            Frame = new Rectangle(frame[0], frame[1], frame[2], frame[3]);
     }
 
     public override void NetSend(BinaryWriter writer)
@@ -78,12 +92,17 @@ public class PokemonCenterSystem : ModSystem
         writer.Write(Interior.Height);
         writer.Write(JoySpot.X);
         writer.Write(JoySpot.Y);
+        writer.Write(Frame.X);
+        writer.Write(Frame.Y);
+        writer.Write(Frame.Width);
+        writer.Write(Frame.Height);
     }
 
     public override void NetReceive(BinaryReader reader)
     {
         Interior = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
         JoySpot = new Point(reader.ReadInt32(), reader.ReadInt32());
+        Frame = new Rectangle(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32());
     }
 
     /// <summary>
@@ -207,18 +226,76 @@ public class PokemonCenterPass(string name, float loadWeight) : GenPass(name, lo
     }
 }
 
+/// <summary>
+///     Builds it. The design is <c>Assets/Structures/PokemonCenter.txt</c>, one letter for each tile, made with the picture on
+///     its blocks by <c>tools/center/draw_front.py</c>.
+/// </summary>
 public static class PokemonCenterBuilder
 {
-    private const string Path = "Assets/Structures/PokemonCenter.json";
+    /// <summary>
+    ///     Its size with the street and the ground that came along, the row people walk on, and where its outer walls are.
+    /// </summary>
+    public const int Width = 96, Tall = 55, FloorRow = 43, Left = 14, Right = 82;
 
-    public const int Width = 96;
-    public const int Height = 52; // The whole design, from the Poké Ball on the roof down to the grass
+    /// <summary>
+    ///     How much of it is over the ground, the ground's row included.
+    /// </summary>
+    public const int Height = FloorRow + 1;
 
-    // Rows and columns in the design (tools/structures/pokemon_center.py)
-    private const int GroundRow = 51; // The grass outside, level with the ground around it
-    private const int FloorRow = 50;  // First floor
-    private const int JoyColumn = 47; // The gap in the counter
-    private static readonly Rectangle Inside = new(15, 29, 66, 21); // Both floors, between the outer walls
+    // The rows of the vault are part of the inside too
+    private static readonly Rectangle Inside = new(Left + 2, 11, Right - Left - 4, FloorRow - 11);
+
+    private static string[] _plan;
+
+    private static string[] Plan => _plan ??= Encoding.UTF8.GetString(Pokerraria.Instance.GetFileBytes("Assets/Structures/PokemonCenter.txt")).Split('\n').Select(row => row.TrimEnd('\r')).Where(row => row.Length > 0).ToArray();
+
+    private static char At(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Tall ? Plan[y][x] : ' ';
+
+    private static bool IsHollow(int x, int y) => At(x, y) is '.' or 'P' or 'J';
+
+    // Whether the hall is seen in it: what's hollow, and the blocks around it, which aren't as square as they look
+    private static bool Shows(int x, int y)
+    {
+        if (IsHollow(x, y) || At(x, y) != '#' || y >= FloorRow)
+            return IsHollow(x, y);
+        for (var dx = -1; dx <= 1; dx++)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                if (IsHollow(x + dx, y + dy))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    ///     The pieces of it with the hall behind, in tiles from its corner.
+    /// </summary>
+    internal static Rectangle[] Hollow()
+    {
+        var parts = new List<Rectangle>();
+        for (var y = 0; y < Tall; y++)
+        {
+            for (var x = 0; x < Width; x++)
+            {
+                if (!Shows(x, y))
+                    continue;
+                var from = x;
+                while (Shows(x + 1, y))
+                    x++;
+                parts.Add(new Rectangle(from, y, x - from + 1, 1));
+            }
+        }
+
+        return parts.ToArray();
+    }
+
+    /// <summary>
+    ///     Everything of it with the ground at <paramref name="groundY" />, and a little around.
+    /// </summary>
+    private static Rectangle Around(int left, int groundY) => new(left - 2, groundY - FloorRow - 1, Width + 4, Tall + 2);
 
     /// <summary>
     ///     Tries flat ground close to spawn first, then farther, then rougher ground (it gets leveled).
@@ -236,8 +313,7 @@ public static class PokemonCenterBuilder
                     continue;
 
                 Build(left, groundY);
-                GenVars.structures?.AddProtectedStructure(
-                    new Rectangle(left - 2, groundY - Height, Width + 4, Height + 6), 4);
+                GenVars.structures?.AddProtectedStructure(Around(left, groundY), 4);
                 Pokerraria.Instance.Logger.Info($"Built the Pokémon Center at ({left}, {groundY}).");
                 return true;
             }
@@ -268,8 +344,7 @@ public static class PokemonCenterBuilder
                 continue;
             surface.Sort();
             // Never on top of the Gyms or anything else another pass protected
-            var area = new Rectangle(left - 2, surface[surface.Count / 2] - Height, Width + 4, Height + 6);
-            if (GenVars.structures != null && !GenVars.structures.CanPlace(area))
+            if (GenVars.structures != null && !GenVars.structures.CanPlace(Around(left, surface[surface.Count / 2])))
                 continue;
             best = left;
             bestBumps = bumps;
@@ -279,7 +354,7 @@ public static class PokemonCenterBuilder
         if (best < 0)
             return false;
         Build(best, bestGround);
-        GenVars.structures?.AddProtectedStructure(new Rectangle(best - 2, bestGround - Height, Width + 4, Height + 6), 4);
+        GenVars.structures?.AddProtectedStructure(Around(best, bestGround), 4);
         Pokerraria.Instance.Logger.Info($"Built the Pokémon Center at ({best}, {bestGround}).");
         return true;
     }
@@ -318,8 +393,7 @@ public static class PokemonCenterBuilder
         surface.Sort();
         groundY = surface[surface.Count / 2];
 
-        var area = new Rectangle(left - 2, groundY - Height, Width + 4, Height + 6);
-        if (GenVars.structures != null && !GenVars.structures.CanPlace(area))
+        if (GenVars.structures != null && !GenVars.structures.CanPlace(Around(left, groundY)))
             return Reject("structure");
 
         for (var x = left - 2; x <= right + 2; x++)
@@ -364,8 +438,9 @@ public static class PokemonCenterBuilder
     }
 
     /// <summary>
-    ///     Builds the Center with the left edge of its design at <paramref name="left" /> and its grass on row
-    ///     <paramref name="groundY" />, and remembers it. The ground under it is filled in so it never floats.
+    ///     Builds the Center with its left edge at <paramref name="left" /> and the row people walk on at
+    ///     <paramref name="groundY" />, and remembers it. The ground beside it goes up or down to its level, and the one under
+    ///     it is filled in so it never floats.
     /// </summary>
     public static void Build(int left, int groundY)
     {
@@ -373,7 +448,7 @@ public static class PokemonCenterBuilder
         ProtectedAreas.Bypass = true;
         try
         {
-            BuildFromBlueprint(left, groundY - GroundRow);
+            Place(left, groundY - FloorRow);
         }
         finally
         {
@@ -381,60 +456,130 @@ public static class PokemonCenterBuilder
         }
     }
 
-    private static void BuildFromBlueprint(int left, int top)
+    /// <summary>
+    ///     Builds it again where it is. The old building, with two floors, gives its place to this one.
+    /// </summary>
+    public static void Renew()
     {
-        var blueprint = Blueprint.Load(Path);
+        // The old one was as wide, with its inside 15 tiles from its left edge and one step over the ground
+        var (left, ground) = PokemonCenterSystem.Frame is { IsEmpty: false } frame ? (frame.X, frame.Y + FloorRow) : (PokemonCenterSystem.Interior.X - 15, PokemonCenterSystem.Interior.Bottom + 1);
+        if (PokemonCenterSystem.Frame.IsEmpty)
+        {
+            var old = new Rectangle(left, ground - 51, Width, 52);
+            ProtectedAreas.Remove(old);
+            Clear(old);
+        }
 
-        // Trees over it
+        Build(left, ground);
+        // Everyone goes back to their places
+        foreach (var npc in Main.ActiveNPCs)
+        {
+            if (npc.ModNPC is NurseJoy or CenterPokemon)
+                npc.active = false;
+        }
+    }
+
+    private static void Clear(Rectangle area)
+    {
+        BrockDepths.Empty(area);
+        foreach (var entity in TileEntity.ByPosition.Values.Where(entity => area.Contains(entity.Position.X, entity.Position.Y)).ToArray())
+        {
+            TileEntity.ByID.Remove(entity.ID);
+            TileEntity.ByPosition.Remove(entity.Position);
+        }
+
+        for (var x = area.Left; x < area.Right; x++)
+        {
+            for (var y = area.Top; y < area.Bottom; y++)
+                Main.tile[x, y].ClearEverything();
+        }
+    }
+
+    private static void Place(int left, int top)
+    {
+        var (block, things, wall) = ((ushort)ModContent.TileType<CenterBlock>(), (ushort)ModContent.WallType<CenterThings>(), (ushort)ModContent.WallType<CenterWall>());
+        var ground = top + FloorRow;
+
+        // Trees over it, and what's in the way
         for (var x = left - 2; x < left + Width + 2; x++)
         {
-            for (var y = Math.Max(10, top - 20); y < top; y++)
+            for (var y = Math.Max(10, top - 20); y < ground; y++)
             {
                 var tile = Main.tile[x, y];
-                tile.ClearTile();
-                tile.LiquidAmount = 0;
+                if (tile.HasTile && TileID.Sets.IsATreeTrunk[tile.TileType])
+                    WorldGen.KillTile(x, y, false, false, true);
             }
         }
 
-        // Known before the PCs go in, since a PC can always be placed inside the Center
-        PokemonCenterSystem.Interior = new Rectangle(left + Inside.X, top + Inside.Y, Inside.Width, Inside.Height);
-        PokemonCenterSystem.JoySpot = new Point(left + JoyColumn, top + FloorRow);
+        Clear(new Rectangle(left, Math.Max(10, top - 8), Width, ground - Math.Max(10, top - 8)));
 
-        var failed = blueprint.Build(left, top);
-        if (failed > 0)
-            Pokerraria.Instance.Logger.Warn($"Pokémon Center: {failed} pieces of furniture didn't fit.");
+        // Known before the PCs go in, since a PC can always be placed inside the Center
+        PokemonCenterSystem.Frame = new Rectangle(left, top, Width, Tall);
+        PokemonCenterSystem.Interior = new Rectangle(left + Inside.X, top + Inside.Y, Inside.Width, Inside.Height);
+        var computers = new List<Point>();
+        for (var row = 0; row < Tall; row++)
+        {
+            for (var col = 0; col < Width; col++)
+            {
+                var tile = Main.tile[left + col, top + row];
+                var what = At(col, row);
+                switch (what)
+                {
+                    case '#':
+                        tile.ClearEverything();
+                        BrockDungeon.Block(left + col, top + row, block);
+                        if (Shows(col, row))
+                            tile.WallType = wall;
+                        break;
+                    case 'w':
+                        tile.WallType = things;
+                        break;
+                    case '.' or 'P' or 'J':
+                        tile.WallType = wall;
+                        break;
+                }
+
+                if (what == 'P')
+                    computers.Add(new Point(left + col, top + row));
+                else if (what == 'J')
+                    PokemonCenterSystem.JoySpot = new Point(left + col, top + row + 1);
+            }
+        }
 
         // No floating Center: dirt down to the ground under it
-        var deepest = top + Height;
+        var deepest = top + Tall;
         for (var x = left; x < left + Width; x++)
         {
-            for (var y = top + Height; y < top + Height + 40 && y < Main.maxTilesY - 10; y++)
+            for (var y = ground; y < ground + 52 && y < Main.maxTilesY - 10; y++)
             {
                 var tile = Main.tile[x, y];
+                if (tile.HasTile && tile.TileType == block)
+                    continue;
                 if (tile.HasTile && Main.tileSolid[tile.TileType])
-                    break;
-                tile.ClearTile();
-                tile.HasTile = true;
-                tile.TileType = TileID.Dirt;
-                tile.LiquidAmount = 0;
+                {
+                    if (y > top + Tall)
+                        break;
+                    continue;
+                }
+
+                BrockDungeon.Block(x, y, TileID.Dirt);
                 deepest = Math.Max(deepest, y);
             }
         }
 
         // Ground beside it eases into the Center's level instead of leaving a cliff or a pit
-        var groundY = top + GroundRow;
         for (var d = 1; d <= 14; d++)
         {
             foreach (var x in new[] { left - d, left + Width - 1 + d })
             {
-                for (var y = groundY - 40; y < groundY - d; y++)
+                for (var y = ground - 40; y < ground - d; y++)
                 {
                     var tile = Main.tile[x, y];
                     if (tile.HasTile && (GymBuildings.IsNaturalGround(tile.TileType) || IsPlant(tile.TileType)))
                         tile.ClearTile();
                 }
 
-                for (var y = groundY + d - 1; y < groundY + 40; y++)
+                for (var y = ground + d - 1; y < ground + 40; y++)
                 {
                     var tile = Main.tile[x, y];
                     if (tile.HasTile && Main.tileSolid[tile.TileType])
@@ -448,7 +593,18 @@ public static class PokemonCenterBuilder
             }
         }
 
-        WorldGen.RangeFrame(left - 16, top - 40, left + Width + 16, deepest + 1);
-        ProtectedAreas.Add(new Rectangle(left, top, Width, Height));
+        WorldGen.RangeFrame(left - 16, top - 20, left + Width + 16, deepest + 1);
+        var pc = (ushort)ModContent.TileType<PCRed>();
+        foreach (var at in computers)
+        {
+            // Its corner is the one at the top
+            var (x, y) = (at.X, at.Y - 2);
+            if (WorldGen.PlaceObject(x, y + 2, pc, true))
+                ModContent.GetInstance<PCTileEntity>().Place(x, y);
+            else
+                Pokerraria.Instance.Logger.Warn("Pokémon Center: a PC didn't fit.");
+        }
+
+        ProtectedAreas.Add(new Rectangle(left, top, Width, Tall));
     }
 }
