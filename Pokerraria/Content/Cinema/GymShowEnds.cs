@@ -133,36 +133,131 @@ internal sealed partial class GymShow
             }
         }
 
-        // Brock takes it back
-        var brock = Cast("Brock", new Vector3(560f, -1.5f, 330f), false, 1.8f);
-        brock.Do("Walk", Now);
-        Cut(new Vector3(120f, -110f, -60f), new Vector3(300f, -100f, 400f));
-        foreach (var t in Take(70))
-        {
-            brock.At = new Vector3(MathHelper.Lerp(560f, 420f, t), -1.5f, 330f);
-            Glide(new Vector3(150f, -110f, -30f), new Vector3(300f, -100f, 400f), 0.02f);
-            yield return null;
-        }
-
-        brock.Do("Idle", Now);
-        Sound("Recall");
-        foreach (var t in Take(30))
-        {
-            onix.Glow = Vector3.Lerp(new Vector3(0.5f), new Vector3(2f, 0.8f, 0.8f), t);
-            onix.Size = FoeSize * (1f - Smooth(t));
-            onix.At = Vector3.Lerp(FoeSpot, brock.At - new Vector3(20f, 40f, 0f), t * t);
-            if (Ticks % 3 == 0)
-                Hall.Spray(onix.At - new Vector3(0f, 60f * (1f - t), 0f), Elements.Fighting, 2, 2f);
-            yield return null;
-        }
-
-        onix.Hidden = true;
+        yield return Home(onix, first);
+        // Whoever won is there to hear it
+        own.At = new Vector3(196f, -18f, 400f);
         Say("Win");
         yield return Wait(first ? 150 : 90);
         if (first)
             yield return Badge();
         Live();
         yield return Leave();
+    }
+
+    // What Brock's hand is at, next to his feet
+    private static readonly Vector3 Palm = new(-53f, -47f, -8f);
+
+    /// <summary>
+    ///     Brock calls Onix back: a word, the light of the ball that brings it in, and a few more once it's there.
+    /// </summary>
+    /// <param name="whole">Everything, as the first time. If not, only the light.</param>
+    private IEnumerable Home(Actor onix, bool whole)
+    {
+        var brock = Cast("Brock", new Vector3(610f, -1.5f, 330f), false, 1.8f);
+        brock.Do("Walk", Now);
+        Cut(new Vector3(120f, -110f, -60f), new Vector3(330f, -100f, 400f));
+        foreach (var t in Take(whole ? 70 : 50))
+        {
+            brock.At = new Vector3(MathHelper.Lerp(610f, 470f, t), -1.5f, 330f);
+            Glide(new Vector3(160f, -110f, -20f), new Vector3(320f, -100f, 400f), 0.02f);
+            yield return null;
+        }
+
+        // The ball grows in his hand
+        brock.Do("Hold", Now);
+        brock.Glow = new Vector3(0.2f, 0.17f, 0.19f);
+        var hand = brock.At + Palm;
+        if (whole)
+            Cut(hand + new Vector3(-64f, -16f, -176f), hand + new Vector3(16f, -16f, 10f), 0.86f);
+        Say("Back");
+        var ticks = whole ? 66 : 30;
+        foreach (var t in Take(ticks))
+        {
+            var grown = GUI.TurnBased.BattlePaint.OutBack(Between(t, 0.36f, 0.52f), 2.6f);
+            Hall.Capsule = new Capsule { At = hand - new Vector3(0f, 9f * grown, 0f), Size = 4.4f + 6.8f * grown, Turn = MathHelper.Lerp(0.2f, 1.1f, Smooth(t)), Shine = On(t, 0.38f, ticks) ? 1f : Hall.Capsule.Shine * 0.86f };
+            if (On(t, 0.38f, ticks))
+            {
+                Sound("Button");
+                Hall.Shine(hand - new Vector3(0f, 0f, 20f), new Vector3(0.9f, 0.4f, 0.4f), 60f, 12f);
+            }
+
+            if (whole)
+                Glide(hand + new Vector3(-54f, -20f, -150f), hand + new Vector3(14f, -20f, 10f), 0.03f);
+            yield return null;
+        }
+
+        // Its light gets to Onix, that turns into light too, and runs back along it
+        hand -= new Vector3(0f, 9f, 0f);
+        Cut(new Vector3(190f, -118f, -150f), new Vector3(290f, -96f, 400f));
+        var middle = new Vector3(0f, -62f, -14f);
+        foreach (var t in Take(88))
+        {
+            var tick = t * 88f;
+            float open = Between(tick, 4f, 12f), shut = Between(tick, 66f, 71f), taken = Between(tick, 32f, 66f);
+            Hall.Capsule.Turn = MathHelper.PiOver2;
+            Hall.Capsule.Open = GUI.TurnBased.BattlePaint.OutBack(open, 2f) * (1f - shut);
+            Hall.Capsule.Shine = open * (1f - Between(tick, 71f, 84f));
+            Hall.Capsule.Reach = tick < 66f ? Smooth(Between(tick, 10f, 18f)) : 0f;
+            Hall.Capsule.Tip = 0.1f * MathF.Sin(tick * 1.9f) * taken * (1f - shut);
+            if (On(t, 5f / 88f, 88))
+                Sound("Button", 0.8f, 0.3f);
+            if (On(t, 11f / 88f, 88))
+                Sound("Recall", 1.3f);
+            onix.Red = Smooth(Between(tick, 17f, 34f));
+            onix.Trail = 0.9f * MathF.Sin(taken * MathF.PI);
+            onix.Size = FoeSize * MathF.Pow(1f - taken, 1.3f);
+            onix.At = Vector3.Lerp(FoeSpot, hand - middle * onix.Size / FoeSize, taken * taken * (3f - 2f * taken));
+            onix.Hidden = taken >= 1f;
+            Hall.Capsule.To = onix.At + middle * onix.Size / FoeSize;
+            if (onix.Red > 0.2f && taken < 0.92f)
+            {
+                for (var i = 0; i < 3; i++)
+                    Hall.Stream(Hall.Capsule.To, 86f * (1f - taken) + 4f);
+                if (Ticks % 4 == 0)
+                    Hall.Shine(Hall.Capsule.To, new Vector3(1.1f, 0.3f, 0.32f) * (0.4f + 0.6f * onix.Red), 190f, 8f);
+            }
+
+            if (On(t, 68f / 88f, 88))
+            {
+                // In, and it shuts
+                Sound("Click");
+                Hall.Hit(hand, 0, new Color(255, 150, 146), 0.42f);
+                Hall.Shine(hand, new Vector3(1.3f, 0.6f, 0.6f), 150f, 16f);
+                Jolt(0.3f);
+                Flash(0.22f, 0.04f);
+            }
+
+            Glide(new Vector3(250f, -112f, -60f), new Vector3(350f, -90f, 380f), 0.012f + 0.02f * taken);
+            yield return null;
+        }
+
+        onix.Hidden = true;
+        onix.Red = onix.Trail = 0f;
+        if (whole)
+        {
+            // Face to face with it
+            Cut(hand + new Vector3(-58f, -14f, -120f), hand + new Vector3(24f, -8f, 20f), 0.8f);
+            foreach (var t in Take(136))
+            {
+                // It moves once more in there
+                var stir = Between(t, 0.08f, 0.3f);
+                Hall.Capsule.Turn = MathHelper.Lerp(1.1f, 0.75f, Smooth(t));
+                Hall.Capsule.Tip = 0.34f * MathF.Sin(stir * MathF.PI * 3f) * (1f - stir);
+                Hall.Capsule.Shine = 0.5f * MathF.Sin(MathF.Min(1f, stir * 1.2f) * MathF.PI);
+                if (On(t, 0.09f, 136))
+                    Sound("Stir");
+                if (On(t, 0.32f, 136))
+                    Say("Rest");
+                Glide(hand + new Vector3(-50f, -16f, -104f), hand + new Vector3(22f, -14f, 20f), 0.016f);
+                yield return null;
+            }
+        }
+
+        // Small again, and gone
+        Cut(new Vector3(150f, -110f, -30f), new Vector3(340f, -100f, 400f));
+        brock.Do("Idle", Now);
+        brock.Glow = default;
+        Hall.Capsule = default;
     }
 
     // The badge, in blocks, turning in the light that comes in from above

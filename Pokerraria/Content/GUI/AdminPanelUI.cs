@@ -157,10 +157,9 @@ public sealed partial class AdminPanelUI : SmartUIState
     private void Fill()
     {
         _list.Clear();
-        var filter = Plain(_filter);
-        if (filter.Length > 0)
+        if (PanelSearch.Words(_filter).Length > 0)
         {
-            Find(filter);
+            Find(_filter);
             _list.Recalculate();
             return;
         }
@@ -183,35 +182,59 @@ public sealed partial class AdminPanelUI : SmartUIState
         _list.Recalculate();
     }
 
+    // Below this it's only a guess, and those are left for when there's nothing better
+    private const float Sure = 0.34f, Guess = 0.16f;
+
+    // What a search finds: by section, the likeliest first
     private void Find(string filter)
     {
-        bool Has(string name) => Plain(name).Contains(filter);
-
+        var asked = PanelSearch.Asked(filter);
+        var search = new PanelSearch(Text("SearchWords"));
+        var found = new List<(string Title, float Best, Action Add)>();
         foreach (var page in _pages)
         {
-            var found = page.Sections.SelectMany(section => section.Tools).Where(tool => Has(tool.Name) || Has(tool.Help)).ToArray();
-            if (found.Length == 0)
-                continue;
-            _list.Add(new Title(Text(page.Key)));
-            AddRows(found);
+            foreach (var section in page.Sections)
+            {
+                var place = (PanelSearch.Words(Text(section.Key)), 0.8f);
+                var tools = section.Tools.Select(tool => (Tool: tool, Score: search.Match(asked, (PanelSearch.Words(tool.Name), 1f), (PanelSearch.Words(tool.Key), 0.6f), place, (PanelSearch.Words(tool.Help), 0.62f), (PanelSearch.Words(Text(page.Key)), 0.4f))))
+                    .Where(one => one.Score >= Guess).OrderByDescending(one => one.Score).ToArray();
+                if (tools.Length == 0)
+                    continue;
+                // With something close, what's far from it only gets in the way
+                var near = tools.Where(one => one.Score >= tools[0].Score * 0.6f).Select(one => one.Tool).ToArray();
+                found.Add(($"{Text(page.Key)}  \u00b7  {Text(section.Key)}", tools[0].Score, () => AddRows(near)));
+            }
         }
 
-        var moves = SpriteMoves.Where(move => Has(MoveLearnUI.MoveName(move) + " " + move)).ToArray();
-        if (moves.Length > 0)
+        var moves = Ranked(SpriteMoves, move => search.Match(asked, (PanelSearch.Words(MoveLearnUI.MoveName(move) + " " + move), 0.78f)));
+        if (moves.Best > 0f)
+            found.Add((Text("TabMoves"), moves.Best, () => AddRows(moves.Found.Select(MoveTool).ToArray())));
+        var items = Ranked(Items, type => search.Match(asked, (PanelSearch.Words(Lang.GetItemNameValue(type) + " " + ItemID.Search.GetName(type)), 0.76f)));
+        if (items.Best > 0f)
+            found.Add((Text("TabItems"), items.Best, () => AddItems(items.Found)));
+
+        var best = found.Count == 0 ? 0f : found.Max(one => one.Best);
+        if (best <= 0f)
         {
-            _list.Add(new Title(Text("TabMoves")));
-            AddRows(moves.Select(MoveTool).ToArray());
-        }
-
-        var items = Items.Where(type => Has(Lang.GetItemNameValue(type))).ToArray();
-        if (items.Length > 0)
-        {
-            _list.Add(new Title(Text("TabItems")));
-            AddItems(items);
-        }
-
-        if (_list.Count == 0)
             _list.Add(new Title(Text("NothingFound")));
+            return;
+        }
+
+        if (best < Sure)
+            _list.Add(new Title(Text("DidYouMean")));
+        foreach (var (title, _, add) in found.Where(one => one.Best >= Math.Min(Sure, best) && one.Best >= best * 0.55f).OrderByDescending(one => one.Best))
+        {
+            _list.Add(new Title(title));
+            add();
+        }
+
+        return;
+
+        static (float Best, T[] Found) Ranked<T>(IEnumerable<T> all, Func<T, float> score)
+        {
+            var some = all.Select(one => (One: one, Score: score(one))).Where(one => one.Score >= Sure).OrderByDescending(one => one.Score).ToArray();
+            return some.Length == 0 ? (0f, []) : (some[0].Score, some.Where(one => one.Score >= some[0].Score * 0.7f).Select(one => one.One).ToArray());
+        }
     }
 
     private void Add(Section section)

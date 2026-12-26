@@ -29,6 +29,9 @@ public sealed class BattleManager
 
         switch (m)
         {
+            case FleeOrder:
+                TryToFlee(m.Sender);
+                break;
             case ForfeitOrder:
                 // Send the forfeit message to self (server)
                 var forfeit = new ForfeitStatement(forfeiter: m.Sender);
@@ -48,9 +51,17 @@ public sealed class BattleManager
                 inst = _activeBattles[w.Winner.ID];
                 _activeBattles.Remove(inst.ClientA.ID);
                 _activeBattles.Remove(inst.ClientB.ID);
+                var beaten = w.Winner.Foe as TerramonPlayer;
 
                 // Reset client fields
                 BattleInstance.Destroy(inst);
+
+                // A wild Pokémon that beat the whole team goes away, once that has been seen
+                if (w.Winner is not PokemonNPC wild || beaten == null)
+                    break;
+                void Go() => wild.LeaveVictorious(beaten.Player.whoAmI);
+                if (!BattlePlayback.Defer(inst.Omniscient, Go))
+                    Go();
                 break;
             case SlotChoice:
                 // Received when both have chosen
@@ -970,6 +981,31 @@ public sealed class BattleManager
     }
 
     public int LatestInteractor;
+
+    /// <summary>
+    ///     Someone tries to run from a wild Pokémon: either the battle ends there, or that was their turn.
+    /// </summary>
+    private void TryToFlee(IBattleProvider runner)
+    {
+        if (runner?.BattleClient is not { } client || !_activeBattles.TryGetValue(runner.ID, out var b) || !Fleeing.Allowed(client))
+            return;
+        // With no turn to lose they just go: something is taking too long (players' requests aren't tracked by the server)
+        var waiting = !Main.dedServ && client.CurrentRequest != ShowdownRequest.Any || b.Stream is null || b.Stream.IsDisposed;
+        if (waiting || Main.rand.NextFloat() < Fleeing.Chance(client))
+        {
+            new ForfeitStatement(forfeiter: runner).Send();
+            return;
+        }
+
+        client.FleeAttempts++;
+        client.CurrentRequest = ShowdownRequest.Wait;
+        var side = client == b.ClientA ? 1 : 2;
+        // It's said first, and then the foe takes its turn (see SkipTurn)
+        b.Stream.Write($">eval battle.add('-message', '{BattleInstance.OwnNote}CouldntFlee')");
+        BattleLog.ExpectSkippedTurn(b, side);
+        b.Stream.Write($">eval battle.sides[{side - 1}].active[0].addVolatile('mustrecharge')");
+        b.SubmitChoice(side, BattleChoice.Move, 1);
+    }
 
     /// <summary>
     ///     Uses up a participant's turn without doing anything (e.g. a thrown Poké Ball), so only the foe acts.

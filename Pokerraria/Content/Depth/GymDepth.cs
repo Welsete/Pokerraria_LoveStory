@@ -376,6 +376,16 @@ internal sealed class GymCast : IActors
 
     private static bool Leader(string doing, float tick, out Texture2D picture, out Rectangle from, out Vector2 foot, out float size)
     {
+        size = 1f;
+        if (doing == "Hold")
+        {
+            // His arm stretched out needs more room on that side
+            picture = ModContent.Request<Texture2D>("Pokerraria/Assets/NPCs/Trainers/BrockHold", AssetRequestMode.ImmediateLoad).Value;
+            from = picture.Bounds;
+            foot = new Vector2(picture.Width - 15f, picture.Height);
+            return true;
+        }
+
         var type = ModContent.NPCType<Brock>();
         Main.instance.LoadNPC(type);
         picture = TextureAssets.Npc[type].Value;
@@ -383,7 +393,6 @@ internal sealed class GymCast : IActors
         var tall = picture.Height / frames;
         from = new Rectangle(0, doing == "Walk" ? (int)(tick / 7f) % frames * tall : 0, picture.Width, tall);
         foot = new Vector2(picture.Width / 2f, tall);
-        size = 1f;
         return true;
     }
 }

@@ -1182,6 +1182,8 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                         ? Language.GetTextValue("Mods.Pokerraria.Battle.Fled", forfeiter.BattleName)
                         : Language.GetTextValue("Mods.Pokerraria.Battle.Forfeited", forfeiter.BattleName, winner.BattleName);
                     lines = [(text, GoodNews)];
+                    if (forfeiter == this && IsLocalProvider && winner is Content.NPCs.PokemonNPC)
+                        SoundEngine.PlaySound(in TerramonSoundID.BattleRun);
                 }
                 // A wild Pokémon "forfeits" when it's caught mid-battle. The catch says it in the chat to everyone; on the
                 // screen of who caught it, it gets the banner

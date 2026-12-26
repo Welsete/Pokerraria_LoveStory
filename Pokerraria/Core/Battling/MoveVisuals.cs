@@ -160,6 +160,8 @@ public sealed class MoveVisuals : ModSystem
     /// </summary>
     public static int ImpactTicks(ushort moveId, MoveCategory category)
     {
+        if (!Main.dedServ && MoveShows.Peak(moveId) is > 0 and var peak)
+            return peak;
         if (!Main.dedServ && SpriteFor(moveId) is { } sprite)
         {
             var after = Math.Max(0, sprite.Frames - sprite.Charge - sprite.Travel) * sprite.Ticks;

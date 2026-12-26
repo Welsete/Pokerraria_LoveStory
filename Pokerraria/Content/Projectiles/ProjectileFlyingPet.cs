@@ -1,3 +1,4 @@
+using Pokerraria.Core.Battling;
 using Pokerraria.Core.ProjectileComponents;
 using Terraria.DataStructures;
 
@@ -60,6 +61,10 @@ public class ProjectileFlyingPet : ProjectileComponent
             p.active = false;
             return;
         }
+
+        // In a battle it's told where to be (see PokemonPet.TakePlace)
+        if (!p.isAPreviewDummy && BattleGround.PlaceOf(petProj) != null)
+            return;
 
         float speed = 0.4f;
         const float teleportDistance = 2000f;

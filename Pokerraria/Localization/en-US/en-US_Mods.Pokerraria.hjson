@@ -1,3 +1,11 @@
+WildTempers: {
+	Docile: Docile
+	Wary: Wary
+	Skittish: Skittish
+	Bold: Bold
+	Fierce: Fierce
+}
+
 Battle: {
 	WildName: Wild {0}
 	OwnedPokemon: "{0}'s {1}"
@@ -16,10 +24,9 @@ Battle: {
 	TieAgreed: "{0} and {1} agreed to a tie!"
 	TieForced: "{0} and {1}'s battle was forcibly ended!"
 	Fainted: "{0} fainted!"
-	FledAfterCatch: "{0} came to and fled!"
 	StillKnockedOut: "{0} is still knocked out. Try again before it wakes up!"
-	BrokeFreeAndFled: "{0} broke free and ran away!"
-	BrokeFreeAngry: "{0} broke free, and it is furious!"
+	WildFled: "{0} fled!"
+	WildAttacks: "{0} is charging at you!"
 	MoveInfo: {
 		Physical: Physical
 		Special: Special
@@ -57,7 +64,9 @@ Battle: {
 	GainedExp: "{0} gained {1} Exp. Points!"
 	LevelUp: "{0} grew to Lv. {1}!"
 	ChooseNext: Choose another Pokémon to send out.
-	SkipTurnHint: "» Click here to skip"
+	NoFleeing: "There's no running from a battle against {0}!"
+	FleeChance: "Chance to get away: {0}%. If it fails, you lose your turn."
+	SkipTurnHint: "» Click or hold to go on"
 	Back: "« Back"
 	ReturnedFainted: "{0} returned to its Poké Ball. Use a Revive to heal it."
 	Log: {
@@ -102,6 +111,30 @@ Battle: {
 			StealthRock: "Pointed stones float in the air around {0}'s team!"
 			ToxicSpikes: "Poison spikes were scattered around {0}'s team!"
 		}
+		Volatile: {
+			confusion: "{0} became confused!"
+			FocusEnergy: "{0} is focused! Critical hits are more likely now."
+			LeechSeed: "{0} was seeded!"
+			Substitute: "{0} put in a substitute!"
+			Disable: "{0} can't use its last move anymore!"
+			Encore: "{0} has to repeat its last move!"
+			Taunt: "{0} fell for the taunt!"
+			Yawn: "{0} grew drowsy!"
+			Curse: "{0} was cursed!"
+			Ingrain: "{0} planted its roots!"
+			AquaRing: "{0} surrounded itself with a veil of water!"
+			Attract: "{0} fell in love!"
+			Nightmare: "{0} began having a nightmare!"
+			Charge: "{0} is gathering energy!"
+		}
+		VolatileEnd: {
+			confusion: "{0} is no longer confused!"
+			Substitute: "{0}'s substitute faded!"
+			Disable: "{0} can use the move again!"
+			Encore: "{0} can choose its move again!"
+			Taunt: "{0} shook off the taunt!"
+			LeechSeed: "{0} got rid of the seeds!"
+		}
 		From: {
 			Recoil: "{0} is damaged by recoil!"
 			Poison: "{0} is hurt by poison!"
@@ -113,6 +146,7 @@ Battle: {
 			LifeOrb: "{0} lost some of its HP!"
 			HeldItem: "{0} restored a little HP using its {1}!"
 		}
+		CouldntFlee: "Couldn't get away!"
 		HitCount: "Hit {0} time(s)!"
 		Endured: "{0} endured the hit!"
 		EnduredSash: "{0} hung on using its Focus Sash!"
@@ -688,6 +722,54 @@ GUI: {
 		Search: "Search everything..."
 		SearchHelp: "Search"
 		SearchTip: "Looks through every page, the moves and the items. Right click the box to clear it."
+		DidYouMean: "Did you mean:"
+		SearchWords:
+			'''
+			teleport tp warp travel go take takes move
+			heal cure health hp recover restore life
+			spawn summon call appear
+			kill defeat
+			remove clear delete reset erase
+			weather rain sun snow sand storm
+			day night time hour
+			god invincible immortal invulnerable godmode
+			money coin coins cash platinum gold
+			music sound audio volume track listen
+			map reveal show explore
+			level lvl xp exp experience up candy
+			shiny color colors rare
+			ball balls pokeball pokeballs catch
+			badge badges league
+			boss bosses cthulhu cthulu
+			fight battle combat
+			poison poisoned toxic
+			burn burned fire
+			paralyze paralysis paralyzed shock
+			sleep asleep
+			freeze frozen ice
+			confuse confusion confused
+			home start birth base spawn
+			gear equipment weapon weapons armor wings hook boots
+			diary journal page pages story lore
+			scene scenes cutscene movie video cinematic event
+			evolve evolution
+			give get receive item items
+			build make create construct
+			rebuild remake renew restore update
+			dungeon cave trap traps cellar
+			gym arena hall leader
+			professor oak
+			end close stop stuck bug
+			monster monsters mob mobs hostile hostiles
+			wild pokemon
+			move moves attack attacks
+			teach learn
+			iv ivs genes perfect
+			center pokecenter nurse
+			sky rift crack aurora
+			echo shadow ghost
+			obey obedience disobey
+			'''
 		NothingFound: "Nothing by that name"
 		Recent: "Just used:"
 		NeedsTurn: "This only works in a battle, when it is your turn to pick a move."
@@ -2289,6 +2371,7 @@ NPCs: {
 WorldGen.ItemsPass: Scattering candies
 
 Misc: {
+	BallBroke: It broke!
 	CatchSuccess: Gotcha! [c/{0}:{1}] was caught!
 	CatchSuccessPC: Gotcha! [c/{0}:{1}] was caught and transferred to {2} in {3}'s PC!
 	CatchSuccessPCCustomBoxName: Gotcha! [c/{0}:{1}] was caught and transferred to "{2}" ({3}) in {4}'s PC!
@@ -2740,6 +2823,8 @@ BrockGym: {
 		Rain: "Onix, make it rain rocks!"
 		Clash: "Onix, with all the strength of the mountain!"
 		Fell: "Onix... has fallen."
+		Back: "Onix, return."
+		Rest: "Rest, big guy. Today you were the whole mountain."
 		Win: "Even the hardest rock gives in to those who never give up. You earned it!"
 		Badge: {
 			Line: "You beat the Pewter Gym!"

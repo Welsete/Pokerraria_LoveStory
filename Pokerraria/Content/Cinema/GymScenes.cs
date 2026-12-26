@@ -401,6 +401,15 @@ public sealed class GymScenes : ModSystem
             case "Recall":
                 Play(TerramonSoundID.PkmnRecall, 0.45f);
                 break;
+            case "Button":
+                Play(TerramonSoundID.CatchClick, 0.4f, 0.35f);
+                break;
+            case "Click":
+                Play(TerramonSoundID.CatchClick, 0.8f);
+                break;
+            case "Stir":
+                Play(TerramonSoundID.PkballBounce, 0.5f, 0.2f);
+                break;
             case "Badge":
                 Play(SoundID.Item29, 0.6f, -0.2f);
                 break;

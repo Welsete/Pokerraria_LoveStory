@@ -1,3 +1,11 @@
+WildTempers: {
+	Docile: Dócil
+	Wary: Desconfiado
+	Skittish: Arisco
+	Bold: Bravo
+	Fierce: Feroz
+}
+
 Battle: {
 	WildName: "{0} selvagem"
 	OwnedPokemon: "{1} de {0}"
@@ -16,10 +24,9 @@ Battle: {
 	TieAgreed: "{0} e {1} combinaram um empate!"
 	TieForced: "A batalha entre {0} e {1} foi encerrada à força!"
 	Fainted: "{0} desmaiou!"
-	FledAfterCatch: "{0} acordou e fugiu!"
 	StillKnockedOut: "{0} continua desmaiado. Tente de novo antes que ele acorde!"
-	BrokeFreeAndFled: "{0} se soltou e fugiu!"
-	BrokeFreeAngry: "{0} se soltou e ficou furioso!"
+	WildFled: "{0} fugiu!"
+	WildAttacks: "{0} partiu para cima!"
 	MoveInfo: {
 		Physical: Físico
 		Special: Especial
@@ -57,7 +64,9 @@ Battle: {
 	GainedExp: "{0} ganhou {1} pontos de Exp.!"
 	LevelUp: "{0} subiu para o Nv. {1}!"
 	ChooseNext: Escolha outro Pokémon para mandar à batalha.
-	SkipTurnHint: "» Clique aqui para pular"
+	NoFleeing: "Não dá para fugir de uma batalha contra {0}!"
+	FleeChance: "Chance de escapar: {0}%. Se não der certo, você perde a vez."
+	SkipTurnHint: "» Clique ou segure para avançar"
 	Back: "« Voltar"
 	ReturnedFainted: "{0} voltou para a Poké Bola. Use um Reviver para curá-lo."
 	Log: {
@@ -102,6 +111,30 @@ Battle: {
 			StealthRock: "Pedras pontudas flutuam em volta da equipe de {0}!"
 			ToxicSpikes: "Espinhos venenosos foram espalhados em volta da equipe de {0}!"
 		}
+		Volatile: {
+			confusion: "{0} ficou confuso!"
+			FocusEnergy: "{0} se concentrou! Agora acerta mais golpes críticos."
+			LeechSeed: "{0} foi coberto de sementes!"
+			Substitute: "{0} deixou um substituto no lugar!"
+			Disable: "{0} não consegue mais usar o último golpe!"
+			Encore: "{0} vai ter que repetir o último golpe!"
+			Taunt: "{0} caiu na provocação!"
+			Yawn: "{0} ficou com sono!"
+			Curse: "{0} foi amaldiçoado!"
+			Ingrain: "{0} criou raízes!"
+			AquaRing: "{0} se cercou com um véu de água!"
+			Attract: "{0} se apaixonou!"
+			Nightmare: "{0} começou a ter um pesadelo!"
+			Charge: "{0} está juntando energia!"
+		}
+		VolatileEnd: {
+			confusion: "{0} não está mais confuso!"
+			Substitute: "O substituto de {0} se desfez!"
+			Disable: "{0} pode usar o golpe de novo!"
+			Encore: "{0} pode escolher o golpe de novo!"
+			Taunt: "{0} se acalmou da provocação!"
+			LeechSeed: "{0} se livrou das sementes!"
+		}
 		From: {
 			Recoil: "{0} sofreu dano de recuo!"
 			Poison: "{0} sofreu dano do veneno!"
@@ -113,6 +146,7 @@ Battle: {
 			LifeOrb: "{0} perdeu PS por causa do Orbe da Vida!"
 			HeldItem: "{0} recuperou um pouco de PS com {1}!"
 		}
+		CouldntFlee: Não deu para fugir!
 		HitCount: "Acertou {0} vez(es)!"
 		Endured: "{0} aguentou o golpe!"
 		EnduredSash: "{0} aguentou o golpe com a Faixa do Foco!"
@@ -688,6 +722,65 @@ GUI: {
 		Search: "Buscar em tudo..."
 		SearchHelp: "Busca"
 		SearchTip: "Procura em todas as páginas, nos golpes e nos itens. Botão direito na caixa limpa."
+		DidYouMean: "Você quis dizer:"
+		SearchWords:
+			'''
+			teleporte teleportar teleport teletransporte tp tepar warp viajar viagem ir levar leva go travel
+			curar cura heal vida saude hp recuperar recupera restaurar devolve
+			spawn spawnar chamar chama invocar invocacao aparecer aparece nascer summon call
+			matar mata kill eliminar derrotar
+			remover limpar apagar tirar tira deletar clear zerar reset resetar
+			tempo clima weather chuva chover rain sol neve areia tempestade
+			dia noite hora horario time night day tarde manha
+			deus god invencivel imortal invulneravel imunidade godmode
+			dinheiro moeda moedas grana money platina ouro
+			musica som audio volume trilha ouvir music sound
+			mapa map revelar mostrar explorar
+			nivel level lvl upar xp exp experiencia subir doce
+			shiny brilhante cor cores raro
+			bola bolas pokebola pokebolas ball balls capturar captura
+			insignia insignias badge badges liga
+			chefe chefes boss bosses cthulhu cthulu tchulu ctulhu invocador
+			luta lutar batalha batalhar combate battle fight
+			veneno envenenar envenenado poison toxico
+			queimar queimadura queimado burn fogo fire flame brasa
+			paralisar paralisia paralisado paralysis choque shock
+			raio raios trovao relampago beam thunder bolt
+			agua water aqua bolha bubble hydro
+			pedra pedras rocha rock stone
+			folha folhas planta grama leaf grass vine
+			soco punch
+			chute kick
+			mordida morder bite fang
+			garra garras claw
+			cauda rabo tail
+			terremoto tremor earthquake
+			vento tornado wind gust twister
+			dormir sono sleep dormindo
+			congelar gelo congelado freeze frozen
+			confundir confuso confusao confusion
+			casa inicio nascimento base home origem
+			equipamento arma armas armadura gear asa asas gancho
+			diario pagina paginas historia lore journal diary
+			cena cenas cutscene filme video cinematica animacao scene evento
+			evoluir evolucao evolve evolui
+			ganhar dar give pegar receber item itens
+			construir constroi criar gerar fazer build
+			reformar reforma refazer renovar reconstruir atualizar rebuild
+			masmorra dungeon caverna armadilha armadilhas porao cellar
+			ginasio gym arena salao sala lider
+			professor oak carvalho
+			encerrar fechar parar acabar sair travar travou travada preso presa bug bugado stop clear
+			monstro monstros mob mobs bicho bichos hostil hostiles zumbi
+			selvagem selvagens wild pokemon
+			golpe golpes move moves ataque ataques attack
+			ensinar aprender learn teach
+			iv ivs genes status perfeito perfect
+			centro center pokecenter enfermeira nurse
+			ceu sky rachadura rift aurora
+			eco vulto fantasma echo
+			obedecer obedece obey obediencia desobedecer
+			'''
 		NothingFound: "Nada com esse nome"
 		Recent: "Usados agora:"
 		NeedsTurn: "Isso só funciona durante uma luta, na sua vez de escolher o golpe."
@@ -2289,6 +2382,7 @@ NPCs: {
 WorldGen.ItemsPass: Espalhando doces
 
 Misc: {
+	BallBroke: Quebrou!
 	CatchSuccess: Peguei! [c/{0}:{1}] foi capturado!
 	CatchSuccessPC: Peguei! [c/{0}:{1}] foi capturado e transferido para {2} no PC de {3}!
 	CatchSuccessPCCustomBoxName: Peguei! [c/{0}:{1}] foi capturado e transferido para "{2}" ({3}) no PC de {4}!
@@ -2740,6 +2834,8 @@ BrockGym: {
 		Rain: "Onix, faça chover pedra!"
 		Clash: "Onix, com toda a força da montanha!"
 		Fell: "O Onix... caiu."
+		Back: "Onix, volta."
+		Rest: "Descansa, grandão. Hoje você foi a montanha inteira."
 		Win: "Até a pedra mais dura se rende a quem não desiste. Você mereceu!"
 		Badge: {
 			Line: "Você venceu o Ginásio de Pewter!"

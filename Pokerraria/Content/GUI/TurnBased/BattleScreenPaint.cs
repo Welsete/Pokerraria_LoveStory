@@ -163,6 +163,22 @@ internal static class BattleScreenPaint
     }
 
     /// <summary>
+    ///     Something that just happened in the world: a picture and a few words. The canvas is at the middle of its bottom.
+    /// </summary>
+    public static void Notice(Canvas c, string text, IReadOnlyList<(string Word, Color Color)> marks, BattlePaint.Icon icon, Color color, float time)
+    {
+        const float size = 7f;
+        const int block = 30, h = 26;
+        var words = (int)MathF.Ceiling(Text.Width(text, size * c.S) / c.S);
+        var w = block + words + 20;
+        var strip = c.At(-w / 2, -h);
+        BattlePaint.Panel(strip, w, h, time, 0.45f, 9);
+        BattlePaint.Fade(strip.At(3, 3), block - 3, h - 6, BattlePaint.Mix(color, Color.White, 0.18f), BattlePaint.Mix(color, BattlePaint.Ink, 0.4f), 1);
+        BattlePaint.DrawIcon(strip, icon, 6, 3);
+        Message(strip, block + 7, 0, words + 12, h, text, int.MaxValue, size, BattlePaint.Cream, marks);
+    }
+
+    /// <summary>
     ///     The little heart that bobs once a message is all written.
     /// </summary>
     public static void Done(Canvas c, int x, int y, float time)

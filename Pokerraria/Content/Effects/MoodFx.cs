@@ -19,9 +19,9 @@ internal sealed class MoodFx
     ///     What a side can have around it, all at once if need be.
     /// </summary>
     [Flags]
-    public enum Cover : ushort { None = 0, Reflect = 1, LightScreen = 2, Safeguard = 4, Mist = 8, Tailwind = 16, Stones = 32, Spikes = 64, ToxicSpikes = 128, Web = 256, Vines = 512, Daze = 1024 }
+    public enum Cover : ushort { None = 0, Reflect = 1, LightScreen = 2, Safeguard = 4, Mist = 8, Tailwind = 16, Stones = 32, Spikes = 64, ToxicSpikes = 128, Web = 256, Vines = 512, Daze = 1024, Focus = 2048 }
 
-    private const int Covers = 11, Stats = 7;
+    private const int Covers = 12, Stats = 7;
 
     /// <summary>
     ///     One of the two sides.
@@ -148,7 +148,7 @@ internal sealed class MoodFx
         _pops.RemoveAll(pop => pop.Who == who);
         if (!all)
         {
-            who.Shown[9] = who.Shown[10] = 0f;
+            who.Shown[9] = who.Shown[10] = who.Shown[11] = 0f;
             return;
         }
 
@@ -306,7 +306,7 @@ internal sealed class MoodFx
 
             for (var i = 0; i < Covers; i++)
             {
-                // Vines and dizziness are the Pokémon's own; the rest is its side's
+                // Vines, dizziness and focus are the Pokémon's own; the rest is its side's
                 var there = open && ((int)who.Has & 1 << i) != 0 && (i < 9 || who.On);
                 who.Shown[i] = Step(who.Shown[i], there ? 1f : 0f, there ? 1f / 40f : 1f / 24f);
             }
@@ -379,6 +379,8 @@ internal sealed class MoodFx
             Motes.Add(new Mote { Look = Look.Bubble, At = who.Feet + new Vector2(Roll(-1f, 1f) * who.Radius, 2f), Move = new Vector2(0f, -0.5f), Sway = 0.3f, Length = 34f, Size = 1f, Color = new Color(190, 90, 250), Seed = (byte)_dice.Next(256) });
         if (who[Cover.Tailwind] > 0.5f && _ticks % (16 * every) == 0)
             Motes.Add(new Mote { Look = Look.Leaf, At = who.Feet + new Vector2(-who.Way * Roll(110f, 170f), -Roll(0.1f, 1.2f) * who.Tall), Move = new Vector2(who.Way * Roll(4f, 6.5f), Roll(-0.4f, 0.2f)), Sway = 0.3f, Spin = 0.25f, Length = 60f, Size = 1.6f, Color = new Color(150, 216, 120), Seed = (byte)_dice.Next(256) });
+        if (who[Cover.Focus] > 0.8f && _ticks % (13 * every) == 0)
+            Motes.Add(new Mote { Look = Look.Line, At = who.Feet + new Vector2(Roll(-1.05f, 1.05f) * who.Radius, Roll(-6f, 4f)), Move = new Vector2(0f, -Roll(0.9f, 1.9f)), Drag = 0.985f, Length = Roll(22f, 38f), Size = 2f, Color = new Color(255, 214, 120) * 0.8f, Light = true });
         if (who.Drains > 0 && who.Drains-- % 2 == 0)
             Elements.Drain(Motes, Elements.Grass, who.Middle, (who == Own ? Foe : Own).Middle);
 
@@ -417,6 +419,7 @@ internal sealed class MoodFx
             MoodPaint.Stones(batch, who.Feet, from, who.Radius, who.Tall, who[Cover.Stones], time, false);
             MoodPaint.Vines(batch, who.Feet, who.Radius, who.Tall, who[Cover.Vines], time, false);
             MoodPaint.Daze(batch, who.Head, who.Radius, who[Cover.Daze], time, false);
+            MoodPaint.Focus(batch, who.Feet, who.Radius, who.Tall, who.Way, who[Cover.Focus], time, false);
             MoodPaint.Belt(batch, who.Feet, who.Radius, who.BeltStages, who.Belt, time, false);
             if (who.Sick == Ailment.Burn)
                 PowerPaint.Glow(batch, who.Middle, who.Radius * 2f, new Color(255, 120, 40), who.Sickness * (0.3f + 0.08f * MathF.Sin(time * 11f)));
@@ -458,6 +461,7 @@ internal sealed class MoodFx
         foreach (var who in (ReadOnlySpan<Body>)[Own, Foe])
         {
             MoodPaint.Daze(batch, who.Head, who.Radius, who[Cover.Daze], time, true);
+            MoodPaint.Focus(batch, who.Feet, who.Radius, who.Tall, who.Way, who[Cover.Focus], time, true);
             if (who.Sick == Ailment.Sleep)
                 MoodPaint.Dreams(batch, who.Head, who.Feet + new Vector2(who.Way * who.Radius * 0.5f, -who.Tall * 0.55f), who.Way, who.Sickness, time);
             else if (who.Sick is Ailment.Poison or Ailment.BadPoison)

@@ -7,6 +7,7 @@ internal class UltraBallProjectile : BasePkballProjectile
     protected override int PokeballItem => ModContent.ItemType<UltraBallItem>();
     protected override Color GlowColor { get; } = new(255, 215, 60); // Yellow
     protected override float CatchModifier => 2f;
+    protected override float BreakChance => 0.3f;
 }
 
 internal class UltraBallMiniItem : BasePkballMiniItem

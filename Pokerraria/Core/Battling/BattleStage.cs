@@ -471,7 +471,7 @@ public sealed class BattleStage : ModSystem
             var middle = (own ?? foe.Value) * 0.5f + (foe ?? own.Value) * 0.5f;
             if (!_open)
                 return middle - new Vector2(0f, 26f);
-            return middle + Fx.Lean - new Vector2(0f, BattleLook.Height * 0.12f / _zoom);
+            return middle + Fx.Lean - new Vector2(0f, BattleLook.Height * (BattleGround.InArena ? 0.12f : 0.15f) / _zoom);
         }
     }
 
@@ -487,8 +487,8 @@ public sealed class BattleStage : ModSystem
     private static float ZoomFor(float spare)
     {
         float width = BattleLook.Width, height = BattleLook.Height;
-        // In the arena of a Gym there's more around them to see
-        var closest = Math.Max(1.5f, MathF.Round(height / (BattleGround.InArena ? 480f : 360f) * 2f) / 2f);
+        // Close enough to be the biggest thing on the screen, with room for what's around them to be seen
+        var closest = Math.Max(1.5f, MathF.Round(height / (BattleGround.InArena ? 480f : 450f) * 2f) / 2f);
         if (Both() is not ({ } own, { } foe))
             return closest;
         var fits = Math.Min(width * 0.56f / (MathF.Abs(own.X - foe.X) + 110f), height * 0.42f / (MathF.Abs(own.Y - foe.Y) + 90f));

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Pokerraria.Content.Buffs;
 using Pokerraria.Content.Configs;
+using Pokerraria.Content.WorldGeneration;
 using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Systems;
 
@@ -39,6 +40,13 @@ public class WildSpawns : GlobalNPC
 
     public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
     {
+        // Nothing at all, whoever put it there: this is the last one to touch it. The tile is the ground it would stand on
+        if (PeacefulPlaces.Contains(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY - 1))
+        {
+            pool.Clear();
+            return;
+        }
+
         var config = GameplayConfig.Instance;
         if (config.NonPokemonSpawnRateMultiplier != 1f)
             foreach (var type in pool.Keys.ToList())

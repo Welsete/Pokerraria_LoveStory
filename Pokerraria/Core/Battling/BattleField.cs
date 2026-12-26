@@ -114,7 +114,7 @@ public sealed class BattleField
                     ref var gone = ref switchedIn.Side.ActivePokemon;
                     gone.DisabledMove = 0;
                     gone.Volatiles?.Clear();
-                    (gone.Confused, gone.Seeded) = (false, false);
+                    (gone.Confused, gone.Seeded, gone.Focused) = (false, false, false);
                 }
 
                 // Stat stages stay with the Pokémon only while it's on the field
@@ -239,7 +239,7 @@ public sealed class BattleField
                     mon.Volatiles.Add(vol);
                 else
                     mon.Volatiles.Remove(vol);
-                (mon.Confused, mon.Seeded) = (mon.Volatiles.Contains(VolatileEffect.Confusion), mon.Volatiles.Contains(VolatileEffect.LeechSeed));
+                (mon.Confused, mon.Seeded, mon.Focused) = (mon.Volatiles.Contains(VolatileEffect.Confusion), mon.Volatiles.Contains(VolatileEffect.LeechSeed), mon.Volatiles.Contains(VolatileEffect.FocusEnergy));
                 // Disable blocks the last move the Pokémon used
                 if (vol == VolatileEffect.Disable)
                 {

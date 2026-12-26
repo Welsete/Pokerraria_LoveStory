@@ -10,7 +10,8 @@ namespace Pokerraria.Content.Projectiles;
 /// <summary>
 ///     The flashes of a Pokémon going in and out of its ball, on every client: the white burst when the ball pops open
 ///     (<see cref="PopOpen" />) and the red beam pulling the Pokémon back in when it's recalled (<see cref="AddRecall" />),
-///     which keeps playing after the pet itself is gone. Purely visual.
+///     which keeps playing after the pet itself is gone; and the halves of one that breaks (<see cref="Break" />). Purely
+///     visual.
 /// </summary>
 [Autoload(Side = ModSide.Client)]
 public sealed class PokeBallVisuals : ModSystem
@@ -22,11 +23,24 @@ public sealed class PokeBallVisuals : ModSystem
 
     private static readonly List<Flash> Flashes = [];
     private static readonly List<Recall> Recalls = [];
+    private static readonly List<Half> Halves = [];
     private static Asset<Texture2D> _glow;
 
     private sealed class Flash
     {
         public Vector2 Position;
+        public int Age;
+    }
+
+    // Ticks the halves of a broken ball stay on the ground, the last ones fading
+    private const int BrokenTime = 110, BrokenFade = 30;
+
+    private sealed class Half
+    {
+        public Texture2D Texture;
+        public Rectangle Source;
+        public Vector2 At, Move;
+        public float Turn, Spin, Scale;
         public int Age;
     }
 
@@ -56,6 +70,27 @@ public sealed class PokeBallVisuals : ModSystem
     {
         Flashes.Clear();
         Recalls.Clear();
+        Halves.Clear();
+    }
+
+    /// <summary>
+    ///     A ball coming apart: its two halves jump, roll and fade away.
+    /// </summary>
+    /// <param name="source">The ball in its sheet.</param>
+    public static void Break(Vector2 at, Texture2D texture, Rectangle source, Vector2 move, float scale)
+    {
+        SoundEngine.PlaySound(SoundID.Shatter with { Volume = 0.5f, Pitch = 0.45f, MaxInstances = 3 }, at);
+        for (var i = 0; i < 2; i++)
+        {
+            Halves.Add(new Half
+            {
+                Texture = texture, Source = new Rectangle(source.X, source.Y + i * source.Height / 2, source.Width, source.Height / 2), At = at + new Vector2(0f, i * 6f - 3f),
+                Move = new Vector2(move.X * 0.25f + (i == 0 ? -1.3f : 1.3f) * Main.rand.NextFloat(0.8f, 1.3f), -Main.rand.NextFloat(2.4f, 3.6f)), Spin = (i == 0 ? -1f : 1f) * Main.rand.NextFloat(0.12f, 0.24f), Scale = scale
+            });
+        }
+
+        for (var i = 0; i < 9; i++)
+            Dust.NewDustPerfect(at, DustID.TreasureSparkle, Main.rand.NextVector2Circular(2.4f, 2.4f)).noGravity = true;
     }
 
     /// <summary>
@@ -124,17 +159,43 @@ public sealed class PokeBallVisuals : ModSystem
         }
 
         Recalls.RemoveAll(recall => recall.Age >= RecallTime);
+
+        foreach (var half in Halves)
+        {
+            half.Age++;
+            half.Move.Y = Math.Min(8f, half.Move.Y + 0.24f);
+            var before = half.Move;
+            half.Move = Collision.TileCollision(half.At - new Vector2(5f), half.Move, 10, 10);
+            if (half.Move.X != before.X)
+                half.Move.X = -before.X * 0.5f;
+            if (half.Move.Y != before.Y)
+            {
+                half.Move = new Vector2(half.Move.X * 0.6f, before.Y > 1.2f ? -before.Y * 0.4f : 0f);
+                half.Spin *= 0.55f;
+            }
+
+            half.At += half.Move;
+            half.Turn += half.Spin;
+        }
+
+        Halves.RemoveAll(half => half.Age >= BrokenTime);
     }
 
     public override void PostDrawTiles()
     {
-        if (Flashes.Count == 0 && Recalls.Count == 0)
+        if (Flashes.Count == 0 && Recalls.Count == 0 && Halves.Count == 0)
             return;
 
         var spriteBatch = Main.spriteBatch;
         var transform = Main.GameViewMatrix.TransformationMatrix;
         spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState,
             DepthStencilState.None, Main.Rasterizer, null, transform);
+
+        foreach (var half in Halves)
+        {
+            var light = Lighting.GetColor((int)(half.At.X / 16f), (int)(half.At.Y / 16f));
+            spriteBatch.Draw(half.Texture, half.At - Main.screenPosition, half.Source, Color.Lerp(light, Color.White, 0.2f) * MathHelper.Clamp((BrokenTime - half.Age) / (float)BrokenFade, 0f, 1f), half.Turn, half.Source.Size() / 2f, half.Scale, SpriteEffects.None, 0f);
+        }
 
         foreach (var recall in Recalls)
         {

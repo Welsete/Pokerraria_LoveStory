@@ -22,6 +22,7 @@ internal sealed partial class GymShow
         Shout = Line = Title = Guide = null;
         Prompts.Clear();
         Hall.Ball = default;
+        Hall.Capsule = default;
         Hall.Eyes = default;
         Hall.Rocks.Clear();
         Hall.Actors.Clear();

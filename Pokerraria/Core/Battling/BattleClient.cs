@@ -40,6 +40,11 @@ public sealed class BattleClient(IBattleProvider provider)
     public byte Pick;
     public bool TieRequest;
 
+    /// <summary>
+    ///     How many times they tried to run from this battle and couldn't (see <see cref="Fleeing" />).
+    /// </summary>
+    public int FleeAttempts;
+
     // This is only used by the server
     public string CachedTeamSpec;
 
@@ -159,6 +164,7 @@ public sealed class BattleClient(IBattleProvider provider)
         Provider.StopBattleEffects();
         Battle = null;
         Pick = 0;
+        FleeAttempts = 0;
         TieRequest = false;
         Foe = null;
         CurrentRequest = ShowdownRequest.None;

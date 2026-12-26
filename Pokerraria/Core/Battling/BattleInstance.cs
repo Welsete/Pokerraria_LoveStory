@@ -342,6 +342,12 @@ public sealed class BattleInstance
                 {
                     Log(element.ToString());
 
+                    if (element is MessageElement { Message: { } own } && own.StartsWith(OwnNote))
+                    {
+                        BattleLog.Note(pWriter, own[OwnNote.Length..].Trim());
+                        continue;
+                    }
+
                     if (element is MessageElement { Message: { } note } && note.StartsWith(StageNote))
                     {
                         var parts = note[StageNote.Length..].Split(';');
@@ -397,6 +403,12 @@ public sealed class BattleInstance
     }
 
     /// <summary>
+    ///     Marks a line of the mod's own among the simulator's, so it's shown in its place in the turn: the name of its text
+    ///     comes after it.
+    /// </summary>
+    internal const string OwnNote = "pokerraria-note;";
+
+    /// <summary>
     ///     Marks a stage change of accuracy or evasion that <see cref="ParseSafely" /> turned into a message line.
     /// </summary>
     private const string StageNote = "terramon-stage;";
@@ -418,6 +430,9 @@ public sealed class BattleInstance
             // Heart Swap doesn't say which stats it swaps, because it's all of them
             else if (parts.Length >= 4 && parts[1] is "-swapboost" && (parts.Length == 4 || parts[4].StartsWith('[')))
                 lines[i] = string.Join('|', [..parts[..4], "atk, def, spa, spd, spe", ..parts[4..]]);
+            // Most of the time a move that fails doesn't say what failed, and it isn't read without it
+            else if (parts.Length == 3 && parts[1] is "-fail")
+                lines[i] += "|move";
         }
 
         output = string.Join('\n', lines);

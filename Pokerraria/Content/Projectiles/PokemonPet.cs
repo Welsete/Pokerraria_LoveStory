@@ -62,7 +62,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
     // Pokémon grows out of a white flash. Counted on every client from when the pet appears there, so other players
     // see it too (pets are synced on their own).
     internal const int BallFlight = 14;
-    private const int GrowTime = 20;
+    internal const int GrowTime = 20;
     private int _sendOutTime;
     private bool _skipSendOut;
     private Vector2 _ballStart;
@@ -957,24 +957,22 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
 
     /// <summary>
     ///     Goes to its place in a battle: there at once when it's coming out of its ball or from far away, walking otherwise.
+    ///     It always walks on the floor of the battle: the land is only scenery then, and one of its bumps would keep it up
+    ///     there.
     /// </summary>
     /// <param name="feet">Its place, on the floor.</param>
-    internal void TakePlace(Vector2 feet)
+    /// <param name="atOnce">Whether nobody is looking yet.</param>
+    internal void TakePlace(Vector2 feet, bool atOnce = false)
     {
         if (BattleGround.Hovers(ID))
             feet.Y -= BattleGround.Height;
         Projectile.tileCollide = false;
         Projectile.rotation = Projectile.gfxOffY = 0f;
         Projectile.spriteDirection = Projectile.direction = -BattleGround.Way;
-        var way = feet - Projectile.Bottom;
-        var far = way.Length();
-        if (_sendOutTime <= BallFlight || far > 240f)
-        {
-            Projectile.Bottom = feet;
-            Projectile.velocity = Vector2.Zero;
-        }
-        else
-            Projectile.velocity = far < 3f ? way : way * (3f / far);
+        var way = feet.X - Projectile.Bottom.X;
+        var there = atOnce || _sendOutTime <= BallFlight || MathF.Abs(way) > 240f;
+        Projectile.Bottom = there ? feet : new Vector2(Projectile.Bottom.X, feet.Y);
+        Projectile.velocity = there ? Vector2.Zero : new Vector2(MathHelper.Clamp(way, -3f, 3f), 0f);
     }
 
     public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs,

@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Pokerraria.Content.Cinema;
 using Pokerraria.Content.Commands;
 using Pokerraria.Content.Configs;
@@ -264,14 +262,6 @@ public sealed partial class AdminPanelUI
     private static void Side(string condition) => BendTarget($"it.side.addSideCondition('{condition}', it);");
 
     #endregion
-
-    private static string Plain(string text)
-    {
-        var decomposed = (text ?? "").ToLowerInvariant().Normalize(NormalizationForm.FormD);
-        return new string(decomposed.Where(c =>
-            CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark &&
-            c != '-' && c != ' ').ToArray());
-    }
 
     private static void Say(string key, params object[] args)
         => Main.NewText(Text(key, args), TerramonCommand.ChatColorYellow);

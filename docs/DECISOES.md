@@ -48,7 +48,7 @@ Escolhas do Claude nessa primeira versão, que valem se o Welsete gostar no test
 
 - Azul da noite, aurora, latão e o coração da LoveStory, só na batalha. As outras telas ficam como estão (em novembro um tema para todas elas foi desfeito).
 - Toda luta começa com o mundo rachando e vira noite de aurora enquanto dura, só para quem luta. Com sol forte na batalha o dia fica. Tem opção para desligar.
-- A câmera chega perto (4x em 1440p, 3x em 1080p) e se afasta sozinha se os dois Pokémon estiverem longe. No salão do Ginásio do Brock é 3x e 2x, para o cenário 3D aparecer.
+- A câmera chega perto (3x em 1440p, 2,5x em 1080p) e se afasta sozinha se os dois Pokémon estiverem longe. Era 4x e 3x; em 26/12 o Welsete achou perto demais. No salão do Ginásio do Brock é 3x e 2x, para o cenário 3D aparecer.
 - A abertura e os efeitos não seguram o turno: o tempo de cada passo continua sendo o do `BattlePlayback`.
 - Capturar no meio da luta ganha a mesma faixa de vencer.
 
@@ -102,7 +102,7 @@ Escolhas do Claude nessa versão, que valem se o Welsete gostar no teste:
 - Vencer e perder do líder contam por mundo; a insígnia continua sendo do personagem. Por isso as cenas completas e o baú valem de novo em cada mundo.
 - A rachadura no céu também é de cada mundo.
 - As falas do Brock ficam em `NPCs.Brock` (`Dialogue`, `Talks` e `Barks`), para o Welsete trocar à vontade. As que tocam na história seguem `PLOT_TWIST.md`.
-- Bola que falha fora da luta: o selvagem foge em 12% a 32% das vezes (os rápidos mais) e parte para cima em 20% a 42% (os fortes mais). Shiny nunca foge.
+- Bola que falha fora da luta: vale o temperamento de cada espécie (ver "Lista de 26/12"). Shiny nunca foge.
 - Na Pokédex cada Pokémon obtido acende uma estrela, e todos juntos formam um coração. As três abas "???" saíram porque não faziam nada; no lugar delas ficaram a do jogador, a shiny e a do mundo, que antes se escondiam em um botão só.
 - "Obedecer sempre" é um interruptor do painel de testes. No jogo normal a regra das insígnias continua valendo.
 - Cada música tem um ponto certo de volta (`seam`), achado com `tools/music/seam`. Mudou a música, tem que rodar de novo: em alguns pontos o leitor do jogo trava.
@@ -133,3 +133,19 @@ Escolhas do Claude ao colocar no jogo, que valem se o Welsete gostar no teste:
 - Eventos (Equipe Rocket, invasão dos Spearow, Torre de Lavender): em que versão entram e se fazem parte da história do capítulo 1?
 - Chefes Pokémon no estilo Terraria (Gengar da Torre de Lavender, Mewtwo final em duas batalhas): ataques, fases e em que versão entram.
 - Multiplayer é prioridade em alguma versão antes da 1.0?
+
+### Lista de 26/12: lutas e capturas (2026-12-26)
+
+- 2026-12-26 · Fugir de um selvagem tem que poder falhar, e de líder ou treinador não dá para fugir.
+- 2026-12-26 · Bola que erra um selvagem tem que poder se perder.
+- 2026-12-26 · Selvagem em que a bola é jogada direto tem que poder fugir ("fugiu!", com animação) ou começar a luta, conforme a agressividade dele. Se ele derrotar a equipe toda, também vai embora.
+- 2026-12-26 · Nada nasce dentro do Ginásio.
+- 2026-12-26 · Focus Energy merece animação, e o Onix tem que voltar para a bola do Brock.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste (os números ficam em `Core/Battling/Fleeing.cs`, `Core/Systems/WildTempers.cs` e no `BreakChance` de cada bola):
+
+- Fuga: 62% com a mesma velocidade, até 95% para quem é bem mais rápido e 30% para quem é bem mais lento, e mais 14% a cada tentativa. Falhou, perde a vez. Fantasmas e quem tem Run Away sempre escapam. Se a luta travar por 12 segundos, o botão deixa sair de qualquer jeito.
+- Temperamentos (chance de fugir e de atacar depois de uma bola que falha): Dócil 6% e 5%, Desconfiado 16% e 18%, Arisco 45% e 4%, Bravo 7% e 45%, Feroz 3% e 72%. Cada bola a mais aumenta em 35% as duas. Abra quase sempre some, Metapod e Kakuna nunca saem do lugar, e shiny nunca foge.
+- Cada um foge do seu jeito: corre, voa, cava, mergulha, some no ar (Abra) ou desaparece aos poucos (Fantasmas).
+- Bola que erra quebra em 50% das vezes (Poké e Premier), 40% (Grande), 30% (Ultra e Cherish) e nunca (Mestra). A que não quebra fica no chão.
+- Clicar na caixa da luta só pula o tempo de leitura. O golpe, a vida descendo e o desmaio sempre aparecem.

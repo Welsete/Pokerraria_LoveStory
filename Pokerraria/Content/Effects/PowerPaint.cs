@@ -355,4 +355,205 @@ internal static class PowerPaint
             Fill(batch, Corners.AsSpan(0, 3), foot, 1f, lit);
         }
     }
+
+    #region Focus
+
+    /// <summary>
+    ///     How long gathering focus goes on, when the eyes light up, and when the sight closes on the other one (ticks).
+    /// </summary>
+    public const float FocusLength = 108f, FocusGleam = 50f, FocusLock = 68f;
+
+    private static readonly Color Calm = new(150, 196, 255), Warm = new(255, 206, 92), Aim = new(255, 82, 86);
+
+    // Half of a ring lying on the ground: the one behind who stands there or the one in front
+    private static void FloorRing(SpriteBatch batch, Vector2 feet, float radius, Color color, float strength, bool front, int gap = 0)
+    {
+        var steps = Math.Max(24, (int)(radius * 1.5f));
+        for (var i = 0; i < steps; i++)
+        {
+            var (sin, cos) = MathF.SinCos(MathHelper.TwoPi * i / steps);
+            if (sin > 0f == front && (gap == 0 || i % gap != 0))
+                Dot(batch, feet.X + cos * radius, feet.Y + sin * radius * 0.27f, 2, 1, P.Additive(color, strength));
+        }
+    }
+
+    /// <summary>
+    ///     Light shining for an instant on something sharp: four thin points.
+    /// </summary>
+    /// <param name="reach">How far the long ones go.</param>
+    public static void Gleam(SpriteBatch batch, Vector2 at, float reach, float strength, Color color)
+    {
+        if (strength <= 0f)
+            return;
+        Glow(batch, at, reach * 0.9f, color, 0.7f * strength);
+        Glow(batch, at, reach * 0.34f, Color.White, strength);
+        for (var arm = 0; arm < 4; arm++)
+        {
+            var across = arm < 2;
+            var length = reach * (across ? 1f : 0.5f) * (0.35f + 0.65f * strength);
+            var way = arm % 2 == 0 ? 1f : -1f;
+            for (var d = 0f; d < length; d += Px)
+            {
+                var left = 1f - d / length;
+                var thick = left > 0.8f ? 3 : left > 0.45f ? 2 : 1;
+                var tint = P.Mix(color, Color.White, left) * Math.Min(1f, strength * (0.35f + left));
+                var off = (thick - 1) * 0.5f * Px;
+                if (across)
+                    Dot(batch, at.X + way * d, at.Y - off, 1, thick, tint);
+                else
+                    Dot(batch, at.X - off, at.Y + way * d, thick, 1, tint);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     A Pokémon gathering all it has into one look: the light around it runs to it, everything goes quiet, its eyes
+    ///     shine, and a sight closes on the other one.
+    /// </summary>
+    /// <param name="way">Where the other one is: 1 to the right, -1 to the left.</param>
+    /// <param name="foe">The middle of the other one, and about how wide it is to each side.</param>
+    public static void Focus(SpriteBatch batch, Vector2 feet, float radius, float tall, int way, Vector2 foe, float wide, float age, int seed, float time, bool front)
+    {
+        var middle = feet - new Vector2(0f, tall * 0.5f);
+        var gather = MathHelper.Clamp(age / FocusGleam, 0f, 1f);
+        var after = age - FocusGleam;
+        if (!front)
+        {
+            // The rest of the world gets darker, so the light is seen by day too
+            var night = MathHelper.Clamp(age / 22f, 0f, 1f) * MathHelper.Clamp((FocusGleam + 14f - age) / 14f, 0f, 1f);
+            Glow(batch, middle, 230f, P.NightLow, 0.72f * night, 0.86f, true);
+            Glow(batch, middle, radius * (1f + 1.4f * gather * gather), P.Mix(Calm, Warm, gather), after < 0f ? 0.7f * gather * gather : 0.95f * MathHelper.Clamp(1f - after / 52f, 0f, 1f));
+        }
+
+        // Rings on the ground close on it, and one runs away at the end
+        for (var i = 0; i < 4; i++)
+        {
+            var t = (age - i * 9f) / 24f;
+            if (t is > 0f and < 1f)
+                FloorRing(batch, feet, MathHelper.Lerp(168f, radius * 0.75f, P.OutCubic(t)), P.Mix(Calm, Warm, i / 3f), MathF.Sin(t * MathF.PI) * 0.95f, front);
+        }
+
+        if (after is > 0f and < 22f)
+        {
+            FloorRing(batch, feet, MathHelper.Lerp(radius * 0.8f, 210f, P.OutCubic(after / 22f)), Warm, 1f - after / 22f, front);
+            FloorRing(batch, feet, MathHelper.Lerp(radius * 0.6f, 150f, P.OutCubic(after / 22f)), Color.White, (1f - after / 22f) * 0.8f, front);
+        }
+
+        // Light runs to it from all around, turning a little on the way
+        for (var i = 0; i < 46; i++)
+        {
+            if (P.Hash(seed + i * 5) < 0.5f == front)
+                continue;
+            var t = (age - P.Hash(seed * 3 + i) * 27f) / (15f + 7f * P.Hash(seed * 7 + i));
+            if (t is <= 0f or >= 1.2f)
+                continue;
+            var from = MathHelper.TwoPi * P.Hash(seed * 11 + i);
+            var far = 96f + 104f * P.Hash(seed * 13 + i);
+            for (var k = 0; k < 20; k++)
+            {
+                var u = t - k * 0.013f;
+                if (u is <= 0f or >= 1f)
+                    continue;
+                var r = far * (1f - u * u);
+                var (sin, cos) = MathF.SinCos(from + (1f - u) * (i % 2 == 0 ? 0.9f : -0.9f));
+                var tint = P.Mix(P.Mix(Calm, Warm, u * 1.2f), Color.White, k == 0 ? 0.8f : 0.2f);
+                Dot(batch, middle.X + cos * r, middle.Y + sin * r * 0.72f, k < 6 ? 2 : 1, k < 6 ? 2 : 1, P.Additive(tint, (1f - k / 20f) * Math.Min(1f, u * 4f)));
+            }
+        }
+
+        // What lies on the ground rises with it, and is thrown away
+        for (var i = 0; front && i < 12; i++)
+        {
+            var side = (i % 2 == 0 ? -1f : 1f) * (0.5f + 1.5f * P.Hash(seed + i * 17)) * radius;
+            var high = 8f + 26f * P.Hash(seed + i * 19);
+            var start = 8f + 16f * P.Hash(seed + i * 23);
+            if (age < start || after > 26f)
+                continue;
+            var up = MathHelper.Clamp((age - start) / (FocusGleam - start), 0f, 1f);
+            var at = new Vector2(feet.X + side, feet.Y - high * up * up * (3f - 2f * up) + MathF.Sin(time * 9f + i) * 1.4f * up);
+            if (after > 0f)
+                at += new Vector2(Math.Sign(side) * after * (2.2f + 2f * P.Hash(seed + i)), -after * 1.5f + after * after * 0.13f);
+            var fade = after > 14f ? 1f - (after - 14f) / 12f : 1f;
+            var size = 1 + i % 3 / 2 + (i % 4 == 0 ? 1 : 0);
+            Dot(batch, at.X, at.Y + Px, size + 1, size, P.Ink * (0.8f * fade));
+            Dot(batch, at.X, at.Y, size + 1, size, P.Mix(new Color(176, 160, 148), Warm, 0.5f * gather) * fade);
+        }
+
+        // Then the strength of it climbs around it
+        for (var i = 0; after > 0f && i < 40; i++)
+        {
+            if (P.Hash(seed * 29 + i) < 0.5f == front)
+                continue;
+            var t = (after - P.Hash(seed * 31 + i) * 34f) / 20f;
+            if (t is <= 0f or >= 1f)
+                continue;
+            var side = (P.Hash(seed * 37 + i) * 2f - 1f) * radius * 1.15f;
+            var high = (int)(6f + 13f * P.Hash(seed * 41 + i));
+            var bottom = feet.Y - t * (tall + 34f) + 4f;
+            var tint = P.Mix(Warm, Color.White, P.Hash(i) * 0.7f);
+            Dot(batch, feet.X + side * (1f - 0.24f * t), bottom - high * Px, 1, high, P.Additive(tint, MathF.Sin(t * MathF.PI)));
+            Dot(batch, feet.X + side * (1f - 0.24f * t), bottom - high * Px * 0.7f, 2, high / 3, P.Additive(Color.White, 0.6f * MathF.Sin(t * MathF.PI)));
+        }
+
+        if (!front)
+            return;
+        // The eyes
+        var shine = age - FocusGleam + 2f;
+        if (shine is > 0f and < 24f)
+        {
+            var strength = shine < 3f ? shine / 3f : 1f - MathF.Pow((shine - 3f) / 21f, 1.5f);
+            Gleam(batch, EyesOf(feet, radius, tall, way) + new Vector2(way * shine * 0.5f, 0f), 74f, strength, Warm);
+        }
+
+        Sight(batch, foe, Math.Clamp(wide, 22f, 40f), age - FocusGleam - 4f, FocusLock - FocusGleam - 4f, FocusLength - FocusGleam - 4f);
+    }
+
+    /// <summary>
+    ///     About where the eyes of a Pokémon are.
+    /// </summary>
+    public static Vector2 EyesOf(Vector2 feet, float radius, float tall, int way) => feet + new Vector2(way * radius * 0.3f, -tall * 0.7f);
+
+    // A sight that turns as it closes on someone, stays for a moment and goes
+    private static void Sight(SpriteBatch batch, Vector2 at, float radius, float age, float closes, float length)
+    {
+        if (age <= 0f || age >= length)
+            return;
+        var t = Math.Min(1f, age / closes);
+        var size = radius * (1f + 1.9f * (1f - P.OutBack(t, 1.4f)));
+        var turn = (1f - P.OutCubic(t)) * 2.2f;
+        var seen = Math.Min(1f, age / 5f) * Math.Min(1f, (length - age) / 9f);
+        var since = age - closes;
+        var hit = since is >= 0f and < 7f ? 1f - since / 7f : 0f;
+        var tint = P.Mix(Aim, Color.White, 0.15f + 0.85f * hit);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            // Its shadow first, so it's seen over anything
+            var color = pass == 0 ? P.Ink * (0.6f * seen) : tint * seen;
+            var down = pass == 0 ? (float)Px : 0f;
+            var steps = (int)(size * 2.6f);
+            for (var i = 0; i < steps; i++)
+            {
+                var a = MathHelper.TwoPi * i / steps;
+                // Four pieces, open where the marks are
+                if (MathF.Abs(MathF.Sin(a * 2f)) < 0.34f)
+                    continue;
+                var (sin, cos) = MathF.SinCos(a + turn);
+                Dot(batch, at.X + cos * size, at.Y + sin * size + down, 2, 2, color);
+            }
+
+            for (var arm = 0; arm < 4; arm++)
+            {
+                var (sin, cos) = MathF.SinCos(MathHelper.PiOver2 * arm + turn);
+                for (var d = size * 0.66f; d < size * 1.24f; d += Px)
+                    Dot(batch, at.X + cos * d, at.Y + sin * d + down, 2, 2, color);
+            }
+
+            if (since >= 0f)
+                Dot(batch, at.X - Px, at.Y - Px + down, 3, 3, color);
+        }
+
+        Glow(batch, at, size * 1.7f, Aim, (0.22f + 0.6f * hit) * seen);
+    }
+
+    #endregion
 }

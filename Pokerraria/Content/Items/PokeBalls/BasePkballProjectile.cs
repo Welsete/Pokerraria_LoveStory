@@ -44,11 +44,10 @@ internal abstract class BasePkballProjectile : ModProjectile
     protected virtual Color GlowColor => Color.White;
 
     /// <summary>
-    ///     The denominator (1/x) for the probability of dropping this projectile's respective Poké Ball item,
-    ///     <see cref="PokeballItem" />, when killed without catching a Pokémon.
-    ///     Default is 3, meaning a 1/3 or approximately 33.33% chance.
+    ///     The chance of this ball breaking when it hits nothing, 0 to 1. One that doesn't stays there to be picked up. The
+    ///     better the ball, the harder it is to break.
     /// </summary>
-    protected virtual int DropItemChanceDenominator => 3;
+    protected virtual float BreakChance => 0.5f;
 
     public override string Texture => "Pokerraria/Assets/Items/PokeBalls/" + GetType().Name;
 
@@ -203,18 +202,26 @@ internal abstract class BasePkballProjectile : ModProjectile
             d.noGravity = true;
         }
 
-        // Prevent duplicate drops in multiplayer
-        if (Projectile.owner != Main.myPlayer) return;
+        // Whoever threw it decides, and picks it up. In the shimmer it turned into another one
+        if (Projectile.owner != Main.myPlayer || Projectile.shimmerWet)
+            return;
+        if (Main.rand.NextFloat() < BreakChance)
+        {
+            Break();
+            CombatText.NewText(Projectile.getRect(), new Color(255, 130, 110), Language.GetTextValue("Mods.Pokerraria.Misc.BallBroke"));
+            return;
+        }
 
-        // Drop the item when the projectile is destroyed
-        var item = 0;
-        if (!Projectile.shimmerWet && Main.rand.NextBool(DropItemChanceDenominator))
-            item = Item.NewItem(Projectile.GetSource_DropAsItem(), Projectile.getRect(), PokeballItem);
-
-        // Sync the drop for multiplayer
-        // Note the usage of Terraria.ID.MessageID, please use this!
-        if (Main.netMode == NetmodeID.MultiplayerClient && item >= 0)
+        var item = Item.NewItem(Projectile.GetSource_DropAsItem(), Projectile.getRect(), PokeballItem);
+        if (Main.netMode == NetmodeID.MultiplayerClient)
             NetMessage.SendData(MessageID.SyncItem, -1, -1, null, item, 1f);
+    }
+
+    // Its two halves come apart
+    private void Break()
+    {
+        if (!Main.dedServ)
+            Projectiles.PokeBallVisuals.Break(Projectile.Center, TextureAssets.Projectile[Type].Value, new Rectangle(0, Projectile.frame * 24, 24, 24), Projectile.velocity, Projectile.scale);
     }
 
     // On the court of a battle the land behind it doesn't stop the ball, but its floor does
@@ -675,8 +682,9 @@ internal abstract class BasePkballProjectile : ModProjectile
         SoundEngine.PlaySound(in TerramonSoundID.CatchFail, Projectile.position);
         ScreenWarp.Wave(Projectile.Center, 0.4f);
 
-        // Burst open: a last bright flash that fades out
+        // Burst open: a last bright flash that fades out, and nothing left of the ball
         _glowStrength = 1f;
+        Break();
 
         // Broke free mid-battle: come back out and the foe gets a free turn, as throwing the ball used the player's turn
         if (_capture.BattleClient?.Foe is TerramonPlayer thrower)
@@ -722,13 +730,9 @@ internal abstract class BasePkballProjectile : ModProjectile
             newPoke.NPC.spriteDirection = _capture.NPC.spriteDirection;
             newPoke.NPC.FindFrame();
             if (newPoke.Data.HP == 0)
-                newPoke.AfterFailedCatchWhileKnockedOut();
+                newPoke.AfterFailedCatchWhileKnockedOut(Projectile.owner);
             else
-                newPoke.AfterFailedCatch(Projectile.owner);
-            //newPoke.isShimmer = capture.isShimmer;
-            //newPoke.level = capture.level;
-            //newPoke.catchAttempts = capture.catchAttempts + 1;
-            //Main.NewText($"Catch attempts: {newPoke.catchAttempts}", Color.Firebrick);
+                newPoke.AfterFailedCatch(Projectile.owner, _capture.BrokenOut + 1);
         }
 
         _capture = null;

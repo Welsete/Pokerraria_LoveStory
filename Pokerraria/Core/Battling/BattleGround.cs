@@ -15,8 +15,8 @@ namespace Pokerraria.Core.Battling;
 /// </summary>
 public sealed class BattleGround : ModPlayer
 {
-    // Between the feet of both Pokémon: the small ones, and the longest
-    private const float Nearest = 144f, Furthest = 200f;
+    // Between the feet of both Pokémon, the small ones and the longest: in the arena of a Gym, and on a court
+    private static readonly (float Nearest, float Furthest) ArenaRoom = (144f, 200f), CourtRoom = (208f, 264f);
 
     // From a small Pokémon to whoever sent it out
     private const float Behind = 46f;
@@ -54,11 +54,15 @@ public sealed class BattleGround : ModPlayer
     ///     How far apart two Pokémon stand in a battle.
     /// </summary>
     public static float Apart(PokemonData one, PokemonData other)
-        => MathHelper.Clamp(PokemonAnimations.ReachOf(one) + PokemonAnimations.ReachOf(other) + 12f, Nearest, Furthest);
+    {
+        var (nearest, furthest) = _court ? CourtRoom : ArenaRoom;
+        // The room between them is the same as with the small ones
+        return MathHelper.Clamp(PokemonAnimations.ReachOf(one) + PokemonAnimations.ReachOf(other) + (_court ? 76f : 12f), nearest, furthest);
+    }
 
     // Where a trainer stands so that none of their team covers them
     private static float RoomFor(IEnumerable<PokemonData> team)
-        => Furthest / 2f + Math.Max(Behind, team.Where(mon => mon != null).Select(PokemonAnimations.ReachOf).DefaultIfEmpty().Max() * 0.9f + 22f);
+        => (_court ? CourtRoom : ArenaRoom).Furthest / 2f + Math.Max(Behind, team.Where(mon => mon != null).Select(PokemonAnimations.ReachOf).DefaultIfEmpty().Max() * 0.9f + 22f);
 
     /// <summary>
     ///     Whether a Pokémon stays in the air instead of standing.
@@ -84,19 +88,23 @@ public sealed class BattleGround : ModPlayer
         var player = Main.LocalPlayer;
         var alone = Main.netMode == NetmodeID.SinglePlayer;
         var host = client?.Foe as TrainerNPC;
-        _playerAt = RoomFor(TerramonPlayer.LocalPlayer.Party);
-        _hostAt = host == null ? 0f : RoomFor(host.GetBattleTeam());
         if (host?.Stage is { } arena)
+        {
             (_middle, _way) = (arena, 1);
+            _playerAt = RoomFor(TerramonPlayer.LocalPlayer.Party);
+        }
         else if (alone && client?.Foe is PokemonNPC or TrainerNPC && ClientConfig.Instance.BattleCourt && Under(player) is var (tile, level))
         {
+            _court = true;
+            _playerAt = RoomFor(TerramonPlayer.LocalPlayer.Party);
             _way = client.Foe.SyncedEntity.Center.X >= player.Center.X ? 1 : -1;
             _middle = new Vector2(player.Center.X + _way * _playerAt, level);
-            _court = true;
             BattleCourt.Raise(_middle, tile);
         }
         else
             return;
+
+        _hostAt = host == null ? 0f : RoomFor(host.GetBattleTeam());
 
         _taken = true;
         _apart = Wanted;
@@ -122,7 +130,7 @@ public sealed class BattleGround : ModPlayer
 
         if (host != null)
             host.NPC.spriteDirection = host.NPC.direction = -_way;
-        TerramonPlayer.LocalPlayer.ActivePetProjectile?.TakePlace(OwnFeet);
+        TerramonPlayer.LocalPlayer.ActivePetProjectile?.TakePlace(OwnFeet, true);
     }
 
     // The tile someone stands on (or would fall on) and how high they'd be. Whoever swims stays where they are, instead of going
@@ -251,6 +259,11 @@ public sealed class BattleGround : ModPlayer
     }
 
     /// <summary>
+    ///     Whether someone is still kept in their place, or on their way back to the real ground.
+    /// </summary>
+    internal static bool Holds(NPC npc) => npc == _foe && (_taken || _back > 0);
+
+    /// <summary>
     ///     Whether someone is part of the local player's battle.
     /// </summary>
     internal static bool Fights(NPC npc) => npc == _foe || (BattleClient.LocalClient?.Foe?.SyncedEntity is NPC foe && foe == npc);
@@ -321,6 +334,7 @@ public sealed class BattleGround : ModPlayer
         if (!_court)
             return;
         Player.velocity.Y = 0f;
+        Player.gfxOffY = 0f;
         Player.position.Y = PlayerFeet.Y - Player.height;
         Player.fallStart = Player.fallStart2 = (int)(Player.position.Y / 16f);
     }

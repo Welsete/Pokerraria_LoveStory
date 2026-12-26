@@ -256,6 +256,13 @@ public static class BattleLog
                 Send("Side." + sideKey, Notable,
                     LogArg.Mon(side.Side.Player, source[side.Side.Player]?.Provider?.BattleName ?? "?"));
                 break;
+            // What a Pokémon carries for a while: confused, focused, seeded... Those without a line of their own say nothing
+            case StartVolatileElement start when !IsSilent(start) && EffectKey(start.Effect?.ToString()) is { } started:
+                Send("Volatile." + started, started == "FocusEnergy" ? Notable : StatusColor, Mon(source, start.Pokemon));
+                break;
+            case EndVolatileElement end when !IsSilent(end) && EffectKey(end.Effect?.ToString()) is { } ended:
+                Send("VolatileEnd." + ended, Good, Mon(source, end.Pokemon));
+                break;
             case CureStatusElement cure:
                 Send("Cured", Good, Mon(source, cure.Pokemon));
                 break;
@@ -265,6 +272,11 @@ public static class BattleLog
                 break;
         }
     }
+
+    /// <summary>
+    ///     Logs a line of the mod's own (see <see cref="BattleInstance.OwnNote" />).
+    /// </summary>
+    internal static void Note(BinaryWriter w, string key) => Send(w, key, Bad);
 
     /// <summary>
     ///     Logs an accuracy or evasion change, which Showdown.NET can't parse as a normal boost.

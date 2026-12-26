@@ -10,7 +10,18 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - The Pokédex shows how rare each Pokémon is, where it lives and when it's there, also for the ones only seen. New pictures for the Underground Jungle, Snow and Desert, and for the forest on a full moon and on a Blood Moon.
 - Wild Pokémon have the level that was drawn for them. It was drawn twice, so many of the evolved ones were at the exact level they evolve at.
 - The Spawning Stage setting is gone, as each Pokémon has its own rule now.
-- Test panel (F8): "One from here" brings one of the Pokémon that live where you are, at its real odds.
+- Running away from a wild Pokémon can fail, and then the turn is lost. The odds go by who's faster and get better with each try; the button shows them. Ghosts and Pokémon with Run Away always get out. There's no running from trainers and Gym Leaders.
+- Every species has a temper (Docile, Wary, Skittish, Bold or Fierce), shown under its level when the mouse is on it. It decides what happens when a ball thrown outside a battle fails: the wild one waits, takes off or goes for you, and each ball that fails makes it more likely. They run, fly, dig, dive, teleport or fade away, with a "fled!" over the place. One that beats your whole team leaves too, and one that was knocked out wakes up and runs instead of vanishing.
+- A ball that misses the catch may break: half of the Poké Balls and Premier Balls, 40% of the Great Balls and 30% of the Ultra and Cherish Balls. The ones that don't break stay on the ground to be picked up. Until now most of them vanished without a word.
+- Focus Energy has a show of its own: light runs to the Pokémon, everything goes quiet, its eyes shine and a sight closes on the foe. While it lasts, a sight turns under its feet.
+- When Onix falls, Brock calls it back to its ball: he takes it out, Onix turns into light and runs back along it, and he has a few words for it.
+- Battles say what they kept to themselves: "But it failed!" when a move fails, and who got confused, focused, seeded, taunted or put in a substitute.
+- The camera stays further back in battles, and the Pokémon stand further apart.
+- Clicking the battle box only skips the time to read: every hit, drop of HP and faint is still seen. Holding it goes through the turn quickly.
+- Nothing spawns inside the Gyms and the Pokémon Center anymore, and a monster that comes in after you goes away in a puff.
+- Fixed: the player's Pokémon sometimes floated over the court, when the real ground behind it had bumps.
+- Fixed: the foe's move wasn't seen when switching Pokémon and clicking at the same time.
+- Test panel (F8): "One from here" brings one of the Pokémon that live where you are, at its real odds. The search understands what you mean: accents, plurals and small mistakes don't matter, and "teleport" shows every way to go somewhere.
 
 ## 0.6.1
 

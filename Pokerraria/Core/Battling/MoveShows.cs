@@ -17,7 +17,7 @@ namespace Pokerraria.Core.Battling;
 [Autoload(Side = ModSide.Client)]
 internal sealed class MoveShows : ModSystem
 {
-    private enum Show : byte { None, Beam, Tornado, SkyBolts, Bolts, Crackle, Quake, Explosion, Jet, Mind, Drain }
+    private enum Show : byte { None, Beam, Tornado, SkyBolts, Bolts, Crackle, Quake, Explosion, Jet, Mind, Drain, Focus }
 
     /// <summary>
     ///     The moves with something of their own, and how big it is (1 is a strong move's).
@@ -55,8 +55,12 @@ internal sealed class MoveShows : ModSystem
         [MoveID.Hypnosis] = (Show.Mind, 0.7f), [MoveID.ConfuseRay] = (Show.Mind, 0.6f), [MoveID.Kinesis] = (Show.Mind, 0.5f),
 
         [MoveID.Absorb] = (Show.Drain, 0.5f), [MoveID.MegaDrain] = (Show.Drain, 0.7f), [MoveID.GigaDrain] = (Show.Drain, 1f), [MoveID.LeechLife] = (Show.Drain, 0.8f), [MoveID.DreamEater] = (Show.Drain, 1f),
-        [MoveID.DrainPunch] = (Show.Drain, 0.7f)
+        [MoveID.DrainPunch] = (Show.Drain, 0.7f),
+
+        [MoveID.FocusEnergy] = (Show.Focus, 1f)
     };
+
+    private static readonly SoundStyle Focusing = new("Pokerraria/Sounds/battle_focus") { Volume = 0.75f };
 
     private sealed class Act
     {
@@ -104,10 +108,16 @@ internal sealed class MoveShows : ModSystem
     internal static bool Replaces(ushort move, bool beam)
         => Shows.TryGetValue((MoveID)move, out var show) && show.Show switch
         {
-            Show.Tornado => true,
+            Show.Tornado or Show.Focus => true,
             Show.Beam or Show.Jet => beam,
             _ => false
         };
+
+    /// <summary>
+    ///     When a move that takes the time of its own show is seen doing what it does, in ticks after it starts. 0 for all
+    ///     the others.
+    /// </summary>
+    internal static int Peak(ushort move) => Shows.TryGetValue((MoveID)move, out var show) && show.Show == Show.Focus ? (int)PowerPaint.FocusLock : 0;
 
     /// <summary>
     ///     A move starts.
@@ -298,6 +308,22 @@ internal sealed class MoveShows : ModSystem
                     ScreenWarp.Swirl(to, 90f + 60f * act.Size, 46, 1.5f * act.Size);
                 if (act.Time % 3 == 0)
                     Elements.Aura(Fx.Motes, type, feet, 30f);
+                break;
+
+            case Show.Focus:
+                if (started)
+                {
+                    var (own, foe) = (BattleMood.BodyOf(act.User), BattleMood.BodyOf(act.Target));
+                    Fx.Focus(own?.Feet ?? BattleStage.Ground(from), own?.Radius ?? 34f, own?.Tall ?? 48f, foe?.Middle ?? MoveVisuals.Position(act.Target) ?? from + new Vector2(way * 90f, 0f), foe?.Radius ?? 30f);
+                    SoundEngine.PlaySound(Focusing, from);
+                    ScreenWarp.Pull(from, 170f, (int)PowerPaint.FocusGleam, 0.8f);
+                }
+
+                Lighting.AddLight(from, new Vector3(0.9f, 0.72f, 0.4f) * Math.Min(1f, act.Time / PowerPaint.FocusGleam));
+                if (act.Time != (int)PowerPaint.FocusGleam)
+                    break;
+                ScreenWarp.Wave(from, 0.6f);
+                Shake(from, 4f, 14);
                 break;
 
             case Show.Drain:

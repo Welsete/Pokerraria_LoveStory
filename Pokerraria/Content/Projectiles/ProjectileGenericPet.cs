@@ -1,3 +1,4 @@
+using Pokerraria.Core.Battling;
 using Pokerraria.Core.ProjectileComponents;
 using Terraria.DataStructures;
 
@@ -74,6 +75,10 @@ public class ProjectileGenericPet : ProjectileComponent
             p.active = false;
             return;
         }
+
+        // In a battle it's told where to stand (see PokemonPet.TakePlace), whatever the land is like there
+        if (!p.isAPreviewDummy && BattleGround.PlaceOf(petProj) != null)
+            return;
 
         bool playerLeft = false;
         bool playerRight = false;

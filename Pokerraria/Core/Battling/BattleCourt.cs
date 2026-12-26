@@ -70,7 +70,7 @@ public sealed class BattleCourt : ModSystem
         var (top, under, plants) = MaterialAt(ground);
         var seed = ground.X * 7 + ground.Y;
         _picture ??= new Texture2D(Main.instance.GraphicsDevice, CourtPaint.Width, CourtPaint.Height);
-        _picture.SetData(CourtPaint.Bake(Blocks(top), Blocks(under), seed, 92));
+        _picture.SetData(CourtPaint.Bake(Blocks(top), Blocks(under), seed, 106));
         // On the grid of the world's own pixels
         _middle = new Vector2(MathF.Round(middle.X / 2f) * 2f, MathF.Round(middle.Y / 2f) * 2f);
         (_up, _shown) = (true, 1f);

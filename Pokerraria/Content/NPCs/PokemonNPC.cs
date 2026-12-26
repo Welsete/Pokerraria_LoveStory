@@ -121,41 +121,38 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     }
 
     /// <summary>
-    ///     Draws the NPC's level text above its sprite.
+    ///     Draws the NPC's level text above its sprite, and under it how it takes being thrown a ball.
     /// </summary>
     private static void DrawLevelText(SpriteBatch spriteBatch, NPC npc)
     {
         var modNPC = npc.Pokemon();
-        var text = modNPC.Mod.GetLocalization("GUI.Party.LevelDisplay").Format(modNPC.Data.Level);
-        var font = FontAssets.DeathText.Value;
-
-        const float scale = 0.375f;
-        var size = font.MeasureString(text) * scale;
-
-        var textXPos = npc.position.X - Main.screenPosition.X + 8f;
-        var textYPos = npc.position.Y - Main.screenPosition.Y + npc.gfxOffY;
+        var at = new Vector2(npc.position.X - Main.screenPosition.X + 8f, npc.position.Y - Main.screenPosition.Y + npc.gfxOffY);
         if (Math.Abs(Main.LocalPlayer.gravDir - -1f) < 0.001f)
-            textYPos = Main.screenHeight - textYPos;
-
-        var textDrawPos = new Vector2(textXPos, textYPos) - size;
+            at.Y = Main.screenHeight - at.Y;
 
         using (spriteBatch.Override(sampler: SamplerState.LinearClamp))
         {
-            var baseColor = Main.MouseTextColorReal;
-            const float rotation = 0f;
-            var origin = Vector2.Zero;
-            var baseScale = new Vector2(scale);
-            const float spread = 1.85f;
-            const float maxWidth = -1f;
+            var temper = modNPC.Temper;
+            var tall = Write(modNPC.Mod.GetLocalization("WildTempers." + temper).Value, at, 0.3f, WildTempers.ColorOf(temper));
+            Write(modNPC.Mod.GetLocalization("GUI.Party.LevelDisplay").Format(modNPC.Data.Level), at - new Vector2(0f, tall * 0.62f), 0.375f, Color.White);
+        }
 
+        return;
+
+        // Up and to the left of a point. Tells how tall it is
+        float Write(string text, Vector2 corner, float scale, Color color)
+        {
+            var font = FontAssets.DeathText.Value;
+            var size = font.MeasureString(text) * scale;
+            var baseColor = Main.MouseTextColorReal;
+            var from = corner - size;
+            const float spread = 1.85f;
             var snippets = ChatManager.ParseMessage(text, baseColor).ToArray();
             ChatManager.ConvertNormalSnippets(snippets);
             foreach (var d in BetterUIText.ShadowDirections)
-                ChatManager.DrawColorCodedString(spriteBatch, font, snippets, textDrawPos + d * spread,
-                    new Color(0, 0, 0, baseColor.A), rotation, origin, baseScale, out _, maxWidth, true);
-
-            _ = ChatManager.DrawColorCodedString(spriteBatch, font, snippets, textDrawPos, Color.White, rotation,
-                origin, baseScale, out _, maxWidth);
+                ChatManager.DrawColorCodedString(spriteBatch, font, snippets, from + d * spread, new Color(0, 0, 0, baseColor.A), 0f, Vector2.Zero, new Vector2(scale), out _, -1f, true);
+            _ = ChatManager.DrawColorCodedString(spriteBatch, font, text, from, color, 0f, Vector2.Zero, new Vector2(scale));
+            return size.Y;
         }
     }
 
@@ -249,6 +246,7 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     {
         if (PlasmaState)
             return;
+        DrawStartle(spriteBatch, screenPos);
 
         // The HP and status of the battle turn being shown (see BattlePlayback)
         if (Data != null && BattlePlayback.ShownHP(Data) == 0)
@@ -341,8 +339,8 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
         // On its way out, or seeing red
         if (!PlasmaState && NPC.alpha > 0)
             drawColor *= NPC.Opacity;
-        else if (_temper == Temper.Angry)
-            drawColor = Color.Lerp(drawColor, drawColor.MultiplyRGB(new Color(255, 120, 110)), 0.55f + 0.45f * MathF.Sin(_temperTime * 0.5f));
+        else if (_reaction == Reaction.Charges)
+            drawColor = Color.Lerp(drawColor, drawColor.MultiplyRGB(new Color(255, 120, 110)), 0.55f + 0.45f * MathF.Sin(_reactionTime * 0.5f));
 
         var isHighlighted = NPC.whoAmI == _highlightedNPCIndex;
 
@@ -375,12 +373,12 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
                 ? PokemonPet.GrayscaleColor(drawColor)
                 : drawColor;
 
-            if (animTexture != null)
-                spriteBatch.Draw(animTexture, drawPos, animSource, adjustedColor, rotation, animOrigin,
-                    NPC.scale * animScale, effects, 0f);
-            else
-                spriteBatch.Draw(mainTextureValue, drawPos, NPC.frame, adjustedColor, rotation,
-                    frameSize / new Vector2(2, 2), NPC.scale, effects, 0f);
+            var (picture, source, origin, size) = animTexture != null
+                ? (animTexture, animSource, animOrigin, NPC.scale * animScale * _shape)
+                : (mainTextureValue, NPC.frame, frameSize / 2f, NPC.scale * _shape);
+            drawPos.Y += Bury(ref source, animTexture != null ? origin.Y : source.Height, size.Y);
+            DrawWake(spriteBatch, screenPos, picture, drawPos, source, origin, size, effects);
+            spriteBatch.Draw(picture, drawPos, source, adjustedColor, rotation, origin, size, effects, 0f);
 
             if (isHighlighted)
             {
@@ -394,7 +392,7 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
                 : PokemonEntityLoader.GlowTextureCache;
             // Glowmasks are drawn over the old sprite sheet's frames, so not over animation sets
             if (animSet == null && transformedSheet == null && glowCache.TryGetValue(ID, out var glowTexture) &&
-                !PlasmaState)
+                !PlasmaState && _reaction != Reaction.Flees)
             {
                 drawColor = Color.White;
                 if (ID == NationalDexID.Gastly) drawColor.A = 128;
@@ -443,7 +441,7 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     {
         Data.NetWrite(writer, NetSyncFields);
         writer.WriteFlags(PlasmaState, _isSpawnedFromRelease);
-        writer.Write((byte)_temper);
+        writer.Write((byte)_reaction);
         writer.Write(_thrower);
     }
 
@@ -454,10 +452,10 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
 
         Data.NetRead(reader);
         reader.ReadFlags(out var plasmaState, out var isSpawnedFromRelease);
-        var temper = (Temper)reader.ReadByte();
+        var reaction = (Reaction)reader.ReadByte();
         _thrower = reader.ReadByte();
-        if (temper != _temper)
-            (_temper, _temperTime) = (temper, 0);
+        if (reaction != _reaction)
+            (_reaction, _reactionTime) = (reaction, 0);
         if (PlasmaState && !plasmaState && !isFirstSync)
         {
             // Already inside the ball here, so the server let it break free (mid-battle): come back out too
@@ -582,20 +580,9 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
             Main.NewText(Language.GetTextValue("Mods.Pokerraria.Battle.KnockedOutHint", Data.DisplayName),
                 new Color(255, 215, 94));
 
-        if (_knockedOutTime < KnockedOutTicks || Main.netMode == NetmodeID.MultiplayerClient)
-            return;
-
-        for (var i = 0; i < 20; i++)
-            Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.Smoke);
-        NPC.active = false;
-        if (Main.dedServ)
-            NetMessage.SendData(MessageID.SyncNPC, number: NPC.whoAmI);
+        if (_knockedOutTime >= KnockedOutTicks && Main.netMode != NetmodeID.MultiplayerClient)
+            WakeAndRun(Math.Max(0, _lastFoe));
     }
-
-    /// <summary>
-    ///     A knocked out Pokémon that broke out of a Poké Ball wakes up and runs off shortly after.
-    /// </summary>
-    public void LeaveSoon() => _knockedOutTime = Math.Max(_knockedOutTime, KnockedOutTicks - 30);
 
     /// <summary>
     ///     Chance that a knocked out Pokémon breaking out of a Poké Ball comes to and flees for good.
@@ -607,18 +594,19 @@ public partial class PokemonNPC(ushort id, DatabaseV2.PokemonSchema schema) : Mo
     ///     (lying down already, with the full time left) so the player can try again. Runs on the server or in
     ///     singleplayer.
     /// </summary>
-    public void AfterFailedCatchWhileKnockedOut()
+    /// <param name="thrower">The player who threw it.</param>
+    public void AfterFailedCatchWhileKnockedOut(int thrower)
     {
-        _faintTime = 15; // Already lying down
-        var flees = Main.rand.NextFloat() < FleeAfterFailedCatchChance;
-        if (flees)
-            LeaveSoon();
-        else
-            _knockedOutTime = 1; // Full time left, and no repeated hint
+        if (!Data.IsShiny && Main.rand.NextFloat() < FleeAfterFailedCatchChance)
+        {
+            WakeAndRun(thrower);
+            return;
+        }
 
-        var text = Language.GetTextValue(
-            "Mods.Pokerraria.Battle." + (flees ? "FledAfterCatch" : "StillKnockedOut"), Data.DisplayName);
-        var color = flees ? new Color(255, 140, 110) : new Color(255, 215, 94);
+        _faintTime = 15; // Already lying down
+        _knockedOutTime = 1; // Full time left, and no repeated hint
+        var text = Language.GetTextValue("Mods.Pokerraria.Battle.StillKnockedOut", Data.DisplayName);
+        var color = new Color(255, 215, 94);
         if (Main.netMode == NetmodeID.Server)
             Terraria.Chat.ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(text), color);
         else

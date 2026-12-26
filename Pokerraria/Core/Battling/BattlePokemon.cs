@@ -50,7 +50,7 @@ public struct BattlePokemon()
     ///     Those of <see cref="Volatiles" /> that are seen on it. Whoever draws it can't read that set, which changes in
     ///     another thread.
     /// </summary>
-    public bool Confused, Seeded;
+    public bool Confused, Seeded, Focused;
 
     // The last move it used (and on which turn), and the move Disable blocks (see BattleField.DisabledTurnsLeft)
     public ushort LastMove;

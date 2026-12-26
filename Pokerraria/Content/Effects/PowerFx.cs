@@ -8,14 +8,14 @@ namespace Pokerraria.Content.Effects;
 /// </summary>
 internal sealed class PowerFx
 {
-    private enum Kind { Blast, Tornado, Beam, Bolt, Quake }
+    private enum Kind { Blast, Tornado, Beam, Bolt, Quake, Focus }
 
     private sealed class Light
     {
         public Kind Kind;
         public Vector2 From, At;
         public int Type, Seed;
-        public float Size, Age, Length, Opens;
+        public float Size, Age, Length, Opens, Tall, Wide;
         public bool Lands;
     }
 
@@ -62,6 +62,16 @@ internal sealed class PowerFx
     public void Quake(Vector2 feet, int type, float size, float wait = 0f) => Add(Kind.Quake, feet, feet, type, size, 44f, wait);
 
     /// <summary>
+    ///     Someone gathers focus (see <see cref="PowerPaint.Focus" />).
+    /// </summary>
+    /// <param name="foe">The middle of the other one, and about how wide it is to each side.</param>
+    public void Focus(Vector2 feet, float radius, float tall, Vector2 foe, float wide)
+    {
+        var focus = Add(Kind.Focus, feet, foe, 0, radius, PowerPaint.FocusLength, 0f);
+        (focus.Tall, focus.Wide) = (tall, wide);
+    }
+
+    /// <summary>
     ///     One tick.
     /// </summary>
     public void Update()
@@ -89,8 +99,13 @@ internal sealed class PowerFx
         {
             if (l.Kind == Kind.Tornado && l.Age >= 0f)
                 DrawTornado(batch, l, time, false);
+            else if (l.Kind == Kind.Focus)
+                DrawFocus(batch, l, time, false);
         }
     }
+
+    private static void DrawFocus(SpriteBatch batch, Light l, float time, bool front)
+        => PowerPaint.Focus(batch, l.From, l.Size, l.Tall, l.At.X >= l.From.X ? 1 : -1, l.At, l.Wide, l.Age, l.Seed, time, front);
 
     private static void DrawTornado(SpriteBatch batch, Light l, float time, bool front)
         => PowerPaint.Tornado(batch, l.At, 96f + 84f * l.Size, 30f + 32f * l.Size, Open(l, 12f, 20f), Elements.Light(l.Type), Elements.Other(l.Type), time + l.Seed, front);
@@ -128,6 +143,9 @@ internal sealed class PowerFx
                     break;
                 case Kind.Quake:
                     PowerPaint.Quake(batch, l.At, l.Age, l.Size, l.Seed);
+                    break;
+                case Kind.Focus:
+                    DrawFocus(batch, l, time, true);
                     break;
             }
         }

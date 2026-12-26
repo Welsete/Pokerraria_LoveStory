@@ -1,7 +1,8 @@
 """
 The short sounds of a battle, made from waves and noise: nothing is recorded.
 
-    python3 sounds.py            straight into Pokerraria/Sounds
+    python3 sounds.py                       straight into Pokerraria/Sounds
+    python3 sounds.py <folder> <names...>   only these
 """
 import os, sys
 import numpy as np
@@ -108,12 +109,38 @@ def weather():
     return x, 0.26
 
 
-SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather)
+def focus():
+    """Light gathering, a breath held, the eyes shining and the sight closing (PowerPaint.Focus: 50 and 68 ticks)."""
+    t, gleam, lock = time(2.0), 50 / 60, 68 / 60
+    rise = np.interp(t, [0, 0.1, gleam - 0.1, gleam - 0.03, 2], [0, 0.12, 1, 0, 0])
+    x = sweep(noise(t, 31), [(0, 300), (gleam, 5200), (2, 5200)], 0.6) * rise ** 1.5 * 1.1
+    for i, f in enumerate((110, 164.8, 220, 329.6)):
+        x += np.sin(glide([(0, f), (gleam, f * 2), (2, f * 2)], t)) * rise * 0.2 / (1 + i * 0.3) * (1 + 0.5 * np.sin(2 * np.pi * (5 + i + 9 * t) * t))
+    # Its heart
+    for at in (0.1, 0.24, 0.5, 0.62):
+        x += np.sin(glide([(0, 92), (at, 92), (at + 0.1, 46), (2, 46)], t)) * pluck(t, at, 0.004, 0.06) * 0.9
+    # The eyes: thin metal, and what comes out with it
+    for f, v in ((2637, 0.5), (3951, 0.4), (5274, 0.26), (7040, 0.18)):
+        x += np.sin(2 * np.pi * f * np.maximum(0, t - gleam)) * pluck(t, gleam, 0.001, 0.3) * v * 0.7
+    x += np.sin(glide([(0, 150), (gleam, 150), (gleam + 0.18, 44), (2, 40)], t)) * pluck(t, gleam, 0.004, 0.24) * 1.1
+    x += sweep(noise(t, 32), [(0, 3000), (gleam, 3000), (2, 500)], 0.8) * pluck(t, gleam, 0.02, 0.3) * 0.5
+    # The sight: two clicks as it turns, and it's on
+    for at, f in ((lock - 0.17, 1500), (lock - 0.08, 1900)):
+        x += pulse(2 * np.pi * f * np.maximum(0, t - at), 0.5, 5) * pluck(t, at, 0.001, 0.012) * 0.6
+    for k, f in enumerate((1760, 2349)):
+        x += pulse(2 * np.pi * f * np.maximum(0, t - lock), 0.25, 5) * pluck(t, lock + k * 0.05, 0.002, 0.07) * 0.42
+    return x, 0.24
+
+
+SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus)
 
 if __name__ == '__main__':
     to = sys.argv[1] if len(sys.argv) > 1 else OUT
+    only = sys.argv[2:]
     hall = band.room(0.9, 7000, before=0.012)
     for name, make in SOUNDS.items():
+        if only and name not in only:
+            continue
         x, wet = make()
         x = np.concatenate([x, np.zeros(int(0.35 * RATE))])
         x = both(x)

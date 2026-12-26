@@ -23,6 +23,9 @@ public sealed class BattleMood : ModSystem
     private static readonly PokemonData[] Who = new PokemonData[2];
     private static readonly StatID[] Stats = [StatID.Atk, StatID.Def, StatID.SpA, StatID.SpD, StatID.Spe, StatStages.Accuracy, StatStages.Evasion];
 
+    // What's the Pokémon's own, and leaves with it
+    private const MoodFx.Cover Its = MoodFx.Cover.Vines | MoodFx.Cover.Daze | MoodFx.Cover.Focus;
+
     private static MoodFx.Climate _weather;
     private static MoodFx.Ground _ground;
     private static readonly MoodFx.Cover[] Covers = new MoodFx.Cover[2];
@@ -35,6 +38,12 @@ public sealed class BattleMood : ModSystem
     /// </summary>
     public static bool Shows(IBattleProvider provider)
         => !Main.dedServ && BattleStage.Open && provider != null && BattleClient.LocalClient is { } client && (provider == client.Provider || provider == client.Foe);
+
+    /// <summary>
+    ///     How this participant's Pokémon stands there, if it's one of the two shown here.
+    /// </summary>
+    internal static MoodFx.Body BodyOf(IBattleProvider provider)
+        => !Shows(provider) ? null : provider == BattleClient.LocalClient.Provider ? Fx.Own : Fx.Foe;
 
     /// <summary>
     ///     Whether this is the battle shown here.
@@ -130,10 +139,10 @@ public sealed class BattleMood : ModSystem
         if (!BattlePlayback.IsBusy(field) && of != null)
         {
             ref var own = ref of.ActivePokemon;
-            body.Has = body.Has & ~(MoodFx.Cover.Vines | MoodFx.Cover.Daze) | (own.Seeded ? MoodFx.Cover.Vines : 0) | (own.Confused ? MoodFx.Cover.Daze : 0);
+            body.Has = body.Has & ~Its | (own.Seeded ? MoodFx.Cover.Vines : 0) | (own.Confused ? MoodFx.Cover.Daze : 0) | (own.Focused ? MoodFx.Cover.Focus : 0);
         }
 
-        body.Has = body.Has & (MoodFx.Cover.Vines | MoodFx.Cover.Daze) | has;
+        body.Has = body.Has & Its | has;
         var fresh = has & ~Covers[side];
         Covers[side] = has;
         if ((fresh & (MoodFx.Cover.Reflect | MoodFx.Cover.LightScreen | MoodFx.Cover.Safeguard | MoodFx.Cover.Mist)) != 0)

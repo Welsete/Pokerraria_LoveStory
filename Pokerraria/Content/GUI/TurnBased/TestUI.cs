@@ -36,6 +36,9 @@ public sealed class TestBattleUI : SmartUIState
     // How long the screen takes to leave once the battle is over
     private const int LeaveTime = 20;
 
+    // How long the box is held down before it goes on by itself, and how often it does (ticks)
+    private const int HoldStart = 18, HoldPace = 8;
+
     // Between things that go on the same line
     private const string Dot = "  ·  ";
 
@@ -46,10 +49,12 @@ public sealed class TestBattleUI : SmartUIState
     private static int _leaving;
     private static int _waited;
     private static bool _wasDown;
+    private static int _held; // How long the box has been held down
 
     // What is being written in the box, and since when
     private static string _writing;
     private static uint _writingSince;
+    private static bool _writtenOut;
     private static string _prompt = string.Empty;
 
     // Something said by the screen itself (a ball being thrown), for some ticks
@@ -214,6 +219,9 @@ public sealed class TestBattleUI : SmartUIState
         Turn(_menu == Menu.Targets ? Menu.Bag : Menu.Commands);
     }
 
+    // Waiting for so long, with nothing to show, that something went wrong: then anyone can leave
+    private static bool Stuck => _waited > 60 * 12;
+
     // Waiting for a Poké Ball to finish shaking
     private static bool Catching => BattleClient.LocalClient.Foe is PokemonNPC { PlasmaState: true };
 
@@ -289,11 +297,23 @@ public sealed class TestBattleUI : SmartUIState
         {
             _writing = text;
             _writingSince = Main.GameUpdateCount;
+            _writtenOut = false;
             Box.Text = BattleScreenPaint.Untag(text, Box.Marks);
             Box.Tone = tone;
         }
 
-        Box.Letters = (int)((Main.GameUpdateCount - _writingSince) * BattlePlayback.LettersPerTick) + 1;
+        Box.Letters = _writtenOut ? int.MaxValue : (int)((Main.GameUpdateCount - _writingSince) * BattlePlayback.LettersPerTick) + 1;
+    }
+
+    /// <summary>
+    ///     On to the next message. One that's still being written is written out first.
+    /// </summary>
+    private static void Hurry()
+    {
+        if (Box.Letters < Box.Text.Length)
+            _writtenOut = true;
+        else
+            BattlePlayback.HurryLocal();
     }
 
     #endregion
@@ -343,11 +363,21 @@ public sealed class TestBattleUI : SmartUIState
             case BattleBox.Hit.Back:
                 GoBack();
                 break;
-            // A click on the box shows the rest of the turn at once
+            // A click on the box goes on to the next message
             case BattleBox.Hit.Box when _menu == Menu.Message:
-                BattlePlayback.SkipLocal();
+                Hurry();
+                _held = 1;
                 break;
         }
+
+        // And so does holding it down, one after another
+        if (_held > 0 && down && _opened && _menu == Menu.Message)
+        {
+            if (++_held > HoldStart && _held % HoldPace == 0)
+                Hurry();
+        }
+        else
+            _held = 0;
     }
 
     /// <summary>
@@ -360,6 +390,10 @@ public sealed class TestBattleUI : SmartUIState
             return null;
         switch (_menu)
         {
+            case Menu.Commands when slot == Run && BattleClient.LocalClient is { Foe: { } rival } client:
+                var chance = Fleeing.Chance(client);
+                return !Fleeing.Allowed(client) ? Language.GetTextValue("Mods.Pokerraria.Battle.NoFleeing", rival.BattleName)
+                    : chance >= 1f ? null : Language.GetTextValue("Mods.Pokerraria.Battle.FleeChance", (int)MathF.Round(chance * 100f));
             case Menu.Moves when TerramonPlayer.LocalPlayer.GetActivePokemon() is { } mon:
                 return MoveTooltip.Description(mon.Moves[slot].ID);
             case Menu.Team or Menu.Targets when TerramonPlayer.LocalPlayer.Party[slot] is { } mon:
@@ -410,6 +444,7 @@ public sealed class TestBattleUI : SmartUIState
         Command(Bag, "Bag", BattlePaint.Icon.Bag, new Color(232, 156, 48));
         Command(Team, "Pokemon", BattlePaint.Icon.Team, new Color(58, 186, 144));
         Command(Run, "Run", BattlePaint.Icon.Run, new Color(98, 122, 226));
+        Box.Slots[Run].Off = !Fleeing.Allowed(BattleClient.LocalClient) && !Stuck;
         return;
 
         static void Command(int i, string name, BattlePaint.Icon icon, Color color)
@@ -444,13 +479,18 @@ public sealed class TestBattleUI : SmartUIState
                 Turn(Menu.Team);
                 break;
             // Not while the last turn is still being shown
-            case Run when !BattlePlayback.LocalBusy:
-                SoundEngine.PlaySound(in TerramonSoundID.BattleRun);
-                var forfeit = new ForfeitOrder
-                {
-                    Sender = TerramonPlayer.LocalPlayer
-                };
-                forfeit.Send();
+            case Run when !BattlePlayback.LocalBusy && (Fleeing.Allowed(client) || Stuck):
+                // Between players it's giving up
+                BattleMessage leave = client.Foe is PokemonNPC ? new FleeOrder { Sender = TerramonPlayer.LocalPlayer } : new ForfeitOrder { Sender = TerramonPlayer.LocalPlayer };
+                leave.Send();
+                // The server tells how it went. Alone it's already known, and the next turn may have come
+                if (Main.netMode == NetmodeID.MultiplayerClient && client.CurrentRequest == ShowdownRequest.Any)
+                    client.CurrentRequest = ShowdownRequest.Wait;
+                Turn(Menu.Message);
+                break;
+            case Run when !Fleeing.Allowed(client):
+                SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);
+                _prompt = Language.GetTextValue("Mods.Pokerraria.Battle.NoFleeing", BattleLog.HighlightMon(client.Foe.BattleName, false));
                 break;
             default:
                 SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);

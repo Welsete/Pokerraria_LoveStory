@@ -90,7 +90,15 @@ Pronta no `main`, falta publicar.
 - [x] Raridade, lugares e horário de cada um dos 151, no lugar da regra por tipo (tabela aprovada em 2026-12-26)
       [construtor-mundo]
 - [x] Pokédex com a raridade, onde e quando achar cada um [programador-batalha]
-- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar e a página nova da Pokédex [qa-release]
+- [x] Fuga com chance de falhar, e proibida contra líder e treinador [programador-batalha]
+- [x] Temperamento de cada espécie: o que o selvagem faz quando a bola falha ou quando vence, com animação de fuga; bola
+      que pode quebrar [programador-batalha]
+- [x] Câmera mais afastada, Pokémon mais longe um do outro, ninguém flutuando, e nenhum golpe pulado ao clicar
+      [programador-batalha]
+- [x] Focus Energy com animação e marca enquanto dura; Onix voltando para a bola do Brock [animador-vfx]
+- [x] Nada nasce dentro dos Ginásios e do Centro Pokémon [construtor-mundo]
+- [x] Busca do painel F8 que entende sinônimos, acentos e erros de digitação
+- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex e as lutas [qa-release]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 

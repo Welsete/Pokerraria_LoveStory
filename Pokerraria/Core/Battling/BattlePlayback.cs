@@ -1,6 +1,7 @@
 using Pokerraria.Content.Configs;
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Content.NPCs.Trainers;
+using Pokerraria.Content.Projectiles;
 using Pokerraria.ID;
 
 namespace Pokerraria.Core.Battling;
@@ -42,10 +43,16 @@ public sealed class BattlePlayback : ModSystem
     /// </summary>
     public const float HPDrainPerTick = 0.006f;
 
-    // The time a hit's HP bar gets to go down before the next message
-    private const int HPHold = 20;
-    private const int FaintHold = 70;
+    // The time a hit's HP bar gets to go down before the next message, and what's left of it for those in a hurry
+    private const int HPHold = 20, HPSight = 34;
+
+    // What's seen of a move after its hit, for those in a hurry
+    private const int AfterHit = 16;
+    private const int FaintHold = 70, FaintSight = 40;
     private const int SwitchHold = 14;
+
+    // Whoever just came in is all the way out of the ball before a move is used
+    private const int SwitchSight = PokemonPet.BallFlight + PokemonPet.GrowTime + 8;
     private const int MoveGap = 80;
     private const int EndPause = 50;
     private const int StartDelay = 18;
@@ -88,6 +95,11 @@ public sealed class BattlePlayback : ModSystem
     {
         public Kind Kind;
         public int Hold;
+
+        /// <summary>
+        ///     How much of a faint's <see cref="Hold" /> is for it to be seen.
+        /// </summary>
+        public int Sight;
 
         /// <summary>
         ///     Shown together with the start of a move ("X used Y!"), before its hit.
@@ -196,6 +208,12 @@ public sealed class BattlePlayback : ModSystem
         public int Wait;
 
         /// <summary>
+        ///     How much of <see cref="Wait" /> is for something being seen, not read: a click doesn't cut it (see
+        ///     <see cref="HurryLocal" />).
+        /// </summary>
+        public int Showing;
+
+        /// <summary>
         ///     When the last move's hit lands, in ticks after the move started (0 = it already did).
         /// </summary>
         public int PendingHit;
@@ -205,7 +223,7 @@ public sealed class BattlePlayback : ModSystem
         /// </summary>
         public int IntroLeft;
 
-        public int SinceMove = MoveGap;
+        public int SinceMove = MoveGap, SinceSwitch = SwitchSight;
         public int BusyTicks;
         public string LastText;
         public Color LastColor;
@@ -689,7 +707,10 @@ public sealed class BattlePlayback : ModSystem
     /// </summary>
     public static void QueueFaint(BattleField field, PokemonData mon, string text, bool print,
         List<(string Text, Color Color)> yields, PokemonData[] expHolders)
-        => Add(field, new Step
+    {
+        // A trainer takes it back to its ball
+        var recall = field?.A?.Provider is TrainerNPC || field?.B?.Provider is TrainerNPC ? TrainerNPC.RecallTicks + 14 : 0;
+        Add(field, new Step
         {
             Kind = Kind.Faint,
             Mon = mon,
@@ -698,8 +719,10 @@ public sealed class BattlePlayback : ModSystem
             Print = print,
             Extra = yields,
             ReleaseExp = expHolders,
-            Hold = Math.Max(Paced(FaintHold), field.A?.Provider is TrainerNPC || field.B?.Provider is TrainerNPC ? TrainerNPC.RecallTicks + 14 : 0)
+            Hold = Math.Max(Paced(FaintHold), recall),
+            Sight = Math.Max(FaintSight, recall)
         });
+    }
 
     /// <summary>
     ///     The battle is decided. Its banner comes along with the messages that tell it.
@@ -918,6 +941,7 @@ public sealed class BattlePlayback : ModSystem
             lock (Sync)
             {
                 timeline.SinceMove++;
+                timeline.SinceSwitch++;
                 if (timeline.IntroLeft > 0)
                     timeline.IntroLeft--;
                 stuck = ++timeline.BusyTicks > MaxBusyTicks;
@@ -930,16 +954,18 @@ public sealed class BattlePlayback : ModSystem
     }
 
     /// <summary>
-    ///     Shows the rest of what the local player's battle has queued at once (skipping the animations).
+    ///     Goes on to what comes next in the local player's battle, without waiting for the message on the screen to be read.
+    ///     Moves, hits, faints and those who come in are always seen.
     /// </summary>
-    public static void SkipLocal()
+    public static void HurryLocal()
     {
-        var field = BattleClient.LocalClient?.Battle;
-        Timeline timeline;
         lock (Sync)
-            timeline = Get(field, false);
-        if (timeline != null)
-            Advance(timeline, fast: true, scenes: true);
+        {
+            if (Get(BattleClient.LocalClient?.Battle, false) is not { } timeline)
+                return;
+            timeline.IntroLeft = 0;
+            timeline.Wait = Math.Min(timeline.Wait, Math.Max(0, timeline.Showing));
+        }
     }
 
     /// <summary>
@@ -969,8 +995,7 @@ public sealed class BattlePlayback : ModSystem
 
     public override void ClearWorld() => FlushAll();
 
-    /// <param name="scenes">Whether going fast stops at a scene instead of leaving it out.</param>
-    private static void Advance(Timeline timeline, bool fast, bool scenes = false)
+    private static void Advance(Timeline timeline, bool fast)
     {
         while (true)
         {
@@ -986,6 +1011,7 @@ public sealed class BattlePlayback : ModSystem
                 else if (timeline.Wait > 0)
                 {
                     timeline.Wait--;
+                    timeline.Showing--;
                     return;
                 }
 
@@ -1008,15 +1034,15 @@ public sealed class BattlePlayback : ModSystem
                 if (step.Kind == Kind.Scene)
                 {
                     // It stays here until it's over and the battle has answered to it
-                    if (step.Started && BattleMoments.Holding && (!fast || scenes))
+                    if (step.Started && BattleMoments.Holding && !fast)
                     {
                         timeline.BusyTicks = 0;
                         return;
                     }
 
-                    if (!step.Started && (!fast || scenes) && BattleMoments.Due(timeline.Field, step.Moment) is { } moment)
+                    if (!step.Started && !fast && BattleMoments.Due(timeline.Field, step.Moment) is { } moment)
                     {
-                        if (!fast && (WaitForHit(timeline) || WaitForIntro(timeline)))
+                        if (WaitForHit(timeline) || WaitForIntro(timeline))
                             return;
                         step.Started = true;
                         timeline.LastMove = null;
@@ -1043,11 +1069,19 @@ public sealed class BattlePlayback : ModSystem
                     if (step.Kind == Kind.Move)
                     {
                         timeline.PendingHit = 0;
+                        if (SwitchSight - timeline.SinceSwitch is > 0 and var coming)
+                        {
+                            timeline.Showing = timeline.Wait = coming - 1;
+                            timeline.SinceSwitch = SwitchSight; // Counted by the wait from here
+                            return;
+                        }
+
                         // A short pause between two moves
                         var gap = Paced(MoveGap);
                         if (timeline.SinceMove < gap)
                         {
                             timeline.Wait = gap - timeline.SinceMove - 1;
+                            timeline.Showing = Math.Min(timeline.Wait, AfterHit);
                             timeline.SinceMove = gap; // Counted by the wait from here
                             return;
                         }
@@ -1063,7 +1097,7 @@ public sealed class BattlePlayback : ModSystem
                         // The next hit of a multi-hit move: its animation again, then this HP goes down
                         step.Replayed = true;
                         MoveVisuals.Play(move.Side, move.MoveId, false, false);
-                        timeline.Wait = HitDelay(move) - 1;
+                        timeline.Showing = timeline.Wait = HitDelay(move) - 1;
                         return;
                     }
                 }
@@ -1074,6 +1108,12 @@ public sealed class BattlePlayback : ModSystem
                 if (intro && !fast)
                     timeline.IntroLeft = Math.Max(timeline.IntroLeft, step.Hold);
                 timeline.Wait = fast || intro ? 0 : step.Hold;
+                timeline.Showing = Math.Min(timeline.Wait, step.Kind switch
+                {
+                    Kind.Active => step.Hold,
+                    Kind.Faint => step.Sight,
+                    _ => 0
+                });
                 if (step.Kind == Kind.Move)
                 {
                     timeline.SinceMove = 0;
@@ -1112,7 +1152,7 @@ public sealed class BattlePlayback : ModSystem
         timeline.PendingHit = 0;
         if (left <= 0)
             return false;
-        timeline.Wait = left - 1;
+        timeline.Showing = timeline.Wait = left - 1;
         return true;
     }
 
@@ -1125,6 +1165,7 @@ public sealed class BattlePlayback : ModSystem
         if (timeline.IntroLeft <= 0)
             return false;
         timeline.Wait = timeline.IntroLeft - 1;
+        timeline.Showing = 0;
         timeline.IntroLeft = 0;
         return true;
     }
@@ -1187,7 +1228,10 @@ public sealed class BattlePlayback : ModSystem
                 {
                     var drain = (int)MathF.Ceiling(Math.Abs(after - before) / (float)mon.MaxHP / HPDrainPerTick) + 12;
                     lock (Sync)
+                    {
                         timeline.Wait = Math.Max(timeline.Wait, drain);
+                        timeline.Showing = Math.Min(drain, HPSight);
+                    }
                 }
 
                 if (after < before && after > 0)
@@ -1233,7 +1277,11 @@ public sealed class BattlePlayback : ModSystem
 
             case Kind.Active:
                 lock (Sync)
+                {
                     timeline.Active[step.SideIndex] = step.Mon;
+                    timeline.SinceSwitch = fast ? SwitchSight : 0;
+                }
+
                 timeline.LastMove = null;
                 if (!fast)
                     BattleStage.SentOut(timeline.Field, step.SideIndex);

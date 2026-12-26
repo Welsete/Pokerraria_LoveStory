@@ -7,7 +7,7 @@ internal class MasterBallProjectile : BasePkballProjectile
 {
     protected override int PokeballItem => ModContent.ItemType<MasterBallItem>();
     protected override Color GlowColor { get; } = new(190, 90, 255); // Purple
-    protected override int DropItemChanceDenominator => 1;
+    protected override float BreakChance => 0f;
 
     protected override bool CatchPokemonChances(PokemonNPC target, float random)
     {

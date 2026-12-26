@@ -28,6 +28,7 @@ internal sealed class Actor
     public float Since, Size = 1f, Lean, Dark; // Dark is how much of its light is gone
     public bool Once, Right, Hidden;
     public Vector3 Glow; // Light of its own, added to what falls on it
+    public float Red; // How much of it is the light that takes it back to its ball
     public float Trail; // How strong the trail it leaves is
     public readonly Vector3[] Past = new Vector3[6];
 
@@ -244,6 +245,7 @@ internal sealed partial class BrockHall
         Eyes = default;
         Ball = default;
         Prize = default;
+        Capsule = default;
         GateGone = PillarGone[0] = PillarGone[1] = false;
         Lit = 8f;
         Pace = 1f;
@@ -679,6 +681,8 @@ internal sealed partial class BrockHall
 
         if (Prize.Size > 0f)
             DrawPrize();
+        if (Capsule.Size > 0f)
+            DrawCapsule();
 
         d.Draw(_loose, Now);
     }
@@ -730,7 +734,7 @@ internal sealed partial class BrockHall
         size *= who.Size;
         var middle = who.At - new Vector3(0f, 26f * size, 0f);
         var lit = Vector3.Lerp(Now(middle, Vector3.Normalize(new Vector3(0f, -0.35f, -1f))) * 1.18f + new Vector3(0.1f), Vector3.Zero, who.Dark) + who.Glow;
-        var tint = new Color(Vector3.Clamp(lit, Vector3.Zero, Vector3.One));
+        var tint = Color.Lerp(new Color(Vector3.Clamp(lit, Vector3.Zero, Vector3.One)), new Color(214, 26, 42), who.Red);
         var ground = new Vector2(who.At.X, who.At.Z - ArenaZ).Length() < ArenaRadius ? -20f : -1.5f;
         if (up == 0f && who.At.Y > -34f && who.At.Z < 820f)
             d.Shadow(_glow, new Vector3(who.At.X, ground, who.At.Z), 24f * size, 0.6f * (1f - who.Dark));
@@ -738,10 +742,16 @@ internal sealed partial class BrockHall
         {
             if (who.Past[i] == default)
                 continue;
-            d.Draw(new Standee { Picture = picture, From = from, At = who.Past[i] + new Vector3(0f, 0f, 3f + i), Origin = foot, Size = new Vector2(size), Tint = tint * (who.Trail * (1f - i / (float)who.Past.Length) * 0.4f), Mirrored = who.Right, Lean = who.Lean, Soft = true });
+            d.Draw(new Standee { Picture = picture, From = from, At = who.Past[i] + new Vector3(0f, 0f, 3f + i), Origin = foot, Size = new Vector2(size), Tint = (who.Red > 0f ? new Color(255, 70, 74) : tint) * (who.Trail * (1f - i / (float)who.Past.Length) * 0.4f), Mirrored = who.Right, Lean = who.Lean, Soft = who.Red <= 0f, Light = who.Red > 0f });
         }
 
         d.Draw(new Standee { Picture = picture, From = from, At = who.At - new Vector3(0f, up, 0f), Origin = foot, Size = new Vector2(size), Tint = tint, Mirrored = who.Right, Lean = who.Lean });
+        // Over and over until there's only light
+        for (var i = 0; i < 4 && who.Red > i * 0.25f; i++)
+        {
+            var more = Math.Min(1f, who.Red * 4f - i) * (i < 3 ? 1f : 0.35f);
+            d.Draw(new Standee { Picture = picture, From = from, At = who.At - new Vector3(0f, up, 1f + i), Origin = foot, Size = new Vector2(size), Tint = (i < 3 ? new Color(255, 30, 40) : new Color(255, 200, 190)) * more, Mirrored = who.Right, Lean = who.Lean, Light = true });
+        }
     }
 
     private void DrawLights(Diorama d, float time)
@@ -838,6 +848,9 @@ internal sealed partial class BrockHall
                 });
             }
         }
+
+        if (Capsule.Size > 0f)
+            DrawRecall(d, time);
 
         if (Prize.Shine > 0f)
         {

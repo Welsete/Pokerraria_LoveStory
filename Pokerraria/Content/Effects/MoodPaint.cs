@@ -288,6 +288,41 @@ internal static class MoodPaint
     }
 
     /// <summary>
+    ///     It's focused: a sight that turns on the ground under it, and its eyes shine now and then.
+    /// </summary>
+    public static void Focus(SpriteBatch batch, Vector2 feet, float radius, float tall, int way, float shown, float time, bool front)
+    {
+        if (shown <= 0f)
+            return;
+        var gold = new Color(255, 206, 92);
+        var wide = radius * 1.2f + 6f + (1f - shown) * 40f;
+        var beat = 0.5f + 0.16f * MathF.Sin(time * 3.2f);
+        var steps = (int)(wide * 1.7f);
+        for (var i = 0; i < steps; i++)
+        {
+            var a = MathHelper.TwoPi * i / steps;
+            if (MathF.Abs(MathF.Sin(a * 2f)) < 0.3f)
+                continue;
+            var (sin, cos) = MathF.SinCos(a + time * 0.55f);
+            if (sin > 0f == front)
+                Dot(batch, feet.X + cos * wide, feet.Y + sin * wide * 0.27f, 2, 1, P.Additive(gold, beat * shown));
+        }
+
+        for (var arm = 0; arm < 4; arm++)
+        {
+            var (sin, cos) = MathF.SinCos(MathHelper.PiOver2 * arm + time * 0.55f);
+            if (sin > 0f != front)
+                continue;
+            for (var d = wide * 0.84f; d < wide * 1.2f; d += Px)
+                Dot(batch, feet.X + cos * d, feet.Y + sin * d * 0.27f, 2, 1, P.Additive(P.Mix(gold, Color.White, 0.4f), (beat + 0.2f) * shown));
+        }
+
+        var shine = (time * 0.38f + feet.X * 0.013f) % 1f * 2.63f;
+        if (front && shine < 0.3f)
+            PowerPaint.Gleam(batch, PowerPaint.EyesOf(feet, radius, tall, way), 22f, MathF.Sin(shine / 0.3f * MathF.PI) * shown, gold);
+    }
+
+    /// <summary>
     ///     Leech Seed: vines that climb around it from the ground.
     /// </summary>
     public static void Vines(SpriteBatch batch, Vector2 feet, float radius, float tall, float shown, float time, bool front)

@@ -9,6 +9,12 @@ public sealed class WinStatement : BattleMessage
     public override void Read(BinaryReader r) => Winner = r.ReadParticipant();
 }
 public sealed class ForfeitOrder : BattleMessage;
+
+/// <summary>
+///     A player tries to run from a wild Pokémon (see <see cref="Fleeing" />).
+/// </summary>
+public sealed class FleeOrder : BattleMessage;
+
 public sealed class ForfeitStatement : BattleMessage
 {
     public IBattleProvider Forfeiter;
