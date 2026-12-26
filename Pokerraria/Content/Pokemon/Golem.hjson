@@ -16,18 +16,6 @@
       FrameTime: 10
       IsClassic: false
     }
-    SpawnController:
-    {
-      Stage: 3
-      Conditions:
-      [
-        {
-          Overworld: true
-          DayTime: true
-          Chance: 0.1
-        }
-      ]
-    }
   }
   Projectile:
   {

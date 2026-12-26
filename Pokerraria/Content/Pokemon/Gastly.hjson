@@ -22,18 +22,6 @@
       FrameCount: 12
       FrameTime: 6
     }
-    SpawnController:
-    {
-      Stage: 1
-      Conditions:
-      [
-        {
-          Overworld: true
-          DayTime: true
-          Chance: 0.1
-        }
-      ]
-    }
   }
   Projectile:
   {
