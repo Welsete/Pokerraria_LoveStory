@@ -49,7 +49,13 @@ O Brock e o mural da galeria tocam no assunto, sempre dentro das regras acima. O
 | O nome riscado no mural (perdeu na primeira vez, com uma data que ainda não chegou) | É o nome da Aurora, que perdeu ali, como na página "Pedra por pedra" | É o nome do próprio jogador, da primeira vez em que ele viveu tudo isso |
 | O rosto rindo ao lado do nome, com outra letra | Alguém (o jogador?) riu dela | A Aurora desenhou: ela riu dele |
 | O sonho do Brock: alguém cai na arena e outra pessoa ri na arquibancada | A Aurora caiu e alguém riu | Ele caiu e a Aurora riu |
-| O baú deixado por alguém de capuz, que disse "quando alguém vencer" | A Aurora deixou, porque confia no jogador | Ele mesmo deixou, e contava do jogador como quem conta uma lembrança |
+| O baú atrás do Brock, deixado por alguém de capuz com dois pedidos: esperar o Olho fechar e só abrir para quem vencer ali | A Aurora deixou, porque confia no jogador | Ele mesmo deixou, e contava do jogador como quem conta uma lembrança |
+| "Da outra vez você soube", a resposta para "como eu vou saber quem é?" | A Aurora já passou por ali antes, e o Brock acertou quem ela esperava | Na primeira vez em que ele viveu tudo isso, o Brock soube que era ele |
+| O Olho de Cthulhu fechado é o sinal combinado, e quem desce antes "desceu antes da hora" | Ela sabia que o jogador ia vencer o Olho | Ele já tinha vencido o Olho: está contando o que lembra |
+| O Brock ficou ali por causa do baú, e não dos ossos | Ele guarda uma coisa da Aurora | Ele guarda uma coisa que o jogador deixou para si mesmo |
+| "Aquele baú é seu. Acho que sempre foi" | É um presente da Aurora para ele | É dele mesmo |
+| O Brock manda para a Misty sem saber por quê, com a resposta "já na boca", como se já tivesse mandado antes | O Brock está cansado e confunde as coisas; ou a rachadura mexe com quem vive perto dela | O Brock já mandou ele para o mar da primeira vez |
+| "Se o céu rachar em cima do mar, não fuja. Disso eu também lembro" | Um conselho de quem ouviu a história da rachadura | Uma lembrança de um dia que ainda não chegou |
 | Os ossos em volta do salão | Um bicho antigo que dormiu ali | A cauda termina na boca: o fim encosta no começo, como a história |
 
 O Brock nunca diz de quem é o nome nem lembra dos rostos: ele acha estranho, e só. O mural também não mostra o nome.

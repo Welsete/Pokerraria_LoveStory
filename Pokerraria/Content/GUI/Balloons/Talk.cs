@@ -278,7 +278,7 @@ public sealed class Talk : ModSystem
     // Whoever the player walks up to says hello, once in a while
     private static void Greet(Player player)
     {
-        if (player.dead || player.talkNPC >= 0 || BattleClient.LocalBattleOngoing || Cutscenes.Playing || Barks.Count > 0)
+        if (player.dead || player.talkNPC >= 0 || BattleClient.LocalBattleOngoing || Cutscenes.Playing || Echoes.Playing || Barks.Count > 0)
             return;
         foreach (var npc in Main.ActiveNPCs)
         {

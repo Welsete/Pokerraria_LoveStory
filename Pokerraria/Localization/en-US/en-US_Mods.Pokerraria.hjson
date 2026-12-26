@@ -229,7 +229,7 @@ LoveStory: {
 			Done: "You chose your first Pokémon."
 		}
 		Brock: {
-			Next: "Beat Brock at the Pewter Gym and earn the Boulder Badge."
+			Next: "Close the Eye of Cthulhu. Then beat Brock at the Pewter Gym and earn the Boulder Badge."
 			Done: "You beat Brock and earned the Boulder Badge."
 		}
 		Misty: {
@@ -877,10 +877,12 @@ GUI: {
 		HearVictory: "Victory"
 		HearBadge: "Badge"
 		HearGym: "Inside the gym"
+		HearCaves: "Caves of the gym"
 		TeleportBrockGym: "Go to the gym"
+		TeleportBrockEntrance: "Go to the way in"
 		TeleportBrockDungeon: "Go to the dungeon"
 		TeleportCrackedFloor: "Go to the cracked floor"
-		RebuildBrockGym: "Renew the hall"
+		RebuildBrockGym: "Renew the Gym"
 		BuildBrockGym: "Build it here"
 		SceneChallenge: "Challenge"
 		SceneEntrance: "Onix comes in"
@@ -1000,10 +1002,12 @@ GUI: {
 			HearVictory: "Plays when you win or catch one."
 			HearBadge: "Plays when you beat a leader."
 			HearGym: "Plays softly in Brock's Gym."
+			HearCaves: "Plays in the caves before Brock's Gym."
 			TeleportBrockGym: "Takes you into Brock's Gym."
+			TeleportBrockEntrance: "Takes you to the way into the gym, at the surface."
 			TeleportBrockDungeon: "Takes you to the start of the dungeon before the gym."
 			TeleportCrackedFloor: "Takes you to the floor only some Pokémon can break."
-			RebuildBrockGym: "Gives the hall of this world its new looks, in the same place. The dungeon and the chest stay the same."
+			RebuildBrockGym: "Gives the Gym of this world its new looks, in the same place: the way in, the caves, the hall and the chest behind Brock. What was in the chests goes along."
 			BuildBrockGym: "Builds Brock's Gym around you. It replaces the blocks that are there!"
 			SceneChallenge: "Brock shows his arena before the battle."
 			SceneEntrance: "The gate blows up and Onix attacks from below."
@@ -1051,7 +1055,7 @@ GUI: {
 		MistyGymBuilt: Misty's Gym was built where you were standing.
 		SingleplayerOnly: This only works in singleplayer.
 		BrockGymBuilt: Brock's Gym was built around you.
-		BrockGymRebuilt: "Brock's hall was renewed. The dungeon and the chest are as they were."
+		BrockGymRebuilt: "Brock's Gym was renewed, from the way in to the hall. What was in the chests went to the new ones."
 		BrockGymNotRebuilt: "It couldn't be renewed: you're in a battle, there isn't enough world around it or there's a chest in the way."
 		NoPokemonCenter: This world has no Pokémon Center. Create a new world or use the "Build it here" button.
 		PokemonCenterBuilt: The Pokémon Center was built where you were standing.
@@ -2256,9 +2260,10 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: I'm Brock, Pewter City's Gym Leader! My rock-hard willpower is evident in my Pokémon. Think you can take me on?
-			Locked: You're not ready for a Gym battle yet. Come back once you've defeated the Eye of Cthulhu!
+			Locked: "Not yet. As long as the Eye of Cthulhu is open up there, Onix won't listen, not even to me. Close the Eye and come back. Then we'll have a real battle."
 			Rematch: Back for another round? My Pokémon are always ready to rock!
 			Defeated: I took you for granted. As proof of your victory, here's the Boulder Badge!
+			DefeatedChest: "I took you for granted. As proof of your victory, here's the Boulder Badge! And that chest behind me is yours. I think it always was."
 			Again: "Again? Good. Stone never breaks on the first hit. Nor on the second. But one day it breaks."
 			Stranger: "Wait. That badge is mine. I make each one with my own hands, and I remember everyone who earned one. I don't remember you."
 		}
@@ -2268,33 +2273,53 @@ NPCs: {
 				Ask: "I beat you"
 				Say: "Then it was somewhere else. Or some other time. With the sky the way it is, nothing surprises me anymore. There's only one way for me to know: show me again."
 			}
+			Locked1: {
+				Ask: "Why the Eye?"
+				Say: "The Eye spends the night staring this way. Onix feels it, and slams into the walls until the ceiling comes down. You made it down here, so you've met his temper. With the Eye closed, he listens to me again."
+			}
+			Locked2: {
+				Ask: "Is that the only reason?"
+				Say: "No. Whoever left a chest with me said it would go like this: first the Eye closes, then someone comes down here. You came down too early. Come back at the right time."
+			}
 			Before1: {
+				Ask: "Why a gym down here?"
+				Say: "I came for these bones. It was supposed to be a week. My bags were already packed when someone left me that chest back there, with one request: don't leave its side. Stone doesn't walk away from its place. Neither do I."
+			}
+			Before2: {
 				Ask: "What about that gate?"
 				Say: "I didn't make it. When I carved this hall it was already there, locked from the inside. One day someone knocked on the other side. It was Onix."
 			}
-			Before2: {
+			Before3: {
 				Ask: "What about these bones?"
 				Say: "They were here before the mountain. The beast went all the way around and stopped with its tail in its mouth. Whoever taught me to dig used to say that's how you draw time."
 			}
-			Before3: {
+			Before4: {
 				Ask: "Do you see the sky at night?"
 				Say: "Everyone does. Green and purple, right over the mountain. None of my Pokémon sleep on those nights. Onix just looks up, like someone waiting for a friend to come back."
 			}
-			Before4: {
+			Before5: {
 				Ask: "The scratched name on the wall?"
 				Say: "I carve the name of everyone who challenges me. I didn't carve that one. It showed up one morning, with a date that hasn't come yet. I scratched it out, and the next day it was there again."
 			}
-			Before5: {
+			Before6: {
 				Ask: "Doesn't that scare you?"
 				Say: "Less than the dream. It's always the same: someone falls in this arena, and up in the stands someone else laughs until they run out of breath. It's a good laugh."
 			}
-			Before6: {
+			Before7: {
 				Ask: "Who are they?"
 				Say: "In the dream I know. Then I wake up and the faces are gone. Only the laugh stays."
 			}
-			Before7: {
+			Before8: {
 				Ask: "And the chest down there?"
 				Say: "It was left with me, with one request: open it only for whoever wins here. They wore a hood and never said a name. Only that someone would think of looking there."
+			}
+			Before9: {
+				Ask: "And that chest behind you?"
+				Say: "Whoever left it wore a hood and never said a name. They only asked for two things: wait until the Eye closes, and open it only for whoever wins here. I asked how I'd know who it was. The answer came with a smile: \"Last time, you knew.\""
+			}
+			Before10: {
+				Ask: "And the Eye of Cthulhu?"
+				Say: "It spent the night staring this way, and Onix slammed into the walls until the ceiling came down. When the Eye closed, the whole mountain stopped to listen. That's how I knew it was you: it was the sign they gave me."
 			}
 			After1: {
 				Ask: "The chest opened"
@@ -2310,7 +2335,11 @@ NPCs: {
 			}
 			After4: {
 				Ask: "Where do I go now?"
-				Say: "To the sea. Misty looks after the gym on the beach, and it was near there that the sky cracked for the first time. Whoever left the chest asked me to tell you: if you see it, don't run."
+				Say: "To the sea. Misty looks after the gym on the beach. Don't ask me why there. You asked, and the answer was already on my tongue, as if I had sent you to the sea before."
+			}
+			After5: {
+				Ask: "Before when?"
+				Say: "That's what keeps me up at night. I remember the words, you right there where you are, even the sound of this torch. I just don't remember the day. Go. And if the sky cracks over the sea, don't run. I remember that too."
 			}
 		}
 	}
@@ -2795,9 +2824,13 @@ BrockGym: {
 	FloorBroken: "{0} broke the cracked floor! There is something down there."
 	DungeonSign1: "These walls are older than the Gym. Someone has been through here before you."
 	DungeonSign2: "Three levers. Only one way."
+	DepthsSign1: "These walls listen. If you're reading this, he already knows you came in."
+	DepthsSign2: "Three levers. Only one way. The eye won't help you."
+	DepthsSign3: "From here on the ground is his. Run, and don't look back."
+	DepthsSign4: "Breathe. Someone is waiting for you."
 	Welcome: "{0} is waiting for you in the arena. Talk to him to challenge the Pewter City Gym!"
 	Sign: Pewter City Gym. Leader: Brock, the rock-solid Pokémon trainer! He uses Rock-type Pokémon: Water and Grass types have the edge. You can challenge him once the Eye of Cthulhu is defeated. Climb down the rope.
-	Announce: "Brock's Gym is in the caverns {0} tiles {1} of spawn. Look for a rocky hill with the fossil of a giant creature and the mouth of a mine, or for the Boulder Badge on the map."
+	Announce: "Brock's Gym is in the caverns {0} tiles {1} of spawn. Look for the skull of a giant creature coming out of a rocky hill, or for the Boulder Badge on the map."
 	MapName: Brock's Gym (Pewter City)
 	Mural: {
 		Name: "Wall of the Challengers"
@@ -3140,6 +3173,7 @@ NPCs.Brock.Barks: {
 	Victory1: "You need to be more solid. Train and come back!"
 	Victory2: "The mountain isn't going anywhere. Come back whenever you like."
 	FirstVictory: "Strange. I swear I've seen this happen before."
+	ChestOpens: "All this time next to that lid, and I never looked."
 }
 
 NPCs.Misty.Barks: {

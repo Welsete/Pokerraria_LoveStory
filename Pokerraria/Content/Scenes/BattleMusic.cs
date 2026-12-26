@@ -10,7 +10,7 @@ namespace Pokerraria.Content.Scenes;
 ///     The music of the battles, each piece named after its file in Sounds/Music (they are written in tools/music). Those of
 ///     a leader go from the first to the last as the battle does.
 /// </summary>
-public enum BattleTrack : byte { None, BattleWild, BattleTrainer, LeaderRise, LeaderAwake, LeaderLast, Victory, VictoryLeader, GymBrock }
+public enum BattleTrack : byte { None, BattleWild, BattleTrainer, LeaderRise, LeaderAwake, LeaderLast, Victory, VictoryLeader, GymBrock, GymCaves }
 
 /// <summary>
 ///     Which music plays in the local player's battles: one for wild Pokémon, one for trainers, and for a leader one that

@@ -54,13 +54,19 @@ public class Brock : GymLeader
 
     protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<GreatBallItem>(), 5);
 
-    // The bones and the wall of names are in the halls of today, and the chest in worlds with the dungeon
+    // The bones and the wall of names are in the halls of today. The chest is behind him in worlds with the caves, down in
+    // the dungeon in those before them, and nowhere in the first ones
     protected override bool CanTell(string topic) => topic switch
     {
-        "Before2" or "Before4" => BrockGymSystem.HasFrame,
-        "Before7" or "After1" => BrockGymSystem.HasDungeon,
+        "Before3" or "Before5" => BrockGymSystem.HasFrame,
+        "Before1" or "Before9" => BrockGymSystem.HasDepths,
+        "Before8" => BrockGymSystem.HasDungeon && !BrockGymSystem.HasDepths,
+        "Locked2" or "After1" => BrockGymSystem.HasDungeon,
+        "Before10" => GateBossDefeated,
         _ => true
     };
+
+    protected override string DefeatedLine => BrockGymSystem.HasDepths ? "DefeatedChest" : base.DefeatedLine;
 
     // The first time in each world, he shows his arena before the battle
     protected override void Introduce(Player player, Action fight)

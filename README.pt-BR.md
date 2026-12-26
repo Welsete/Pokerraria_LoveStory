@@ -92,7 +92,7 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 </tr>
 </table>
 
-**O Ginásio do Brock é um espetáculo à parte:** um salão escavado dentro da montanha, com profundidade de verdade atrás da arena, cenas contadas como um filme e teclas para apertar na hora certa quando o Onix vem para cima. Os outros Ginásios ganham as suas próprias ideias nas próximas versões.
+**O Ginásio do Brock é um espetáculo à parte:** você entra pela boca do crânio de um gigante, atravessa cavernas onde alguém mora e chega em um salão escavado dentro da montanha, com profundidade de verdade atrás da arena, cenas contadas como um filme e teclas para apertar na hora certa quando o Onix vem para cima. Os outros Ginásios ganham as suas próprias ideias nas próximas versões.
 
 <table>
 <tr>

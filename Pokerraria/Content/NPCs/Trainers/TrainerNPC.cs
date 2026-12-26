@@ -715,6 +715,11 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     protected virtual void Introduce(Player player, Action fight) => fight();
 
     /// <summary>
+    ///     Which of their lines (<c>Dialogue.*</c>) they say the first time someone beats them in a world.
+    /// </summary>
+    protected virtual string DefeatedLine => "Defeated";
+
+    /// <summary>
     ///     Called on the winning player's client after they defeat this trainer.
     /// </summary>
     public void OnDefeatedBy(TerramonPlayer winner)
@@ -734,8 +739,9 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
 
         if (firstWin)
         {
-            Main.NewText($"{DisplayName.Value}: {Dialogue("Defeated")}", Color.Gold);
-            Talk.Say(NPC, Dialogue("Defeated"), true, 60 * 6);
+            var line = Dialogue(DefeatedLine);
+            Main.NewText($"{DisplayName.Value}: {line}", Color.Gold);
+            Talk.Say(NPC, line, true, 60 * 6);
             if (RewardItemType > 0)
                 player.QuickSpawnItem(source, RewardItemType);
             foreach (var (type, stack) in FirstWinRewards(player))

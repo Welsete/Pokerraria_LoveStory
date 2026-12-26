@@ -26,7 +26,7 @@ public class BrockDungeonCellar : ModPlayer
     {
         if (!BrockGymSystem.HasDungeon || BrockGymSystem.SurfaceEntrance == Point.Zero)
             return null;
-        var spot = BrockDungeon.CrackedFloor(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom);
+        var spot = BrockGymSystem.HasDepths ? BrockDepths.CrackedFloor(BrockGymSystem.Depths) : BrockDungeon.CrackedFloor(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom);
         // Dungeons from before the cellar have brick here
         return WorldGen.InWorld(spot.X, spot.Y, 5) && Main.tile[spot.X, spot.Y] is { HasTile: true, TileType: TileID.Stone }
             ? spot

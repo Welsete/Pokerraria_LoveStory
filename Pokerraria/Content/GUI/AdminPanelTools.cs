@@ -121,13 +121,15 @@ public sealed partial class AdminPanelUI
                 Music("HearLeader3", BattleTrack.LeaderLast),
                 Music("HearVictory", BattleTrack.Victory),
                 Music("HearBadge", BattleTrack.VictoryLeader),
-                Music("HearGym", BattleTrack.GymBrock)
+                Music("HearGym", BattleTrack.GymBrock),
+                Music("HearCaves", BattleTrack.GymCaves)
             ])
         ]),
         new("TabGyms", ModContent.ItemType<BoulderBadge>(), [
             new("SectionBrock", [
-                new("TeleportBrockGym", TeleportToBrockGym),
+                new("TeleportBrockEntrance", TeleportToBrockEntrance),
                 new("TeleportBrockDungeon", TeleportToBrockDungeon),
+                new("TeleportBrockGym", TeleportToBrockGym),
                 new("TeleportCrackedFloor", TeleportToCrackedFloor),
                 new("RebuildBrockGym", RebuildBrockGym),
                 new("BuildBrockGym", BuildBrockGymHere)
@@ -778,32 +780,22 @@ public sealed partial class AdminPanelUI
         Say("OakCalled");
     }
 
-    private static void TeleportToBrockGym()
+    private static void TeleportToBrockGym() => TeleportInBrockGym(BrockGymSystem.Exists, "NoBrockGym", BrockGymSystem.EntranceSpot);
+
+    private static void TeleportToBrockEntrance() => TeleportInBrockGym(BrockGymSystem.Exists && BrockGymSystem.SurfaceEntrance != Point.Zero, "NoBrockGym", BrockGymSystem.OutsideSpot);
+
+    private static void TeleportToBrockDungeon() => TeleportInBrockGym(BrockGymSystem.Exists && BrockGymSystem.HasDungeon, "NoBrockDungeon", BrockGymSystem.DungeonSpot);
+
+    private static void TeleportInBrockGym(bool exists, string without, Vector2 feet)
     {
-        if (!BrockGymSystem.Exists)
+        if (!exists)
         {
-            Main.NewText(Text("NoBrockGym"), TerramonCommand.ChatColorRed);
+            Main.NewText(Text(without), TerramonCommand.ChatColorRed);
             return;
         }
 
         var player = Main.LocalPlayer;
-        var position = BrockGymSystem.EntranceSpot - new Vector2(player.width / 2f, player.height);
-        player.Teleport(position, TeleportationStyleID.RodOfDiscord);
-        if (Main.netMode == NetmodeID.MultiplayerClient)
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
-                TeleportationStyleID.RodOfDiscord);
-    }
-
-    private static void TeleportToBrockDungeon()
-    {
-        if (!BrockGymSystem.Exists || !BrockGymSystem.HasDungeon)
-        {
-            Main.NewText(Text("NoBrockDungeon"), TerramonCommand.ChatColorRed);
-            return;
-        }
-
-        var player = Main.LocalPlayer;
-        var position = BrockGymSystem.DungeonSpot - new Vector2(player.width / 2f, player.height);
+        var position = feet - new Vector2(player.width / 2f, player.height);
         player.Teleport(position, TeleportationStyleID.RodOfDiscord);
         if (Main.netMode == NetmodeID.MultiplayerClient)
             NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, player.whoAmI, position.X, position.Y,
@@ -843,7 +835,7 @@ public sealed partial class AdminPanelUI
     }
 
     /// <summary>
-    ///     Gives the hall this world already has the looks of today's. Singleplayer only, like building one.
+    ///     Gives the Gym this world already has the looks of today's. Singleplayer only, like building one.
     /// </summary>
     private static void RebuildBrockGym()
     {

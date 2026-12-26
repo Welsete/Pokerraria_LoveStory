@@ -92,7 +92,7 @@ There is a story waiting for you along the road to the League, told through what
 </tr>
 </table>
 
-**Brock's Gym is a show of its own:** a hall carved inside the mountain, with real depth behind the arena, scenes told like a film, and keys to press at the right time when Onix comes for you. The other Gyms will get their own ideas in the next versions.
+**Brock's Gym is a show of its own:** you go in through the mouth of a giant's skull, cross caves where someone lives, and come out in a hall carved inside the mountain, with real depth behind the arena, scenes told like a film, and keys to press at the right time when Onix comes for you. The other Gyms will get their own ideas in the next versions.
 
 <table>
 <tr>

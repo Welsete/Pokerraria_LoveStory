@@ -229,7 +229,7 @@ LoveStory: {
 			Done: "Você escolheu seu primeiro Pokémon."
 		}
 		Brock: {
-			Next: "Vença o Brock no Ginásio de Pewter e ganhe a Insígnia Rocha."
+			Next: "Feche o Olho de Cthulhu. Depois, vença o Brock no Ginásio de Pewter e ganhe a Insígnia Rocha."
 			Done: "Você venceu o Brock e ganhou a Insígnia Rocha."
 		}
 		Misty: {
@@ -888,10 +888,12 @@ GUI: {
 		HearVictory: "Vitória"
 		HearBadge: "Insígnia"
 		HearGym: "Dentro do ginásio"
+		HearCaves: "Cavernas do ginásio"
 		TeleportBrockGym: "Ir ao ginásio"
+		TeleportBrockEntrance: "Ir à entrada"
 		TeleportBrockDungeon: "Ir à masmorra"
 		TeleportCrackedFloor: "Ir ao chão rachado"
-		RebuildBrockGym: "Reformar o salão"
+		RebuildBrockGym: "Reformar o ginásio"
 		BuildBrockGym: "Construir aqui"
 		SceneChallenge: "Desafio"
 		SceneEntrance: "Entrada do Onix"
@@ -1011,10 +1013,12 @@ GUI: {
 			HearVictory: "Toca quando você vence ou captura."
 			HearBadge: "Toca quando você vence um líder."
 			HearGym: "Toca baixinho no Ginásio do Brock."
+			HearCaves: "Toca nas cavernas antes do Ginásio do Brock."
 			TeleportBrockGym: "Leva você para dentro do Ginásio do Brock."
+			TeleportBrockEntrance: "Leva você para a entrada do ginásio, na superfície."
 			TeleportBrockDungeon: "Leva você para o começo da masmorra antes do ginásio."
 			TeleportCrackedFloor: "Leva você ao chão que só alguns Pokémon conseguem abrir."
-			RebuildBrockGym: "Deixa o salão deste mundo com a cara nova, no mesmo lugar. A masmorra e o baú não mudam."
+			RebuildBrockGym: "Deixa o ginásio deste mundo com a cara nova, no mesmo lugar: a entrada, as cavernas, o salão e o baú atrás do Brock. O que estava nos baús vai junto."
 			BuildBrockGym: "Constrói o Ginásio do Brock em volta de você. Troca os blocos do lugar!"
 			SceneChallenge: "Brock mostra a arena antes da luta."
 			SceneEntrance: "O portão explode e o Onix ataca por baixo da terra."
@@ -1062,7 +1066,7 @@ GUI: {
 		MistyGymBuilt: O Ginásio da Misty foi construído onde você estava.
 		SingleplayerOnly: Isso só funciona no modo de um jogador.
 		BrockGymBuilt: O Ginásio do Brock foi construído ao seu redor.
-		BrockGymRebuilt: "O salão do Brock foi reformado. A masmorra e o baú continuam como estavam."
+		BrockGymRebuilt: "O ginásio do Brock foi reformado, da entrada até o salão. O que estava nos baús foi para os novos."
 		BrockGymNotRebuilt: "Não deu para reformar: você está numa luta, falta mundo em volta ou tem um baú no caminho."
 		NoPokemonCenter: Este mundo não tem Centro Pokémon. Crie um mundo novo ou use o botão "Construir aqui".
 		PokemonCenterBuilt: O Centro Pokémon foi construído onde você estava.
@@ -2267,9 +2271,10 @@ NPCs: {
 
 		Dialogue: {
 			Greeting: Eu sou Brock, Líder do Ginásio de Pewter! Minha força de vontade é dura como pedra, assim como meus Pokémon. Acha que consegue me vencer?
-			Locked: Você ainda não está pronto para uma batalha de ginásio. Volte quando tiver derrotado o Olho de Cthulhu!
+			Locked: "Ainda não. Enquanto o Olho de Cthulhu estiver aberto lá em cima, o Onix não escuta nem a mim. Feche o Olho e volte. Aí a gente luta de verdade."
 			Rematch: Voltou para mais uma rodada? Meus Pokémon estão sempre prontos!
 			Defeated: Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha!
+			DefeatedChest: "Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha! E aquele baú atrás de mim é seu. Acho que sempre foi."
 			Again: "De novo? Ótimo. Pedra nunca quebra na primeira pancada. Nem na segunda. Mas uma hora quebra."
 			Stranger: "Espera. Essa insígnia é minha. Eu faço cada uma com as minhas mãos e lembro de todo mundo que levou. De você eu não lembro."
 		}
@@ -2279,33 +2284,53 @@ NPCs: {
 				Ask: "Ganhei de você"
 				Say: "Então foi em outro lugar. Ou em outra hora. Do jeito que o céu anda, eu não duvido de mais nada. Só tem um jeito de eu saber: me mostre de novo."
 			}
+			Locked1: {
+				Ask: "Por que o Olho?"
+				Say: "O Olho passa a noite virado para cá. O Onix sente, e bate nas paredes até o teto cair. Você desceu até aqui, então já conhece o humor dele. Com o Olho fechado, ele volta a me escutar."
+			}
+			Locked2: {
+				Ask: "É só por isso?"
+				Say: "Não. Quem deixou um baú comigo disse que ia ser assim: primeiro o Olho fecha, depois alguém desce até aqui. Você desceu antes da hora. Volte na hora certa."
+			}
 			Before1: {
+				Ask: "Por que um ginásio aqui embaixo?"
+				Say: "Vim atrás destes ossos. Era para ser uma semana. Eu já estava de mala pronta quando me deixaram aquele baú ali atrás, com um pedido: não sair de perto dele. Pedra não abandona o lugar dela. Eu também não."
+			}
+			Before2: {
 				Ask: "E aquele portão?"
 				Say: "Não fui eu que fiz. Quando escavei este salão ele já estava aí, trancado por dentro. Um dia alguém bateu do outro lado. Era o Onix."
 			}
-			Before2: {
+			Before3: {
 				Ask: "E esses ossos?"
 				Say: "Estavam aqui antes da montanha. O bicho deu a volta inteira e parou com a cauda na boca. Quem me ensinou a escavar dizia que é assim que se desenha o tempo."
 			}
-			Before3: {
+			Before4: {
 				Ask: "Você vê o céu à noite?"
 				Say: "Todo mundo vê. Verde e roxo, bem em cima da montanha. Nessas noites nenhum Pokémon meu dorme. O Onix fica olhando para cima, como quem espera alguém voltar."
 			}
-			Before4: {
+			Before5: {
 				Ask: "E o nome riscado no mural?"
 				Say: "Eu gravo o nome de cada pessoa que me desafia. Aquele eu não gravei. Apareceu numa manhã, com uma data que ainda não chegou. Risquei, e no outro dia estava lá de novo."
 			}
-			Before5: {
+			Before6: {
 				Ask: "Isso não te assusta?"
 				Say: "Menos que o sonho. É sempre o mesmo: alguém cai nesta arena, e lá na arquibancada outra pessoa ri até perder o ar. Uma risada boa."
 			}
-			Before6: {
+			Before7: {
 				Ask: "Quem são?"
 				Say: "No sonho eu sei. Aí acordo e os rostos somem. Fica só a risada."
 			}
-			Before7: {
+			Before8: {
 				Ask: "E o baú lá embaixo?"
 				Say: "Deixaram comigo, com um pedido: só abrir para quem vencer aqui. Vinha de capuz e não disse o nome. Só disse que alguém ia pensar em olhar lá."
+			}
+			Before9: {
+				Ask: "E o baú aí atrás?"
+				Say: "Quem deixou vinha de capuz e não disse o nome. Só pediu duas coisas: esperar o Olho fechar, e só abrir para quem vencer aqui. Perguntei como eu ia saber quem era. A resposta veio com um sorriso: \"Da outra vez você soube.\""
+			}
+			Before10: {
+				Ask: "E o Olho de Cthulhu?"
+				Say: "Passava a noite virado para cá, e o Onix batia nas paredes até o teto cair. Quando o Olho fechou, a montanha inteira parou para escutar. Aí eu soube que era você: foi o sinal que me deram."
 			}
 			After1: {
 				Ask: "O baú abriu"
@@ -2321,7 +2346,11 @@ NPCs: {
 			}
 			After4: {
 				Ask: "Para onde eu vou agora?"
-				Say: "Para o mar. A Misty cuida do ginásio da praia, e foi lá perto que o céu rachou pela primeira vez. Quem deixou o baú pediu para te dizer: se você vir, não fuja."
+				Say: "Para o mar. A Misty cuida do ginásio da praia. Não me pergunte por que lá. Você perguntou e a resposta já estava na minha boca, como se eu já tivesse te mandado para o mar antes."
+			}
+			After5: {
+				Ask: "Antes quando?"
+				Say: "É isso que me tira o sono. Eu lembro das palavras, de você bem aí onde está, até do barulho desta tocha. Só não lembro do dia. Vá. E se o céu rachar em cima do mar, não fuja. Disso eu também lembro."
 			}
 		}
 	}
@@ -2806,9 +2835,13 @@ BrockGym: {
 	FloorBroken: "{0} quebrou o chão rachado! Tem alguma coisa lá embaixo."
 	DungeonSign1: "Estas paredes são mais antigas que o Ginásio. Alguém já passou por aqui antes de você."
 	DungeonSign2: "Três alavancas. Um só caminho."
+	DepthsSign1: "Estas paredes escutam. Se você está lendo isto, ele já sabe que você entrou."
+	DepthsSign2: "Três alavancas. Um só caminho. O olho não vai te ajudar."
+	DepthsSign3: "Daqui para a frente o chão é dele. Corra, e não olhe para trás."
+	DepthsSign4: "Respire. Tem alguém te esperando."
 	Welcome: "{0} está te esperando na arena. Fale com ele para desafiar o Ginásio de Pewter!"
 	Sign: Ginásio de Pewter. Líder: Brock, o treinador Pokémon duro como pedra! Ele usa Pokémon do tipo Pedra: os tipos Água e Planta levam vantagem. Para desafiá-lo é preciso ter derrotado o Olho de Cthulhu. Desça pela corda.
-	Announce: "O Ginásio do Brock fica nas cavernas, a {0} blocos a {1} do ponto de nascimento. Procure uma colina de rocha com o fóssil de uma criatura gigante e a entrada de uma mina, ou a Insígnia Rocha no mapa."
+	Announce: "O Ginásio do Brock fica nas cavernas, a {0} blocos a {1} do ponto de nascimento. Procure o crânio de uma criatura gigante saindo de uma colina de rocha, ou a Insígnia Rocha no mapa."
 	MapName: Ginásio do Brock (Pewter)
 	Mural: {
 		Name: "Mural dos desafiantes"
@@ -3151,6 +3184,7 @@ NPCs.Brock.Barks: {
 	Victory1: "Faltou firmeza. Treine e volte!"
 	Victory2: "A montanha não sai do lugar. Volte quando quiser."
 	FirstVictory: "Estranho. Eu juro que já vi isso acontecer."
+	ChestOpens: "Tanto tempo do lado dessa tampa, e eu nunca olhei."
 }
 
 NPCs.Misty.Barks: {

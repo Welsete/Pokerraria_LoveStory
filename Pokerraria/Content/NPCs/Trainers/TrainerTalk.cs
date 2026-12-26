@@ -9,7 +9,8 @@ namespace Pokerraria.Content.NPCs.Trainers;
 ///         <item><c>Dialogue.Greeting</c>, <c>Again</c> (after losing to them here), <c>Rematch</c> (after winning here) and
 ///         <c>Stranger</c> (for someone who brings their badge from another world);</item>
 ///         <item><c>Talks.Before1</c>, 2..., <c>Talks.After1</c>... and <c>Talks.Stranger1</c>...: each with what the
-///         player asks (<c>Ask</c>, a button) and the answer (<c>Say</c>).</item>
+///         player asks (<c>Ask</c>, a button) and the answer (<c>Say</c>). <c>Talks.Locked1</c>... come first for someone who
+///         still can't challenge them.</item>
 ///     </list>
 ///     Those that touch the story follow <c>docs/PLOT_TWIST.md</c>.
 /// </summary>
@@ -67,7 +68,7 @@ public abstract partial class TrainerNPC
     private void FindTopic(Player player)
     {
         _topic = null;
-        foreach (var group in (ReadOnlySpan<string>)(KnownBy(player) switch { Known.After => ["After"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] }))
+        foreach (var group in (ReadOnlySpan<string>)(KnownBy(player) switch { Known.After => ["After"], _ when !CanChallenge(player) => ["Locked", "Before"], Known.Stranger => ["Stranger", "Before"], _ => ["Before"] }))
         {
             for (var i = 1; Says($"Talks.{group}{i}.Say"); i++)
             {

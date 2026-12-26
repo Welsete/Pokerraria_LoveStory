@@ -12,7 +12,8 @@ to C, to D, to the E above), like someone going up a mountain:
                  scene takes from the gate blowing up to the roar
     LeaderLast   from the rain of rocks on: faster and a tone higher, with the hope of the LoveStory in the middle
 
-GymBrock is that theme from far away, for the empty arena; VictoryLeader is the same one in major, for the badge.
+GymBrock is that theme from far away, for the empty arena; GymCaves is what's left of it on the way there; VictoryLeader is
+the same one in major, for the badge.
 """
 import argparse, os, sys
 import numpy as np
@@ -445,6 +446,33 @@ def gym():
     return s
 
 
+def caves():
+    """The way to the arena: something breathes behind the rock, and Brock's theme tries to climb and never gets there."""
+    s = Song('GymCaves', 76, 4, 96, 'Someone behind the rock', target=-19.5, hall=3.6, seam=12)
+    lows = [(0, 16, 'E1'), (16, 12, 'E1'), (28, 4, 'F1'), (32, 16, 'E1'), (48, 8, 'C1'), (56, 8, 'D1'), (64, 14, 'E1'), (78, 2, 'F1'), (80, 8, 'C1'), (88, 8, 'B0')]
+    s.part('drone', 43, [(a, d * 1.0, key(k), 78) for a, d, k in lows], [(0, 4, key('E1'), 70)], level=-23, send=0.4, font='muse', fx=lambda x: band.cut(x, 30, 1800), loose=0.01)
+    s.part('drone high', 42, [(a, d * 1.0, key(k) + 12, 52) for a, d, k in lows], [(0, 4, key('E2'), 46)], level=-30, pan=-0.35, send=0.7, font='muse', fx=dark, loose=0.01)
+    # Its heart: two beats, and a long wait
+    s.part('heart', 116, hits('X..x............', key('C2'), 24, 92), [(0, 1, key('C2'), 84), (0.75, 1, key('C2'), 60)], level=-23, send=0.35, fx=lambda x: band.cut(x, 30, 700))
+    s.part('strings', 44, [(8, 8, key('E3'), 40), (8, 8, key('B3'), 40), (24, 8, key('F3'), 50), (24, 8, key('C4'), 50), (44, 12, key('E3'), 46), (44, 12, key('G3'), 46), (56, 8, key('A3'), 56), (56, 8, key('D#4'), 56), (74, 6, key('F3'), 54), (74, 6, key('B3'), 54), (84, 12, key('E3'), 62), (84, 12, key('A#3'), 62)], level=-29, pan=0.35, send=0.8, font='muse', fx=dark, loose=0.012)
+    # Bones that knock on bones
+    dry = 'x..x....x.......|....x.x.........|x.....x..x......|..........x..x..|x..x....x.......|......x.x...x...'.split('|')
+    tones = ['E4', 'B4', 'F4', 'C5', 'E5', 'A#4']
+    bones, n = [], 0
+    for bar in range(24):
+        for i, c in enumerate(dry[bar % 6]):
+            if c == 'x' and bar % 8 != 7:
+                bones.append((bar * 4 + i / 4, 0.2, key(tones[(n * 5 + bar) % 6]), 62 + (n * 7) % 26))
+                n += 1
+    s.part('bones', 13, bones, level=-27.5, pan=0.45, send=0.55, fx=lambda x: band.cut(x, 220))
+    s.part('wood', 12, [(b, d, k - 24, v - 8) for b, d, k, v in bones if int(b * 4) % 3 == 0], level=-28, pan=-0.5, send=0.6)
+    s.part('horn', 60, line('r:8 | E3:1.5 B3:.5 B3:5 r:1 | r:8 | E3:1.5 C4:.5 C4:5 r:1 | r:8 | E3:1.5 D4:.5 D4:3 C4:1 B3:1 r:1 | r:4 | A3:1 B3:1 C4:1 D4:1 | D#4:6 r:2 | r:8', 4, 0, 66), level=-24, pan=0.15, send=0.95, fx=dark, font='muse')
+    s.part('choir', 52, [(36, 8, key('E4'), 50), (36, 8, key('B3'), 50), (44, 4, key('F4'), 56), (44, 4, key('B3'), 56), (72, 8, key('E4'), 58), (72, 8, key('G4'), 58), (80, 8, key('E4'), 62), (80, 8, key('C4'), 62), (88, 7, key('D#4'), 66), (88, 7, key('F#4'), 66)], level=-29, send=0.95, fx=lambda x: band.cut(x, 170, 3400))
+    s.part('far', 58, [(30, 2, key('F1'), 70), (62, 2, key('D1'), 76), (92, 4, key('B0'), 92)], level=-28, pan=-0.2, send=0.8, fx=lambda x: band.cut(x, 32, 900))
+    s.swell((0, 0), (4, 0), (30, 0.6), (36, -1), (66, 0.8), (72, -0.6), (96, 1.6), (100, 0))
+    return s
+
+
 def victory():
     s = Song('Victory', 150, 8, 64, 'The road goes on', target=-14, seam=12)
     h = chords('C | G/B | Am | Em | F | C/E | Dm G | C G | C | G/B | Am | Em | F | G | F G | C |')
@@ -487,7 +515,7 @@ def victory_leader():
     return s
 
 
-SONGS = dict(BattleTrainer=trainer, LeaderRise=leader_rise, LeaderAwake=leader_awake, LeaderLast=leader_last, GymBrock=gym, Victory=victory, VictoryLeader=victory_leader)
+SONGS = dict(BattleTrainer=trainer, LeaderRise=leader_rise, LeaderAwake=leader_awake, LeaderLast=leader_last, GymBrock=gym, GymCaves=caves, Victory=victory, VictoryLeader=victory_leader)
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()

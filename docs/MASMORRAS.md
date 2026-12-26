@@ -2,9 +2,45 @@
 
 Decisão do grill-me (2026-11-03): os Ginásios do Brock e da Misty ganham masmorras curtas (3 ou 4 salas) antes do
 líder, cada uma com uma página do diário num baú. Brock: só uma alavanca abre, as outras soltam pedras. Misty: comportas
-que mudam o nível da água. Este documento é a **proposta** de como fazer; nada foi construído ainda.
+que mudam o nível da água. A do Brock está pronta (a de hoje é a de "As cavernas do Brock", logo abaixo). A da Misty
+ainda é só a **proposta** que está mais para baixo.
 
 Pontos marcados com **(?)** são escolhas do Welsete.
+
+## As cavernas do Brock (0.6.2, 2026-12-26)
+
+O ginásio inteiro no visual do salão: um cemitério de gigantes, com profundidade de verdade atrás da pedra, e alguém que
+mora lá e não gosta de visita. Quem mora ali nunca é visto inteiro. Fica no lugar exato da masmorra de tijolo, que continua
+nos mundos feitos até a 0.6.1 até alguém usar "Reformar o ginásio" (painel F8, aba Ginásios).
+
+| Parte | O que acontece |
+|---|---|
+| Entrada (superfície) | O crânio de um gigante saindo de uma colina, com a boca aberta segurada por madeira. A corda desce pela garganta. De vez em quando alguém olha de dentro do olho. |
+| 1. A queda | O fundo da corda. Dois olhos em uma toca, uma placa. |
+| 2. As costelas | Um abismo com espinhos no fundo. As costelas soltas caem pouco depois da primeira pisada e voltam em uns 5 segundos. |
+| 3. O sopro | A montanha respira por três bocas. Quem fica em cima na hora certa sobe. |
+| 4. A escada | Um pedregulho cai e rola atrás de quem desce. Um buraco no meio da escada serve de abrigo, e no fim tem um fosso para pular. |
+| 5. As alavancas | Três iguais, sem pista: uma abre o portão, as outras soltam uma pedra. Um olho esculpido acorda, segue quem chega, fica bravo com a errada e fecha quando o portão abre. Embaixo do chão rachado, o porão com o segundo baú. |
+| 6. A corrida | O chão cai atrás de quem corre, com alguém passando por baixo. Quem cai acha uma corda no começo. |
+| 7. A boca do salão | A última placa, e a galeria de entrada do salão. |
+| O baú | Atrás do Brock, em dois degraus de pedra. Só abre para quem venceu ele naquele mundo. |
+
+Regras que valem para qualquer mudança:
+
+- Dá para chegar ao fim sem equipamento nenhum, só andando e pulando, e não existe lugar de onde não dê para sair. Quem
+  confere isso é `tools/gym/check_depths.c`.
+- Nada de cair por azar: antes de cada perigo tem um aviso (o chão treme, sai fumaça, sai um ronco).
+- Tudo volta ao lugar quando ninguém está mais lá dentro. O chão rachado do porão fica aberto.
+
+Onde está cada coisa:
+
+- **O desenho** é `Assets/Structures/BrockDepths.txt`, uma letra para cada bloco, feito por `tools/gym/plan_depths.py` (as
+  letras estão explicadas lá). Mudou o desenho, rode de novo `tools/gym/draw_depths.py`, que pinta a pedra por cima.
+- **Construir:** `BrockDepths`. **O que se mexe:** `BrockDepthsTraps` (os números de tempo e velocidade ficam no começo de
+  cada parte). **O que se vê atrás:** `Content/Depth/CaveDepth` e `BrockCaves`.
+- **A entrada:** `BrockDigSite` (blocos), `JawDepth` e `BrockJaw` (o que se vê dentro do crânio), arte em
+  `tools/gym/draw_jaw.py`.
+- Corda, costela e buraco: quem joga ocupa mais de um bloco de largura. Deixe sempre um bloco livre de cada lado.
 
 ## Como as duas são feitas (técnico)
 
@@ -17,7 +53,7 @@ Pontos marcados com **(?)** são escolhas do Welsete.
 - Construção pelo Blueprint Builder (como o Ginásio da Misty) ou por código (como o do Brock). **(?)** Se o Welsete quiser
   desenhar as salas no Blueprint Builder, eu ligo a fiação e as armadilhas por código depois.
 
-## Brock: "Pedra por pedra" (dentro da caverna, entre a corda e o salão)
+## Brock: "Pedra por pedra" (a primeira proposta, de novembro)
 
 ```
  corda
@@ -74,6 +110,8 @@ oceano nem para o mundo.
 
 ## Estado
 
+- Brock, na 0.6.2 (2026-12-26): as cavernas novas (acima) no lugar da masmorra de tijolo, e o baú atrás dele. O que está
+  abaixo conta como foi até a 0.6.1, e ainda vale para os mundos que não foram reformados.
 - Brock, na 0.6.0 (2026-12-24): o baú só abre para quem venceu o Brock naquele mundo, e dá um item de cada
   (`BrockDungeon.FillLoot`). O corredor das pedras ganhou um chão rachado que só um Pokémon que cava, ou muito forte, abre:
   embaixo tem um porão com outro baú (`BrockDungeonCellar`). É opcional, e só existe em mundos novos.

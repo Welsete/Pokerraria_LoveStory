@@ -13,6 +13,8 @@ namespace Pokerraria.Content.WorldGeneration;
 ///     rooms of old stone joined by doorways, levers, gates, pits and traps, a chest at the end. Room by room (see
 ///     <see cref="Kind" />): landing, lever hall, spike pit, dart gallery, boulder corridor, false floor, lava pit, the
 ///     well, chest room. Bats spawn a lot more inside (see <see cref="BrockDungeonSpawns" />).
+///     Worlds made until 0.6.1 have this one. Now <see cref="BrockDepths" /> is built in its place, and uses its levers,
+///     wires and boulders.
 /// </summary>
 public static class BrockDungeon
 {
@@ -253,8 +255,15 @@ public static class BrockDungeon
         WorldGen.PlaceTile(from + 6, f + CellarDepth - 4, TileID.Torches, true, true);
 
         var index = WorldGen.PlaceChest(from + 2, f + CellarDepth - 1);
-        if (index < 0)
-            return;
+        if (index >= 0)
+            FillCellar(Main.chest[index]);
+    }
+
+    /// <summary>
+    ///     What's in the chest of the cellar, here and in the caves that came after (see <see cref="BrockDepths" />).
+    /// </summary>
+    internal static void FillCellar(Chest chest)
+    {
         var loot = new (int Type, int Stack)[]
         {
             (ModContent.ItemType<QuickClaw>(), 1),
@@ -266,7 +275,7 @@ public static class BrockDungeon
             (ModContent.ItemType<Nugget>(), 1),
             (ItemID.SpelunkerPotion, 2)
         };
-        Fill(Main.chest[index], loot);
+        Fill(chest, loot);
     }
 
     /// <summary>
@@ -305,8 +314,10 @@ public static class BrockDungeon
         {
             for (var x = middle.X - 1; x <= middle.X + 1; x++)
                 WorldGen.KillTile(x, middle.Y, noItem: true);
-            Rope(middle.X + 1, middle.Y);
-            WorldGen.SquareTileFrame(middle.X + 1, middle.Y);
+            // Down to where the cellar's own starts
+            var rope = BrockGymSystem.HasDepths ? middle.X : middle.X + 1;
+            Rope(rope, middle.Y);
+            WorldGen.SquareTileFrame(rope, middle.Y);
         }
         finally
         {
@@ -603,7 +614,7 @@ public static class BrockDungeon
             NetMessage.SendTileSquare(-1, room.From - 2, room.Ceiling - 3, room.Width + 4, f - room.Ceiling + 6);
     }
 
-    private static void LeverOff(int x, int y)
+    internal static void LeverOff(int x, int y)
     {
         var tile = Main.tile[x, y];
         if (!tile.HasTile)
@@ -614,7 +625,7 @@ public static class BrockDungeon
             tile.TileFrameY = 0;
     }
 
-    private static void Actuate(int x, int y, bool open)
+    internal static void Actuate(int x, int y, bool open)
     {
         var tile = Main.tile[x, y];
         if (!tile.HasActuator || tile.IsActuated == open)
@@ -623,16 +634,16 @@ public static class BrockDungeon
         WorldGen.SquareTileFrame(x, y, false);
     }
 
-    private static void RestoreBoulder(int x, int bottomY)
+    internal static void RestoreBoulder(int x, int bottomY)
     {
         if (Main.tile[x, bottomY].HasTile && Main.tile[x, bottomY].TileType == TileID.Boulder)
             return;
         Boulder(x, bottomY);
     }
 
-    private enum WireColor { Red, Blue, Green, Yellow }
+    internal enum WireColor { Red, Blue, Green, Yellow }
 
-    private static void SetWire(int x, int y, WireColor color)
+    internal static void SetWire(int x, int y, WireColor color)
     {
         var tile = Main.tile[x, y];
         switch (color)
@@ -647,7 +658,7 @@ public static class BrockDungeon
     /// <summary>
     ///     A wire covering the rectangle between two tiles (a straight line when they share a row or a column).
     /// </summary>
-    private static void Line(int x1, int y1, int x2, int y2, WireColor color)
+    internal static void Line(int x1, int y1, int x2, int y2, WireColor color)
     {
         for (var x = Math.Min(x1, x2); x <= Math.Max(x1, x2); x++)
         {
@@ -656,7 +667,7 @@ public static class BrockDungeon
         }
     }
 
-    private static void Block(int x, int y, ushort type)
+    internal static void Block(int x, int y, ushort type)
     {
         var tile = Main.tile[x, y];
         tile.ClearTile();
@@ -666,7 +677,7 @@ public static class BrockDungeon
         tile.IsHalfBlock = false;
     }
 
-    private static void Rope(int x, int y)
+    internal static void Rope(int x, int y)
     {
         var tile = Main.tile[x, y];
         tile.ClearTile();
@@ -762,7 +773,7 @@ public static class BrockDungeon
     /// <summary>
     ///     A boulder sitting in a hollow of the ceiling, its bottom on row <paramref name="bottomY" />.
     /// </summary>
-    private static void Boulder(int x, int bottomY)
+    internal static void Boulder(int x, int bottomY)
     {
         for (var dx = 0; dx < 2; dx++)
         {
@@ -787,7 +798,7 @@ public static class BrockDungeon
     /// <summary>
     ///     A dart trap block (it's solid: a step of one tile in the floor, or set into a wall).
     /// </summary>
-    private static void Dart(int x, int y, bool facingRight)
+    internal static void Dart(int x, int y, bool facingRight)
     {
         var tile = Main.tile[x, y];
         tile.ClearTile();
@@ -801,7 +812,7 @@ public static class BrockDungeon
     ///     A lever standing on the floor at <paramref name="x" />. Returns the tiles it takes (empty if it couldn't be
     ///     placed). If a lever doesn't fit, a switch on the back wall does the same job (the gate must always open).
     /// </summary>
-    private static List<Point> Lever(int x, int f)
+    internal static List<Point> Lever(int x, int f)
     {
         WorldGen.PlaceObject(x, f - 1, TileID.Lever, true);
         var parts = Find(x, f, TileID.Lever);
@@ -811,7 +822,7 @@ public static class BrockDungeon
         return Find(x, f, TileID.Switches);
     }
 
-    private static List<Point> Find(int x, int f, ushort type)
+    internal static List<Point> Find(int x, int f, ushort type)
     {
         var parts = new List<Point>();
         for (var i = x - 1; i <= x + 2; i++)
@@ -826,24 +837,45 @@ public static class BrockDungeon
         return parts;
     }
 
-    private static void PlaceSign(int x, int f, string key)
+    internal static bool PlaceSign(int x, int f, string key)
     {
         if (!WorldGen.PlaceObject(x, f - 1, TileID.Signs, true))
-            return;
+            return false;
         var sign = Terraria.Sign.ReadSign(x, f - 2, true);
         if (sign >= 0)
             Terraria.Sign.TextSign(sign, Language.GetTextValue(key));
+        return true;
     }
 
     /// <summary>
     ///     The chest at the end, next to the arena: the leader's own. It only opens for those who beat him (see
     ///     <see cref="BrockDungeonChestTrap" />).
     /// </summary>
-    private static void Chest(int x, int f)
+    internal static void Chest(int x, int f)
     {
         var index = WorldGen.PlaceChest(x, f - 1, TileID.Containers, false, 1); // Gold Chest
         if (index >= 0)
             FillLoot(index);
+    }
+
+    /// <summary>
+    ///     Gives the chest of a place what one of before had, exactly as it was. If there were more of them, the rest goes in
+    ///     too, and what doesn't fit is left next to it.
+    /// </summary>
+    internal static void Refill(Rectangle place, List<Item[]> before)
+    {
+        if (before.Count == 0 || Main.chest.FirstOrDefault(chest => chest != null && place.Contains(chest.x, chest.y)) is not { } now)
+            return;
+        for (var i = 0; i < now.item.Length; i++)
+            now.item[i] = i < before[0].Length ? before[0][i] : new Item();
+        foreach (var item in before.Skip(1).SelectMany(items => items).Where(item => !item.IsAir))
+        {
+            var slot = Array.FindIndex(now.item, own => own.IsAir);
+            if (slot >= 0)
+                now.item[slot] = item;
+            else
+                Item.NewItem(new EntitySource_WorldEvent(), new Vector2(now.x * 16f + 16f, now.y * 16f), item);
+        }
     }
 
     /// <summary>
@@ -904,8 +936,10 @@ public class BrockDungeonSpawns : GlobalNPC
     {
         if (!Inside(player))
             return;
-        spawnRate = Math.Max(1, spawnRate / 8);
-        maxSpawns += 8;
+        // The caves have enough going on without a swarm
+        var times = BrockGymSystem.HasDepths ? 5 : 8;
+        spawnRate = Math.Max(1, spawnRate / times);
+        maxSpawns += times;
     }
 
     public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
@@ -1070,7 +1104,7 @@ public class BrockDungeonChestTrap : ModPlayer
         var chest = Main.chest[index];
         if (chest == null)
             return;
-        var room = BrockDungeon.ChestRoom(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom);
+        var room = BrockGymSystem.ChestRoom;
         if (!room.Contains(chest.x, chest.y))
             return;
 
@@ -1086,6 +1120,18 @@ public class BrockDungeonChestTrap : ModPlayer
         _watching = index;
         _countAtOpen = Count(chest);
         Main.NewText(Language.GetTextValue("Mods.Pokerraria.BrockGym.ChestOnce"), new Color(200, 170, 120));
+
+        if (BrockGymSystem.HasDepths)
+        {
+            // Behind its keeper it's no trap. He has never seen it open
+            foreach (var npc in Main.ActiveNPCs)
+            {
+                if (npc.ModNPC is Brock)
+                    GUI.Balloons.Talk.Bark(npc, "ChestOpens", true);
+            }
+
+            return;
+        }
 
         SoundEngine.PlaySound(SoundID.Item14, Player.Center);
         foreach (var dx in new[] { -6, -2, 2, 6 })
@@ -1121,7 +1167,7 @@ public class BrockChestSeal : GlobalTile
             return;
         var tile = Main.tile[i, j];
         // Once per chest, with its last tile, so nothing of it is drawn over
-        if (tile.TileFrameX % 36 != 18 || tile.TileFrameY % 38 != 18 || !BrockDungeon.ChestRoom(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom).Contains(i, j))
+        if (tile.TileFrameX % 36 != 18 || tile.TileFrameY % 38 != 18 || !BrockGymSystem.ChestRoom.Contains(i, j))
             return;
         var trap = Main.LocalPlayer.GetModPlayer<BrockDungeonChestTrap>();
         if (trap.Took)
@@ -1165,7 +1211,13 @@ public class BrockDungeonReset : ModSystem
             return;
         var occupied = Main.player.Any(p => p.active && !p.dead && area.Contains(p.Center.ToTileCoordinates()));
         if (_wasOccupied && !occupied)
-            BrockDungeon.ResetTraps(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom);
+        {
+            if (BrockGymSystem.HasDepths)
+                BrockDepths.Reset(area);
+            else
+                BrockDungeon.ResetTraps(BrockGymSystem.SurfaceEntrance.X, BrockGymSystem.Interior.Bottom);
+        }
+
         _wasOccupied = occupied;
     }
 }

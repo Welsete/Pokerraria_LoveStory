@@ -29,6 +29,12 @@ public sealed class Echoes : ModSystem
     private static Asset<Texture2D> _figure;
 
     private static bool _playing;
+
+    /// <summary>
+    ///     Whether one is being seen right now: nobody talks over it.
+    /// </summary>
+    internal static bool Playing => _playing;
+
     private static Act _act;
     private static Vector2 _feet;
     private static bool _facingRight;
@@ -95,15 +101,17 @@ public sealed class Echoes : ModSystem
     {
         var at = player.Center.ToTileCoordinates();
 
-        // Brock's dungeon: someone puts a page in the chest at the end
+        // Brock's chest: someone puts a page in it. When it's behind him it's seen from across the hall, as soon as it's on the
+        // screen, and he notices nothing
         if (Unseen("BrockChest", "Brock") && BrockGymSystem.HasDungeon)
         {
-            var floor = BrockGymSystem.Interior.Bottom;
-            var room = BrockDungeon.ChestRoom(BrockGymSystem.SurfaceEntrance.X, floor);
-            if (room.Contains(at) && at.X < room.Left + 3)
+            var (inside, room) = (BrockGymSystem.Interior, BrockGymSystem.ChestRoom);
+            var behind = BrockGymSystem.HasDepths;
+            var reach = Main.screenWidth / Main.GameViewMatrix.Zoom.X / 32f - 7f; // In tiles, to the side
+            if (behind ? inside.Contains(at) && at.X < BrockGymSystem.LeaderSpot.X - 8 && room.Center.X - at.X < reach : room.Contains(at) && at.X < room.Left + 3)
             {
                 Seen("BrockChest");
-                Start(Act.HidePage, new Point(room.Left + 7, floor), false); // Right of the chest, turned to it
+                Start(Act.HidePage, new Point(room.Left + (behind ? 5 : 7), room.Bottom), false); // Right of the chest, turned to it
                 return;
             }
         }

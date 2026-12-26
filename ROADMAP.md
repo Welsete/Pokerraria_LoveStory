@@ -1,6 +1,6 @@
 # Roadmap · Pokerraria: LoveStory
 
-Atualizado em 2026-12-25. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
+Atualizado em 2026-12-26. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
 de uma versão é a ordem de ataque. Quem cuida de cada item está entre colchetes (agentes em `.claude/agents/`).
 
 Legenda: `[x]` pronto · `[ ]` a fazer · `(?)` depende de decisão do Welsete (ver `docs/DECISOES.md` ou rodar o
@@ -82,7 +82,7 @@ antigos e peso.
 - [x] Textos do painel F8 com o nome certo dos botões, e os documentos em dia
 - [ ] Teste do Welsete: os blocos do Ginásio, a conversa do Brock, a Pokédex e a quadra maior [qa-release]
 
-## 0.6.2 · O Prólogo e a casa de cada Pokémon
+## 0.6.2 · O Prólogo, a casa de cada Pokémon e o ginásio inteiro
 
 Pronta no `main`, falta publicar.
 
@@ -98,7 +98,12 @@ Pronta no `main`, falta publicar.
 - [x] Focus Energy com animação e marca enquanto dura; Onix voltando para a bola do Brock [animador-vfx]
 - [x] Nada nasce dentro dos Ginásios e do Centro Pokémon [construtor-mundo]
 - [x] Busca do painel F8 que entende sinônimos, acentos e erros de digitação
-- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex e as lutas [qa-release]
+- [x] Ginásio do Brock inteiro no visual do salão: entrada pela boca de um crânio, cavernas novas no lugar da masmorra de
+      tijolo, com armadilhas, alguém que mora lá e música própria [construtor-mundo]
+- [x] Baú atrás do Brock, e a história dele: por que está ali, por que espera o Olho de Cthulhu e por que manda para a
+      Misty [roteirista-lovestory]
+- [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas e o ginásio inteiro
+      [qa-release]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 

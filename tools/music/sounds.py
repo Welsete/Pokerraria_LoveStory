@@ -1,5 +1,5 @@
 """
-The short sounds of a battle, made from waves and noise: nothing is recorded.
+The short sounds of a battle and of the caves of Brock's Gym, made from waves and noise: nothing is recorded.
 
     python3 sounds.py                       straight into Pokerraria/Sounds
     python3 sounds.py <folder> <names...>   only these
@@ -132,7 +132,49 @@ def focus():
     return x, 0.24
 
 
-SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus)
+def growl():
+    """Something big wakes up behind the rock: a throat of stone, and what falls because of it."""
+    t = time(2.3)
+    throat = glide([(0, 38), (0.35, 66), (1.0, 52), (2.3, 30)], t)
+    # Its voice breaks into beats, faster at the start
+    beats = 0.5 + 0.5 * np.sin(glide([(0, 14), (0.5, 27), (2.3, 9)], t))
+    body = np.interp(t, [0, 0.16, 0.5, 1.3, 2.3], [0, 0.8, 1, 0.55, 0])
+    x = sum(np.sin(k * throat + k * 0.7) / k ** 0.8 for k in range(1, 9)) * beats ** 1.5 * body * 0.55
+    x += sweep(noise(t, 41), [(0, 190), (0.4, 420), (2.3, 130)], 0.9) * body * beats * 1.5
+    x += sweep(noise(t, 42), [(0, 60), (2.3, 46)], 0.7) * body * 1.6
+    # Little stones
+    rng = np.random.default_rng(43)
+    for at in rng.uniform(0.3, 2.0, 16):
+        x += np.sin(2 * np.pi * rng.uniform(900, 2600) * np.maximum(0, t - at)) * pluck(t, at, 0.001, 0.02) * rng.uniform(0.05, 0.16)
+    return np.tanh(x * 1.1), 0.5
+
+
+def breath():
+    """Hot air through a hole in the mountain (BrockDepthsTraps: 74 ticks)."""
+    t = time(1.7)
+    air = np.interp(t, [0, 0.06, 0.25, 1.1, 1.7], [0, 0.7, 1, 0.75, 0])
+    x = sweep(noise(t, 51), [(0, 420), (0.22, 1500), (1.1, 1100), (1.7, 380)], 1.0) * air * 1.3
+    x += sweep(noise(t, 52), [(0, 3200), (0.2, 6200), (1.7, 2400)], 0.7) * air * 0.45
+    # The hole sings a little
+    for k, f in enumerate((87.3, 130.8, 175)):
+        x += np.sin(glide([(0, f * 0.7), (0.25, f), (1.7, f * 0.8)], t)) * air * (0.32 - 0.08 * k) * (1 + 0.25 * np.sin(2 * np.pi * (6 + k) * t))
+    x += np.sin(glide([(0, 120), (0.12, 42), (1.7, 38)], t)) * pluck(t, 0, 0.004, 0.2) * 0.9
+    return x, 0.34
+
+
+def steps():
+    """Something as long as a train drags itself over stone, far away."""
+    t = time(3.0)
+    x = sweep(noise(t, 61), [(0, 150), (1.5, 260), (3, 140)], 0.8) * np.interp(t, [0, 0.8, 2.0, 3], [0, 0.75, 0.75, 0]) * (0.7 + 0.3 * np.sin(2 * np.pi * 3.1 * t)) * 1.2
+    for i, at in enumerate((0.12, 0.62, 1.08, 1.5, 1.96, 2.42)):
+        loud = (0.55, 0.75, 1, 1, 0.8, 0.5)[i]
+        x += np.sin(glide([(0, 90), (at, 90), (at + 0.14, 34), (3, 34)], t)) * pluck(t, at, 0.006, 0.17) * loud * 1.3
+        x += sweep(noise(t, 62 + i), [(0, 700), (3, 500)], 0.9) * pluck(t, at, 0.004, 0.07) * loud * 0.7
+    return x, 0.6
+
+
+SOUNDS = dict(battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
+              cave_growl=growl, cave_breath=breath, cave_steps=steps)
 
 if __name__ == '__main__':
     to = sys.argv[1] if len(sys.argv) > 1 else OUT

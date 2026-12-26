@@ -123,17 +123,6 @@ Escolhas do Claude ao colocar no jogo, que valem se o Welsete gostar no teste:
 - Na Pokédex a raridade é uma pedra com a cor dela (cinza, verde, azul, roxa e dourada), e o sol ou a lua aparecem ao lado de cada lugar em que o horário importa. Vale também para quem só foi visto, para ajudar a achar.
 - A opção "Estágio de Aparecimento" saiu das configurações, porque agora cada um tem a sua regra.
 
-## Em aberto
-
-- Capítulo 1: onde e como acontece cada encontro com a Aurora?
-- Capítulo 1: que time a Aurora usa nas batalhas?
-- Capítulo 1: qual é o gancho no fim (depois da Misty)?
-- Capítulo 1: o texto de cada página do diário. Rascunhos do Claude no jogo (Prólogo, "Pedra por pedra", "Rachadura no céu"), reescritos como pista falsa da Aurora; esperando o Welsete aprovar. Ficam em Localization, chave LoveStory.Pages.
-- Em que bioma fica cada Ginásio que ainda não tem prédio próprio?
-- Eventos (Equipe Rocket, invasão dos Spearow, Torre de Lavender): em que versão entram e se fazem parte da história do capítulo 1?
-- Chefes Pokémon no estilo Terraria (Gengar da Torre de Lavender, Mewtwo final em duas batalhas): ataques, fases e em que versão entram.
-- Multiplayer é prioridade em alguma versão antes da 1.0?
-
 ### Lista de 26/12: lutas e capturas (2026-12-26)
 
 - 2026-12-26 · Fugir de um selvagem tem que poder falhar, e de líder ou treinador não dá para fugir.
@@ -149,3 +138,33 @@ Escolhas do Claude, que valem se o Welsete gostar no teste (os números ficam em
 - Cada um foge do seu jeito: corre, voa, cava, mergulha, some no ar (Abra) ou desaparece aos poucos (Fantasmas).
 - Bola que erra quebra em 50% das vezes (Poké e Premier), 40% (Grande), 30% (Ultra e Cherish) e nunca (Mestra). A que não quebra fica no chão.
 - Clicar na caixa da luta só pula o tempo de leitura. O golpe, a vida descendo e o desmaio sempre aparecem.
+
+### Lista de 26/12: o ginásio inteiro e a história do Brock (2026-12-26)
+
+- 2026-12-26 · A sala do Brock está aprovada. O ginásio inteiro tem que ficar nesse nível: entrada, armadilhas e caminho.
+- 2026-12-26 · Tem que fazer sentido o Brock pedir o Olho de Cthulhu antes, ele estar ali embaixo, o baú dele e a ida para a Misty (ele não sabe por quê, mas sente que já viveu isso). O resto da conversa dele está aprovado.
+- 2026-12-26 · O baú do Brock fica atrás dele.
+- 2026-12-26 · As músicas estão ótimas.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- A ideia do lugar é um cemitério de gigantes com alguém morando nele. Quem mora ali nunca aparece inteiro: só os olhos, os passos e o que cai por causa dele. É o Onix, mas ninguém diz.
+- São sete partes no lugar exato da masmorra de tijolo: a queda, as costelas, o sopro, a escada, as alavancas, a corrida e a boca do salão. A chave de cada uma é se mexer na hora certa, e não ter equipamento: dá para passar por todas só pulando, e de nenhuma ninguém fica sem saída.
+- As três alavancas continuam sem pista. O olho em cima delas segue quem chega, fica bravo com a errada e fecha quando o portão abre, mas não ajuda.
+- Menos morcegos do que antes, porque agora já tem muita coisa acontecendo.
+- O porão com o segundo baú continua, embaixo do chão rachado das alavancas, para quem tem um Pokémon que cava ou muito forte.
+- Mundo antigo não muda sozinho: "Reformar o ginásio" no F8 troca tudo no mesmo lugar, e o que estava nos baús vai para os novos.
+- O motivo do Olho: ele passa a noite virado para a montanha, e o Onix não escuta ninguém enquanto isso. E era o sinal que deram ao Brock de que a pessoa certa ia chegar.
+- O eco que guarda a página agora acontece no baú atrás do Brock, visto do outro lado do salão. Ele não percebe nada, e só cumprimenta depois que o vulto some.
+- O motivo do baú: alguém de capuz deixou com ele e pediu para não sair de perto. Por isso um ginásio ali embaixo. As falas seguem `PLOT_TWIST.md`.
+
+## Em aberto
+
+- Capítulo 1: onde e como acontece cada encontro com a Aurora?
+- Capítulo 1: que time a Aurora usa nas batalhas?
+- Capítulo 1: qual é o gancho no fim (depois da Misty)?
+- Capítulo 1: o texto de cada página do diário. Rascunhos do Claude no jogo (Prólogo, "Pedra por pedra", "Rachadura no céu"), reescritos como pista falsa da Aurora; esperando o Welsete aprovar. Ficam em Localization, chave LoveStory.Pages.
+- Em que bioma fica cada Ginásio que ainda não tem prédio próprio?
+- Eventos (Equipe Rocket, invasão dos Spearow, Torre de Lavender): em que versão entram e se fazem parte da história do capítulo 1?
+- Chefes Pokémon no estilo Terraria (Gengar da Torre de Lavender, Mewtwo final em duas batalhas): ataques, fases e em que versão entram.
+- Multiplayer é prioridade em alguma versão antes da 1.0?
