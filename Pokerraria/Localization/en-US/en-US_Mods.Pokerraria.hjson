@@ -3050,9 +3050,9 @@ MoveLearn: {
 	NeverMisses: Never misses
 	ForgetWhich: "Which move should {0} forget?"
 	ForgetThis: "Forget {0}?"
-	KeepThem: Keep the four moves it already knows?
-	DontLearn: Don't learn
-	CanRelearn: "Nothing is lost: you can swap its moves again in its Summary."
+	ChangeLater: You can change the move later, in its Summary.
+	ChangeLaterKey: You can change the move later, in its Summary ({0} key).
+	Leave: "{0} closes without swapping"
 	Later: "{0} wants to learn {1}! You can choose once the danger is over. (Or open your inventory to choose now.)"
 	One: 1...
 	Two: 2...
@@ -3214,6 +3214,7 @@ BrockGym: {
 		Early: "Too soon!"
 		Keys: {
 			Space: "SPACE"
+			Escape: "ESC"
 			Up: "UP"
 			Down: "DOWN"
 			Left: "LEFT"

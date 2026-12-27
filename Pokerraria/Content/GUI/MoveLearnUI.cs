@@ -9,16 +9,17 @@ using Pokerraria.Core;
 using Pokerraria.Core.Battling;
 using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
+using Pokerraria.Core.Systems;
 using Pokerraria.Helpers;
 using Pokerraria.ID;
 using ReLogic.Content;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.UI;
 using Terraria.UI.Gamepad;
 using P = Pokerraria.Content.GUI.TurnBased.BattlePaint;
-using S = Pokerraria.Content.GUI.TurnBased.BattleScreenPaint;
 
 namespace Pokerraria.Content.GUI;
 
@@ -29,8 +30,8 @@ namespace Pokerraria.Content.GUI;
 /// </summary>
 public sealed class MoveLearnUI : SmartUIState
 {
-    // What can be pointed at, after the four moves it knows
-    private const int Nothing = -1, Refuse = 4, Things = 5;
+    // What was picked, besides one of the four moves it knows
+    private const int Nothing = -1, Refuse = 4;
 
     // A click that was on its way as the screen opened was meant for something else
     private const int TooSoon = 34;
@@ -44,11 +45,11 @@ public sealed class MoveLearnUI : SmartUIState
     private static (PokemonData Pokemon, MoveID Move) _told;
 
     private readonly LearnPaint.MoveLook[] _known = new LearnPaint.MoveLook[4];
-    private readonly Rectangle[] _areas = new Rectangle[Things];
-    private readonly float[] _hover = new float[Things];
+    private readonly Rectangle[] _areas = new Rectangle[4];
+    private readonly float[] _hover = new float[4];
     private LearnPaint.MoveLook _new;
     private PokemonAnimState _pose; // How it celebrates
-    private string _place, _name, _level, _said;
+    private string _place, _name, _level, _said, _later, _leave;
     private bool _wasLeft;
     private float _shown, _look;
     private int _over = Nothing;
@@ -64,7 +65,7 @@ public sealed class MoveLearnUI : SmartUIState
         // The world waits while the player thinks (singleplayer only: other players can't be stopped)
         On_Main.CanPauseGame += static orig => orig() || (IsOpen && Main.netMode == NetmodeID.SinglePlayer);
 
-        // The inventory's key leaves this screen instead
+        // The inventory's key leaves this screen instead, with the moves as they were
         On_Player.ToggleInv += static (orig, self) =>
         {
             if (IsOpen)
@@ -175,6 +176,11 @@ public sealed class MoveLearnUI : SmartUIState
         var home = DexEntry.Of(_pokemon.ID, PokedexEntryStatus.Seen, _pokemon.IsShiny);
         _place = home.Spots.Count > 0 ? home.Spots[0].Picture : home.Behind;
         _place ??= "Night";
+
+        // Nothing here is for good, and how to leave it as it is
+        var key = PlayerInput.UsingGamepad ? null : KeybindSystem.OpenSummaryKeybind?.GetAssignedKeys().FirstOrDefault();
+        _later = key == null ? Text("ChangeLater") : Text("ChangeLaterKey", key);
+        _leave = Text("Leave", KeybindSystem.NameOf("Inventory", true));
         for (var i = 0; i < 4; i++)
             _known[i] = LookOf(_pokemon.Moves[i].ID, _pokemon.Moves[i]);
         Meet(move);
@@ -251,7 +257,7 @@ public sealed class MoveLearnUI : SmartUIState
     {
         _pokemon.PendingMoves.Remove(_move);
         _said = Text("DidNotLearn", _name, MoveName(_move));
-        Main.NewText($"{_said} {Text("CanRelearn")}", Color.LightGray);
+        Main.NewText($"{_said} {Text("ChangeLater")}", Color.LightGray);
         SoundEngine.PlaySound(in TerramonSoundID.BattleCancel);
         (_picked, _since) = (Refuse, 0);
     }
@@ -301,7 +307,7 @@ public sealed class MoveLearnUI : SmartUIState
         if (over != _over && over != Nothing)
             SoundEngine.PlaySound(in TerramonSoundID.BattleSelect);
         _over = over;
-        for (var i = 0; i < Things; i++)
+        for (var i = 0; i < 4; i++)
             _hover[i] = i == over ? _hover[i] + (1f - _hover[i]) * 0.35f : _hover[i] < 0.02f ? 0f : _hover[i] * 0.72f;
 
         var left = Main.mouseLeft && Main.hasFocus;
@@ -309,14 +315,12 @@ public sealed class MoveLearnUI : SmartUIState
         {
             if (_picked != Nothing)
                 Hurry();
-            else if (_age >= TooSoon && over == Refuse)
-                Decline();
             else if (_age >= TooSoon && over != Nothing)
                 Forget(over);
         }
 
         _wasLeft = left;
-        for (var i = 0; i < Things; i++)
+        for (var i = 0; i < 4; i++)
         {
             if (UILinkPointNavigator.Points.TryGetValue(TerramonPointID.LearnMove0 + i, out var link))
                 link.Position = _areas[i].Center.ToVector2();
@@ -365,9 +369,6 @@ public sealed class MoveLearnUI : SmartUIState
         BattleLook.Paint(spriteBatch, Paint);
     }
 
-    // Something that can be pointed at, from the top left of a canvas
-    private void Touch(int id, Canvas c, int x, int y, int w, int h) => _areas[id] = new Rectangle(c.X + x * c.S, c.Y + y * c.S, w * c.S, h * c.S);
-
     private void Paint(SpriteBatch batch)
     {
         const int w = LearnPaint.Width, h = LearnPaint.Height;
@@ -391,7 +392,7 @@ public sealed class MoveLearnUI : SmartUIState
         PaintPokemon(c.At(LearnPaint.SceneX, LearnPaint.SceneY), learned, time);
 
         // The new move. Its light leaves with its star
-        var over = _picked == Nothing && _over is >= 0 and < Refuse ? _over : Nothing;
+        var over = _picked == Nothing ? _over : Nothing;
         var spent = _picked == Refuse ? since / LearnPaint.Gone : learned ? (since - LearnPaint.Falls) / 12f : 0f;
         LearnPaint.NewMove(c.At(LearnPaint.NewX, LearnPaint.NewY), _new, over == Nothing ? null : _known[over],
             new LearnPaint.Words(Text("New"), Text("SameType"), Text("Power"), Text("Accuracy")),
@@ -406,16 +407,16 @@ public sealed class MoveLearnUI : SmartUIState
         else if (over != Nothing)
             LearnPaint.Loss(c, Text("ForgetThis", _known[over].Name), _known[over].Story, _known[over].Color);
         else
-            LearnPaint.Heading(c, _over == Refuse ? Text("KeepThem") : Text("ForgetWhich", _name), 152.5f, 8f, P.Cream, false, time);
+            LearnPaint.Heading(c, Text("ForgetWhich", _name), 152.5f, 8f, P.Cream, false, time);
 
         for (var i = 0; i < 4; i++)
         {
             var at = LearnPaint.CardAt(i);
-            Touch(i, c, at.X, at.Y, LearnPaint.CardWidth, LearnPaint.CardHeight);
+            _areas[i] = new Rectangle(c.X + at.X * s, c.Y + at.Y * s, LearnPaint.CardWidth * s, LearnPaint.CardHeight * s);
             LearnPaint.Known(c, i, _known[i], _new, new P.ButtonLook { Hover = _hover[i], Shown = MathHelper.Clamp((_age - 6 - i * 4) / 14f, _turn > 1 ? 1f : 0f, 1f), Seed = i }, _picked, since, time);
         }
 
-        PaintEnd(c, w);
+        LearnPaint.Notice(c, _later, _leave, _picked == Nothing ? 1f : MathHelper.Clamp(1f - since / 10f, 0f, 1f), time);
 
         // Over everything: the stars that move
         BattleLook.Flush(batch);
@@ -451,16 +452,5 @@ public sealed class MoveLearnUI : SmartUIState
         });
         DexPaint.Tag(c.At(7, h - 20), _name, 6f, P.Cream);
         DexPaint.Tag(c.At(w - 7, h - 20), _level, 5.4f, P.GoldLight, 1f);
-    }
-
-    private void PaintEnd(Canvas c, int w)
-    {
-        const int y = LearnPaint.Height - 24;
-        var no = Text("DontLearn");
-        var wide = S.SmallButtonWidth(no, c.S);
-        var button = c.At(w - 12 - wide, y - (int)MathF.Round(_hover[Refuse])).Faded(_picked == Nothing ? 1f : 0.45f);
-        Touch(Refuse, c, w - 12 - wide, y, wide, 18);
-        S.SmallButton(button, wide, 18, no, P.Icon.Back, _hover[Refuse]);
-        LearnPaint.Story(c, Text("CanRelearn"), 14, y + 6.4f, w - wide - 40, 5.2f, new Color(150, 158, 204), 1);
     }
 }

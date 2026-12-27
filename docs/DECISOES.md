@@ -245,11 +245,12 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 
 - 2026-12-27 · A tela de escolher o golpe que sai quando o Pokémon sobe de nível estava muito básica: trazer para a cara do projeto.
 - 2026-12-27 · Os doces de EXP estavam dando EXP demais: rever.
+- 2026-12-27, 15:34 · No lugar do botão "Não aprender", um aviso de que dá para mudar o golpe depois.
 
 Escolhas do Claude, que valem se o Welsete gostar no teste:
 
 - A ideia da tela: cada golpe que ele sabe é uma estrela da noite em cima dele, e o golpe novo é uma que cai. Quem esquece um golpe apaga uma estrela. A contagem "1, 2 e... Puf!" já existia no chat; agora ela acontece na tela.
-- Com o mouse em um golpe, a carta do golpe novo mostra a diferença de poder, precisão e PP. O mundo para enquanto o jogador pensa (com amigos não dá). A tela espera o perigo passar, e abrir o inventário é o jeito de escolher já. Esc é o mesmo que "Não aprender".
+- Com o mouse em um golpe, a carta do golpe novo mostra a diferença de poder, precisão e PP. O mundo para enquanto o jogador pensa (com amigos não dá). A tela espera o perigo passar, e abrir o inventário é o jeito de escolher já. Quem quer ficar com os quatro de antes aperta Esc: o aviso de baixo diz isso no canto, para ninguém ser obrigado a trocar.
 - Nada se perde: o Resumo ensina de novo qualquer golpe que ele já podia saber por nível, agora também os de antes de evoluir (Ninetales, Clefable, Poliwrath, Victreebel e mais oito perdiam alguns para sempre).
 - Quanto os doces davam: contando bichos, chefes e baús, de 133% a 218% do EXP que um time de 4 precisa entre uma insígnia e a próxima. Ninguém precisava lutar. O maior culpado era o Doce Raro (um nível inteiro): 1 em cada 32 bichos, até coelho e bicho de estátua, 5 do Olho de Cthulhu, e uns 136 nos baús de um mundo pequeno.
 - Agora os doces são de 25% a 35% em todos os trechos, uns dois níveis por Pokémon entre duas insígnias. P, M, G e GG dão 400, 1500, 4000 e 10000 (eram 800, 3000, 10000 e 30000), perto de meio nível na época em que cada um aparece; a dica do item diz o número. Chefe dá de 1 a 3 (de 2 a 3 nas bolsas) e um Doce Raro, dois da Plantera em diante. Bicho tem Doce Raro 1 vez em 400. Baú de mundo novo: uns 13 em um mundo pequeno. Os números ficam em `Core/Systems/ProgressionLoot.cs`, `Content/Items/Vitamins/ExpCandies.cs` e `Content/WorldGeneration/TerramonItemPass.cs`.

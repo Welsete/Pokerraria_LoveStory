@@ -465,6 +465,22 @@ internal static class LearnPaint
     }
 
     /// <summary>
+    ///     The notice at the bottom of the window and, at its end, how to leave.
+    /// </summary>
+    /// <param name="leaving">0 to 1, how much of the second one is seen.</param>
+    public static void Notice(Canvas c, string text, string leave, float leaving, float time)
+    {
+        const int w = Width - 24, h = 17;
+        c = c.At(12, Height - 24);
+        P.Box(c, w, h, P.Ink * 0.7f, 3);
+        P.Box(c.At(1, 1), w - 2, h - 2, new Color(84, 74, 160) * 0.8f, 2);
+        P.Fade(c.At(2, 2), w - 4, h - 4, new Color(44, 40, 96), new Color(28, 26, 66), 1, 3);
+        DexPaint.DrawMark(c, DexPaint.Mark.Sparkle, 5, 2 + (int)MathF.Round(MathF.Sin(time * 3f) * 0.6f));
+        var taken = S.Write(c.Faded(leaving), leave, w - 9, 6.2f, 5f, Dim, 1f);
+        S.Write(c, text, 22, 5.6f, 6f, P.GoldLight, 0f, w - taken - 44f);
+    }
+
+    /// <summary>
     ///     How many moves are waiting: a small plate with a star.
     /// </summary>
     public static void Waiting(Canvas c, string text, float time)

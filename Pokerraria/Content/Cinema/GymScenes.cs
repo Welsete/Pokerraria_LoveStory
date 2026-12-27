@@ -5,6 +5,7 @@ using Pokerraria.Content.Depth;
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Content.NPCs.Trainers;
 using Pokerraria.Content.Scenes;
+using Pokerraria.Core.Systems;
 using Pokerraria.Helpers;
 using Pokerraria.ID;
 using Terraria.Audio;
@@ -271,20 +272,7 @@ public sealed class GymScenes : ModSystem
             _ => Language.GetTextValue(Texts + text)
         };
 
-        public string Of(Key key)
-        {
-            var pad = PlayerInput.UsingGamepad;
-            var keys = PlayerInput.CurrentProfile?.InputModes[pad ? InputMode.XBoxGamepad : InputMode.Keyboard].KeyStatus;
-            var name = keys != null && keys.TryGetValue(key.ToString(), out var bound) && bound.Count > 0 ? bound[0] : key.ToString();
-            if (name.Length == 2 && name[0] == 'D' && char.IsDigit(name[1]))
-                return name[1..];
-            if (name.StartsWith("LeftThumbstick") || name.StartsWith("DPad"))
-                return "L";
-            if (name.StartsWith("RightThumbstick"))
-                return "R";
-            var known = Texts + "Keys." + name;
-            return Language.Exists(known) ? Language.GetTextValue(known) : name.Length > 9 ? name[..9].ToUpperInvariant() : name.ToUpperInvariant();
-        }
+        public string Of(Key key) => KeybindSystem.NameOf(key.ToString());
     }
 
     #endregion

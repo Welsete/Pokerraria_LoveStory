@@ -3061,9 +3061,9 @@ MoveLearn: {
 	NeverMisses: Nunca erra
 	ForgetWhich: "Qual golpe {0} esquece?"
 	ForgetThis: "Esquecer {0}?"
-	KeepThem: Ficar com os quatro golpes de antes?
-	DontLearn: Não aprender
-	CanRelearn: "Nada se perde: no Resumo dele, dá para trocar os golpes de novo."
+	ChangeLater: Dá para mudar o golpe depois, no Resumo dele.
+	ChangeLaterKey: Dá para mudar o golpe depois, no Resumo dele (tecla {0}).
+	Leave: "{0} fecha sem trocar"
 	Later: "{0} quer aprender {1}! Quando o perigo passar, você escolhe. (Ou abra o inventário para escolher já.)"
 	One: 1...
 	Two: 2...
@@ -3225,6 +3225,7 @@ BrockGym: {
 		Early: "Cedo demais!"
 		Keys: {
 			Space: "ESPAÇO"
+			Escape: "ESC"
 			Up: "CIMA"
 			Down: "BAIXO"
 			Left: "ESQ."

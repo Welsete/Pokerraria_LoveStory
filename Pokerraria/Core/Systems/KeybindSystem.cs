@@ -1,3 +1,6 @@
+using Terraria.GameInput;
+using Terraria.Localization;
+
 namespace Pokerraria.Core.Systems;
 
 public class KeybindSystem : ModSystem
@@ -17,6 +20,26 @@ public class KeybindSystem : ModSystem
     ///     Opens the summary screen of the party or PC Pokémon under the mouse.
     /// </summary>
     public static ModKeybind OpenSummaryKeybind { get; private set; }
+
+    /// <summary>
+    ///     The name of the key or button of one of the game's own controls ("Jump", "Inventory"...), short enough to be drawn
+    ///     as a key.
+    /// </summary>
+    /// <param name="menu">With a controller, whether it's for something done in a menu: its buttons are others there.</param>
+    public static string NameOf(string control, bool menu = false)
+    {
+        var mode = !PlayerInput.UsingGamepad ? InputMode.Keyboard : menu ? InputMode.XBoxGamepadUI : InputMode.XBoxGamepad;
+        var keys = PlayerInput.CurrentProfile?.InputModes[mode].KeyStatus;
+        var name = keys != null && keys.TryGetValue(control, out var bound) && bound.Count > 0 ? bound[0] : control;
+        if (name.Length == 2 && name[0] == 'D' && char.IsDigit(name[1]))
+            return name[1..];
+        if (name.StartsWith("LeftThumbstick") || name.StartsWith("DPad"))
+            return "L";
+        if (name.StartsWith("RightThumbstick"))
+            return "R";
+        var known = "Mods.Pokerraria.BrockGym.Scenes.Keys." + name;
+        return Language.Exists(known) ? Language.GetTextValue(known) : name.Length > 9 ? name[..9].ToUpperInvariant() : name.ToUpperInvariant();
+    }
 
     public override void Load()
     {

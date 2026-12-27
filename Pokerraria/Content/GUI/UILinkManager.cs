@@ -339,17 +339,17 @@ public class UILinkManager : ILoadable
         void Add(int id, int left, int right, int up, int down) => pokedexPage.LinkMap.Add(id, new UILinkPoint(id, true, left, right, up, down));
     }
 
-    //the four moves in two rows and the button under them. The positions are handled in MoveLearnUI
+    //the four moves in two rows. The positions are handled in MoveLearnUI
     private static void SetupMoveLearnPage()
     {
         const int first = TerramonPointID.LearnMove0;
         var page = new UILinkPage();
-        page.OnSpecialInteracts += () => PlayerInput.BuildCommand(Lang.misc[53].Value, false, PlayerInput.ProfileGamepadUI.KeyStatus["MouseLeft"]); //select
+        page.OnSpecialInteracts += () => PlayerInput.BuildCommand(Lang.misc[56].Value, false, PlayerInput.ProfileGamepadUI.KeyStatus["Inventory"]) //close
+                                         + PlayerInput.BuildCommand(Lang.misc[53].Value, false, PlayerInput.ProfileGamepadUI.KeyStatus["MouseLeft"]); //select
         page.LinkMap.Add(first, new UILinkPoint(first, true, -1, first + 1, -1, first + 2));
         page.LinkMap.Add(first + 1, new UILinkPoint(first + 1, true, first, -1, -1, first + 3));
-        page.LinkMap.Add(first + 2, new UILinkPoint(first + 2, true, -1, first + 3, first, first + 4));
-        page.LinkMap.Add(first + 3, new UILinkPoint(first + 3, true, first + 2, -1, first + 1, first + 4));
-        page.LinkMap.Add(first + 4, new UILinkPoint(first + 4, true, first + 2, -1, first + 3, -1));
+        page.LinkMap.Add(first + 2, new UILinkPoint(first + 2, true, -1, first + 3, first, -1));
+        page.LinkMap.Add(first + 3, new UILinkPoint(first + 3, true, first + 2, -1, first + 1, -1));
         UILinkPointNavigator.RegisterPage(page, TerramonPageID.MoveLearn);
     }
 
@@ -528,5 +528,5 @@ public static class TerramonPointID
     public const int PokedexRight = 9756;
     public const int PokedexFilter0 = 9757; //the three filters
     public const int PokedexSection0 = 9760; //the three sections of a Pokémon's page
-    public const int LearnMove0 = 9764; //the four moves a Pokémon knows and the button to learn none
+    public const int LearnMove0 = 9764; //the four moves a Pokémon knows
 }
