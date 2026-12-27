@@ -202,8 +202,7 @@ public class Mica : GymTrainer
 
     protected override IEnumerable<(int Type, int Stack)> FirstWinRewards(Player player)
     {
-        yield return (ModContent.ItemType<SoftSand>(), 1);
-        yield return (ModContent.ItemType<Potion>(), 3);
+        yield return (ModContent.ItemType<Ether>(), 2);
     }
 
     internal override Vector2? Post
@@ -248,7 +247,6 @@ public class Xisto : GymTrainer
     protected override IEnumerable<(int Type, int Stack)> FirstWinRewards(Player player)
     {
         yield return (ModContent.ItemType<HardStone>(), 1);
-        yield return (ModContent.ItemType<SuperPotion>(), 2);
     }
 
     internal override Vector2? Post

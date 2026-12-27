@@ -267,13 +267,8 @@ public static class BrockDungeon
         var loot = new (int Type, int Stack)[]
         {
             (ModContent.ItemType<QuickClaw>(), 1),
-            (ModContent.ItemType<SoftSand>(), 1),
-            (ModContent.ItemType<BlackBelt>(), 1),
-            (ModContent.ItemType<RareCandy>(), 2),
-            (ModContent.ItemType<ExpCandyM>(), 2),
-            (ModContent.ItemType<SitrusBerry>(), 2),
-            (ModContent.ItemType<Nugget>(), 1),
-            (ItemID.SpelunkerPotion, 2)
+            (ModContent.ItemType<Ether>(), 2),
+            (ModContent.ItemType<Nugget>(), 1)
         };
         Fill(chest, loot);
     }
@@ -893,27 +888,15 @@ public static class BrockDungeon
             .Where(i => i is not LinkingCord)
             .Select(i => i.Type)
             .ToArray();
-        var stone = stones.Length > 0 ? Main.rand.Next(stones.Length) : 0;
+        // Few things, each worth the trip. The way to grow is the Exp. Share that Brock himself gives
         var loot = new List<(int Type, int Stack)>
         {
             (ModContent.ItemType<DiaryPageBrock>(), 1),
-            // Two different ones
-            (stones.Length > 0 ? stones[stone] : ItemID.None, 1),
-            (stones.Length > 1 ? stones[(stone + 1 + Main.rand.Next(stones.Length - 1)) % stones.Length] : ItemID.None, 1),
-            (ModContent.ItemType<HardStone>(), 1),
+            (stones.Length > 0 ? Main.rand.Next(stones) : ItemID.None, 1),
             (ModContent.ItemType<FocusSash>(), 1),
-            (ModContent.ItemType<Items.PokeBalls.UltraBallItem>(), 8),
-            (ModContent.ItemType<RareCandy>(), 3),
-            (ModContent.ItemType<ExpCandyM>(), 4),
-            (ModContent.ItemType<SuperPotion>(), 4),
-            (ModContent.ItemType<Revive>(), 2),
+            (ModContent.ItemType<RareCandy>(), 1),
             // Treasure to sell
-            (ModContent.ItemType<Nugget>(), 2),
-            (ModContent.ItemType<RelicSilver>(), 1),
-            // For the next mountains
-            (ItemID.SpelunkerPotion, 3),
-            (ItemID.MiningPotion, 3),
-            (ItemID.HealingPotion, 5)
+            (ModContent.ItemType<RelicSilver>(), 1)
         };
         Fill(chest, loot);
 

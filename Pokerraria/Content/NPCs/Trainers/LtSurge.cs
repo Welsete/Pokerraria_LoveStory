@@ -27,5 +27,5 @@ public class LtSurge : GymLeader
 
     protected override int RewardItemType => ModContent.ItemType<ThunderBadge>();
 
-    protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<ExpShare>(), 1);
+    protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<ThunderStone>(), 1);
 }

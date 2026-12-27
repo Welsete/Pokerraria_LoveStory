@@ -1,7 +1,7 @@
 using Pokerraria.Content.Cinema;
 using Pokerraria.Content.Depth;
+using Pokerraria.Content.GUI.Balloons;
 using Pokerraria.Content.Items;
-using Pokerraria.Content.Items.PokeBalls;
 using Pokerraria.Content.WorldGeneration;
 using Pokerraria.Core.Battling;
 using Pokerraria.ID;
@@ -56,7 +56,8 @@ public class Brock : GymLeader
 
     protected override int RewardItemType => ModContent.ItemType<BoulderBadge>();
 
-    protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<GreatBallItem>(), 5);
+    // The whole team grows from here on
+    protected override (int Type, int Stack) PrizeItem => (ModContent.ItemType<ExpShare>(), 1);
 
     // The bones and the wall of names are in the halls of today. The chest is behind him in worlds with the caves, down in
     // the dungeon in those before them, and nowhere in the first ones
@@ -80,5 +81,18 @@ public class Brock : GymLeader
             GymScenes.Play(show => show.Challenge(), after: _ => fight());
         else
             fight();
+    }
+
+    // Whoever beat him when he gave something else gets it in a rematch
+    protected override void OnWin(Player player, bool firstWin)
+    {
+        base.OnWin(player, firstWin);
+        var share = ModContent.ItemType<ExpShare>();
+        if (firstWin || player.HasItem(share) || new[] { player.bank, player.bank2, player.bank3, player.bank4 }.Any(bank => bank.item.Any(item => item.type == share)))
+            return;
+        player.QuickSpawnItem(player.GetSource_GiftOrReward(), share);
+        var line = Dialogue("ExpShareLater");
+        Main.NewText($"{DisplayName.Value}: {line}", Color.Gold);
+        Talk.Say(NPC, line, true, 60 * 6);
     }
 }
