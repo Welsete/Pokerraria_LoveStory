@@ -19,6 +19,12 @@ public class Blue : LeagueMember
         (NationalDexID.Venusaur, 65)
     ];
 
+    // Those who evolve with a stone learn nearly nothing by level, so they came with moves drawn at random each time
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Arcanine] = [MoveID.FlareBlitz, MoveID.Crunch, MoveID.PlayRough, MoveID.ExtremeSpeed]
+    };
+
     protected override int LookAlike => NPCID.Golfer;
 
     protected override (int Min, int Max) IVRange => (25, 31);

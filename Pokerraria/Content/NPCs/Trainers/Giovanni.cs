@@ -17,6 +17,14 @@ public class Giovanni : GymLeader
         (NationalDexID.Rhydon, 50)
     ];
 
+    // Those who evolve with a stone learn nearly nothing by level, so they came with moves drawn at random each time, at
+    // times with Helping Hand, which does nothing in a battle of one against one
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Nidoqueen] = [MoveID.EarthPower, MoveID.Crunch, MoveID.Superpower, MoveID.ToxicSpikes],
+        [NationalDexID.Nidoking] = [MoveID.EarthPower, MoveID.PoisonJab, MoveID.Megahorn, MoveID.ToxicSpikes]
+    };
+
     protected override int LookAlike => NPCID.TaxCollector;
 
     protected override bool GateBossDefeated => Terraria.NPC.downedGolemBoss;

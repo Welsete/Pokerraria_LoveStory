@@ -14,6 +14,12 @@ public class Misty : GymLeader
         (NationalDexID.Starmie, 21)
     ];
 
+    // Those who evolve with a stone learn nearly nothing by level, so they came with moves drawn at random each time
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Starmie] = [MoveID.Brine, MoveID.RapidSpin, MoveID.ConfuseRay, MoveID.Recover]
+    };
+
     protected override int LookAlike => NPCID.Stylist;
 
     // Her own sheet, facing right, 39x54 per frame: standing, six walking frames, throwing (when she sends out a

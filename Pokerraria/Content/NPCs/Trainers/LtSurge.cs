@@ -15,6 +15,12 @@ public class LtSurge : GymLeader
         (NationalDexID.Raichu, 24)
     ];
 
+    // Those who evolve with a stone learn nearly nothing by level, so they came with moves drawn at random each time
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Raichu] = [MoveID.Thunderbolt, MoveID.QuickAttack, MoveID.IronTail, MoveID.ThunderWave]
+    };
+
     protected override int LookAlike => NPCID.Cyborg;
 
     protected override bool GateBossDefeated => Terraria.NPC.downedBoss3;

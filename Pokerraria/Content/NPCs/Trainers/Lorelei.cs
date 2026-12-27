@@ -16,5 +16,14 @@ public class Lorelei : LeagueMember
         (NationalDexID.Lapras, 56)
     ];
 
+    // Of the last moves they learn, Dewgong had no Ice attack and Slowbro had one that heals the foe. Cloyster, who evolves
+    // with a stone, came with moves drawn at random each time
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Dewgong] = [MoveID.AuroraBeam, MoveID.AquaTail, MoveID.Dive, MoveID.Brine],
+        [NationalDexID.Cloyster] = [MoveID.ShellSmash, MoveID.IcicleCrash, MoveID.RazorShell, MoveID.Spikes],
+        [NationalDexID.Slowbro] = [MoveID.Surf, MoveID.Psychic, MoveID.SlackOff, MoveID.RainDance]
+    };
+
     protected override int LookAlike => NPCID.Steampunker;
 }

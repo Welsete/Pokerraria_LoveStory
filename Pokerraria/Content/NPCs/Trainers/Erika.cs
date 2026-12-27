@@ -15,6 +15,13 @@ public class Erika : GymLeader
         (NationalDexID.Vileplume, 29)
     ];
 
+    // Those who evolve with a stone learn nearly nothing by level, so it came with moves drawn at random each time, at
+    // times without a single Grass attack
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.Vileplume] = [MoveID.GigaDrain, MoveID.Moonblast, MoveID.SleepPowder, MoveID.GrassyTerrain]
+    };
+
     protected override int LookAlike => NPCID.Dryad;
 
     protected override bool GateBossDefeated => Main.hardMode;

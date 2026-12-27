@@ -59,6 +59,11 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
     protected virtual Dictionary<ushort, MoveID[]> TeamMoves => null;
 
     /// <summary>
+    ///     The moves of one of the team (see <see cref="TeamMoves" />), or null for the last ones it learned by level.
+    /// </summary>
+    protected virtual MoveID[] MovesOf(ushort id, byte level) => TeamMoves?.GetValueOrDefault(id);
+
+    /// <summary>
     ///     Whether this trainer battles at its best: it almost always picks the move that looks strongest (see
     ///     <see cref="BattleAI" />). Gym Leaders do.
     /// </summary>
@@ -798,7 +803,7 @@ public abstract partial class TrainerNPC : ModNPC, IBattleProvider
                     RollIV(min, max), RollIV(min, max), RollIV(min, max));
                 data.Stout = StoutOf(s.ID);
                 data.HP = data.MaxHP; // IVs changed the max HP
-                if (TeamMoves != null && TeamMoves.TryGetValue(s.ID, out var moves))
+                if (MovesOf(s.ID, s.Level) is { } moves)
                     data.Moves = new PokemonMoves(moves);
                 return data;
             })

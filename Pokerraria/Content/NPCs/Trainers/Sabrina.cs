@@ -17,6 +17,12 @@ public class Sabrina : GymLeader
         (NationalDexID.Alakazam, 43)
     ];
 
+    // The last moves it learns are all for protecting others: it had nothing to attack with
+    protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
+    {
+        [NationalDexID.MrMime] = [MoveID.Psybeam, MoveID.Encore, MoveID.LightScreen, MoveID.Reflect]
+    };
+
     protected override int LookAlike => NPCID.Nurse;
 
     protected override bool GateBossDefeated => Terraria.NPC.downedMechBoss1 && Terraria.NPC.downedMechBoss2 && Terraria.NPC.downedMechBoss3;
