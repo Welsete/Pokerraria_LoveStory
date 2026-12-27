@@ -2071,7 +2071,7 @@ Items: {
 		Tooltip:
 			'''
 			Um doce cheio de energia
-			Se consumido, dá a um Pokémon uma quantidade bem pequena de Pontos de Exp.
+			Se consumido, dá {0} Pontos de Exp. a um Pokémon
 			'''
 	}
 
@@ -2080,7 +2080,7 @@ Items: {
 		Tooltip:
 			'''
 			Um doce cheio de energia
-			Se consumido, dá a um Pokémon uma quantidade pequena de Pontos de Exp.
+			Se consumido, dá {0} Pontos de Exp. a um Pokémon
 			'''
 	}
 
@@ -2089,7 +2089,7 @@ Items: {
 		Tooltip:
 			'''
 			Um doce cheio de energia
-			Se consumido, dá a um Pokémon uma quantidade moderada de Pontos de Exp.
+			Se consumido, dá {0} Pontos de Exp. a um Pokémon
 			'''
 	}
 
@@ -2098,7 +2098,7 @@ Items: {
 		Tooltip:
 			'''
 			Um doce cheio de energia
-			Se consumido, dá a um Pokémon uma quantidade grande de Pontos de Exp.
+			Se consumido, dá {0} Pontos de Exp. a um Pokémon
 			'''
 	}
 
@@ -2107,7 +2107,7 @@ Items: {
 		Tooltip:
 			'''
 			Um doce cheio de energia
-			Se consumido, dá a um Pokémon uma quantidade muito grande de Pontos de Exp.
+			Se consumido, dá {0} Pontos de Exp. a um Pokémon
 			'''
 	}
 

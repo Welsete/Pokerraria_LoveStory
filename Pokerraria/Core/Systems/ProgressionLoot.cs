@@ -8,22 +8,28 @@ namespace Pokerraria.Core.Systems;
 /// <summary>
 ///     A drop condition checked when the loot is rolled (world progression, biome of the closest player...).
 /// </summary>
-public sealed class ProgressionDropCondition(Func<DropAttemptInfo, bool> predicate, string descriptionKey = null)
+/// <param name="shown">Whether the bestiary tells about it.</param>
+public sealed class ProgressionDropCondition(Func<DropAttemptInfo, bool> predicate, string descriptionKey = null, bool shown = true)
     : IItemDropRuleCondition
 {
     public bool CanDrop(DropAttemptInfo info) => predicate(info);
 
-    public bool CanShowItemDropInUI() => true;
+    public bool CanShowItemDropInUI() => shown;
 
     public string GetConditionDescription()
         => descriptionKey == null ? null : Language.GetTextValue("Mods.Pokerraria.Loot." + descriptionKey);
 }
 
 /// <summary>
-///     Exp. Candies from enemies by world progression and from bosses, plus a few evolution stones in their biomes.
+///     Exp. Candies and Rare Candies from enemies by world progression and from bosses, plus a few evolution stones in their
+///     biomes. With the chests, candies are about a quarter to a third of what a team of four needs from each badge to the
+///     next: the rest comes from battling and from walking with a Pokémon. A Rare Candy is a whole level, so it's a treat.
 /// </summary>
 public sealed class ProgressionLootGlobalNPC : GlobalNPC
 {
+    // One in this many enemies has a Rare Candy
+    private const int RareCandyChance = 400;
+
     private static bool IsRegularEnemy(DropAttemptInfo info)
     {
         var npc = info.npc;
@@ -47,6 +53,9 @@ public sealed class ProgressionLootGlobalNPC : GlobalNPC
         globalLoot.Add(ItemDropRule.ByCondition(Enemy(() => NPC.downedMoonlord, "AfterMoonLord"),
             ModContent.ItemType<ExpCandyXL>(), 200));
 
+        globalLoot.Add(ItemDropRule.ByCondition(new ProgressionDropCondition(IsRegularEnemy, shown: false),
+            ModContent.ItemType<RareCandy>(), RareCandyChance));
+
         // Evolution stones that have no other source in worlds created before this update
         globalLoot.Add(ItemDropRule.ByCondition(
             new ProgressionDropCondition(info => IsRegularEnemy(info) && info.player is { ZoneSnow: true }, "InSnow"),
@@ -60,64 +69,74 @@ public sealed class ProgressionLootGlobalNPC : GlobalNPC
 
     public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
     {
-        if (!TryGetBossCandy(npc.type, out var candy, out var min, out var max))
+        if (!TryGetBossCandy(npc.type, out var candy, out var min, out var max, out var rare))
             return;
+
+        // Those that are more than one, or come in pieces, only drop with the last of them
+        IItemDropRuleCondition last = npc.type switch
+        {
+            NPCID.Retinazer or NPCID.Spazmatism => new Conditions.MissingTwin(),
+            NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail => new Conditions.LegacyHack_IsABoss(),
+            _ => null
+        };
 
         // The Lunatic Cultist has no treasure bag, so it drops candies in every mode
-        if (npc.type == NPCID.CultistBoss)
-        {
-            npcLoot.Add(ItemDropRule.Common(candy, 1, min, max));
-            return;
-        }
+        var notExpert = npc.type == NPCID.CultistBoss ? null : new LeadingConditionRule(new Conditions.NotExpert());
+        Add(candy, min, max);
+        Add(ModContent.ItemType<RareCandy>(), rare, rare);
+        if (notExpert != null)
+            npcLoot.Add(notExpert);
 
-        var notExpert = new LeadingConditionRule(new Conditions.NotExpert());
-        if (npc.type is NPCID.Retinazer or NPCID.Spazmatism)
-            notExpert.OnSuccess(ItemDropRule.ByCondition(new Conditions.MissingTwin(), candy, 1, min, max));
-        else if (npc.type is NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail)
-            notExpert.OnSuccess(ItemDropRule.ByCondition(new Conditions.LegacyHack_IsABoss(), candy, 1, min, max));
-        else
-            notExpert.OnSuccess(ItemDropRule.Common(candy, 1, min, max));
-        npcLoot.Add(notExpert);
+        void Add(int item, int least, int most)
+        {
+            var rule = last == null ? ItemDropRule.Common(item, 1, least, most) : ItemDropRule.ByCondition(last, item, 1, least, most);
+            if (notExpert != null)
+                notExpert.OnSuccess(rule);
+            else
+                npcLoot.Add(rule);
+        }
     }
 
-    private static bool TryGetBossCandy(int npcType, out int candy, out int min, out int max)
+    private static bool TryGetBossCandy(int npcType, out int candy, out int min, out int max, out int rare)
     {
-        (candy, min, max) = npcType switch
+        (candy, min, max, rare) = npcType switch
         {
             NPCID.KingSlime or NPCID.EyeofCthulhu or NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody
                 or NPCID.EaterofWorldsTail or NPCID.BrainofCthulhu or NPCID.QueenBee or NPCID.Deerclops
-                or NPCID.SkeletronHead => (ModContent.ItemType<ExpCandyS>(), 2, 4),
+                or NPCID.SkeletronHead => (ModContent.ItemType<ExpCandyS>(), 1, 3, 1),
             NPCID.WallofFlesh or NPCID.QueenSlimeBoss or NPCID.TheDestroyer or NPCID.Retinazer or NPCID.Spazmatism
-                or NPCID.SkeletronPrime => (ModContent.ItemType<ExpCandyM>(), 2, 4),
+                or NPCID.SkeletronPrime => (ModContent.ItemType<ExpCandyM>(), 1, 3, 1),
             NPCID.Plantera or NPCID.Golem or NPCID.DukeFishron or NPCID.HallowBoss or NPCID.CultistBoss
-                => (ModContent.ItemType<ExpCandyL>(), 2, 3),
-            NPCID.MoonLordCore => (ModContent.ItemType<ExpCandyXL>(), 2, 4),
-            _ => (0, 0, 0)
+                => (ModContent.ItemType<ExpCandyL>(), 1, 3, 2),
+            NPCID.MoonLordCore => (ModContent.ItemType<ExpCandyXL>(), 2, 3, 2),
+            _ => (0, 0, 0, 0)
         };
         return candy != 0;
     }
 }
 
 /// <summary>
-///     Exp. Candies inside boss treasure bags.
+///     The candies inside boss treasure bags.
 /// </summary>
 public sealed class ProgressionLootGlobalItem : GlobalItem
 {
     public override void ModifyItemLoot(Item item, ItemLoot itemLoot)
     {
-        var (candy, min, max) = item.type switch
+        var (candy, min, max, rare) = item.type switch
         {
             ItemID.KingSlimeBossBag or ItemID.EyeOfCthulhuBossBag or ItemID.EaterOfWorldsBossBag
                 or ItemID.BrainOfCthulhuBossBag or ItemID.QueenBeeBossBag or ItemID.DeerclopsBossBag
-                or ItemID.SkeletronBossBag => (ModContent.ItemType<ExpCandyS>(), 3, 5),
+                or ItemID.SkeletronBossBag => (ModContent.ItemType<ExpCandyS>(), 2, 3, 1),
             ItemID.WallOfFleshBossBag or ItemID.QueenSlimeBossBag or ItemID.DestroyerBossBag or ItemID.TwinsBossBag
-                or ItemID.SkeletronPrimeBossBag => (ModContent.ItemType<ExpCandyM>(), 3, 5),
+                or ItemID.SkeletronPrimeBossBag => (ModContent.ItemType<ExpCandyM>(), 2, 3, 1),
             ItemID.PlanteraBossBag or ItemID.GolemBossBag or ItemID.FishronBossBag or ItemID.FairyQueenBossBag
-                => (ModContent.ItemType<ExpCandyL>(), 2, 4),
-            ItemID.MoonLordBossBag => (ModContent.ItemType<ExpCandyXL>(), 3, 5),
-            _ => (0, 0, 0)
+                => (ModContent.ItemType<ExpCandyL>(), 2, 3, 2),
+            ItemID.MoonLordBossBag => (ModContent.ItemType<ExpCandyXL>(), 2, 4, 2),
+            _ => (0, 0, 0, 0)
         };
-        if (candy != 0)
-            itemLoot.Add(ItemDropRule.Common(candy, 1, min, max));
+        if (candy == 0)
+            return;
+        itemLoot.Add(ItemDropRule.Common(candy, 1, min, max));
+        itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<RareCandy>(), 1, rare, rare));
     }
 }

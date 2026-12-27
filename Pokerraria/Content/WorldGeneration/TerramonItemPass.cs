@@ -20,9 +20,8 @@ public class TerramonItemPass(string name, float loadWeight) : GenPass(name, loa
     private static void AddChestLoot_RareCandies()
     {
         var rareCandyType = ModContent.ItemType<RareCandy>();
-        ChestGen.AddChestLoot(rareCandyType, ChestID.Gold, 1, 3, 0.75f);
-        ChestGen.AddChestLoot(rareCandyType, minimumStack: 1, maximumStack: 2, chance: 0.35f,
-            excludeDuplicates: true);
+        ChestGen.AddChestLoot(rareCandyType, ChestID.Gold, chance: 0.12f);
+        ChestGen.AddChestLoot(rareCandyType, chance: 0.05f, excludeDuplicates: true);
         ChestGen.AddChestLoot(ModContent.ItemType<WaterStone>(), ChestID.Water, chance: 0.85f);
         ChestGen.AddChestLoot(ModContent.ItemType<ThunderStone>(), ChestID.Gold_Locked, chance: 0.05f);
         ChestGen.AddChestLoot(ModContent.ItemType<FireStone>(), ChestID.Shadow_Locked, chance: 0.1f);

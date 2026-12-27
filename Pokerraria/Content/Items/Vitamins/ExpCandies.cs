@@ -11,9 +11,12 @@ public abstract class ExpCandy : Vitamin, IPokemonDirectUse
     protected override int UseRarity { get; } = ModContent.RarityType<ExpCandyRarity>();
 
     /// <summary>
-    ///     The amount of experience points granted by this Exp. Candy.
+    ///     The amount of experience points granted by this Exp. Candy. Around half a level for a Pokémon of the time it's
+    ///     found in.
     /// </summary>
     protected abstract int Points { get; }
+
+    public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(Points);
 
     public bool AffectedByPokemonDirectUse(PokemonData data)
     {
@@ -126,7 +129,7 @@ public class ExpCandyXS : ExpCandy
 
 public class ExpCandyS : ExpCandy
 {
-    protected override int Points => 800;
+    protected override int Points => 400;
 
     public override void SetDefaults()
     {
@@ -138,7 +141,7 @@ public class ExpCandyS : ExpCandy
 
 public class ExpCandyM : ExpCandy
 {
-    protected override int Points => 3000;
+    protected override int Points => 1500;
 
     public override void SetDefaults()
     {
@@ -150,7 +153,7 @@ public class ExpCandyM : ExpCandy
 
 public class ExpCandyL : ExpCandy
 {
-    protected override int Points => 10000;
+    protected override int Points => 4000;
 
     public override void SetDefaults()
     {
@@ -162,7 +165,7 @@ public class ExpCandyL : ExpCandy
 
 public class ExpCandyXL : ExpCandy
 {
-    protected override int Points => 30000;
+    protected override int Points => 10000;
 
     public override void SetDefaults()
     {

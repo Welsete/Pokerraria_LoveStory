@@ -2060,7 +2060,7 @@ Items: {
 		Tooltip:
 			'''
 			A candy that is packed with energy
-			If consumed, it grants a Pokémon a very small number of Exp. Points
+			If consumed, it grants a Pokémon {0} Exp. Points
 			'''
 	}
 
@@ -2069,7 +2069,7 @@ Items: {
 		Tooltip:
 			'''
 			A candy that is packed with energy
-			If consumed, it grants a Pokémon a small number of Exp. Points
+			If consumed, it grants a Pokémon {0} Exp. Points
 			'''
 	}
 
@@ -2078,7 +2078,7 @@ Items: {
 		Tooltip:
 			'''
 			A candy that is packed with energy
-			If consumed, it grants a Pokémon a moderate number of Exp. Points
+			If consumed, it grants a Pokémon {0} Exp. Points
 			'''
 	}
 
@@ -2087,7 +2087,7 @@ Items: {
 		Tooltip:
 			'''
 			A candy that is packed with energy
-			If consumed, it grants a Pokémon a large number of Exp. Points
+			If consumed, it grants a Pokémon {0} Exp. Points
 			'''
 	}
 
@@ -2096,7 +2096,7 @@ Items: {
 		Tooltip:
 			'''
 			A candy that is packed with energy
-			If consumed, it grants a Pokémon a very large number of Exp. Points
+			If consumed, it grants a Pokémon {0} Exp. Points
 			'''
 	}
 
