@@ -230,7 +230,7 @@ public class Xisto : GymTrainer
 
     protected override Dictionary<ushort, MoveID[]> TeamMoves { get; } = new()
     {
-        [NationalDexID.Kabuto] = [MoveID.AquaJet, MoveID.MegaDrain, MoveID.MudShot, MoveID.Harden],
+        [NationalDexID.Kabuto] = [MoveID.AquaJet, MoveID.MegaDrain, MoveID.MudShot, MoveID.Scratch],
         [NationalDexID.Omanyte] = [MoveID.WaterGun, MoveID.Rollout, MoveID.Bite, MoveID.Withdraw]
     };
 

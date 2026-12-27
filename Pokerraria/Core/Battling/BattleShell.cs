@@ -9,7 +9,8 @@ namespace Pokerraria.Core.Battling;
 
 /// <summary>
 ///     How a trainer's Pokémon that is made for a longer fight takes the blows. Every blow takes a part of its HP between two
-///     limits, whatever it was, so nobody brings it down in one and nobody spends the day on it.
+///     limits, whatever it was, so nobody brings it down in one and nobody spends the day on it. It can hit harder too:
+///     someone who only lasts is no fight either.
 /// </summary>
 /// <param name="HP">How many times the HP of others of its level it has.</param>
 /// <param name="Least">The part of its HP a blow takes, at least...</param>
@@ -20,7 +21,8 @@ namespace Pokerraria.Core.Battling;
 /// <param name="Bare">How much more everything takes once there's little left of it.</param>
 /// <param name="Plates">Whether plates of rock go around it, that also hold for the scenes of the battle.</param>
 /// <param name="Size">How many times the size of others like it it's drawn.</param>
-public sealed record Stoutness(float HP, float Least, float Most, float LeastWeak, float MostWeak, float Critical, float Bare = 1f, bool Plates = false, float Size = 1f)
+/// <param name="Force">How hard its own blows land, or null if it's no different from others there.</param>
+public sealed record Stoutness(float HP, float Least, float Most, float LeastWeak, float MostWeak, float Critical, float Bare = 1f, bool Plates = false, float Size = 1f, Force Force = null)
 {
     /// <summary>
     ///     The best one of a Gym Leader, in its armor of rock (see <see cref="BattleShell" />).
@@ -30,8 +32,18 @@ public sealed record Stoutness(float HP, float Least, float Most, float LeastWea
     /// <summary>
     ///     Those of whoever is in a Gym before its Leader: three or four blows each, and a little bigger than the wild ones.
     /// </summary>
-    public static readonly Stoutness Trained = new(1.7f, 0.24f, 0.4f, 0.34f, 0.48f, 1.25f, Size: 1.3f);
+    public static readonly Stoutness Trained = new(1.7f, 0.24f, 0.4f, 0.34f, 0.48f, 1.25f, Size: 1.3f, Force: new Force(1.1f, 5, 0.5f, 0.62f));
 }
+
+/// <summary>
+///     How hard the blows of a trainer's Pokémon land. Whoever comes with a few levels more than it still feels them, and
+///     whoever comes with less isn't brought down in one.
+/// </summary>
+/// <param name="Times">How many times the damage they'd do.</param>
+/// <param name="Reach">It hits as if it were at the level of whoever is in front of it, up to this many above its own.</param>
+/// <param name="Most">The part of someone's HP that a blow takes, at most.</param>
+/// <param name="MostWeak">The same for someone who is weak to it.</param>
+public sealed record Force(float Times, int Reach, float Most, float MostWeak);
 
 /// <summary>
 ///     What makes some Pokémon of a trainer last (see <see cref="Stoutness" />), and the plates of rock around the best one of
@@ -42,6 +54,9 @@ internal static class BattleShell
 {
     // How much more a move that hits many times can take
     private const float Many = 1.3f;
+
+    // The same for a critical hit of one that hits harder, and how much of what a blow can take fits in one hit of many
+    private const float CriticalForce = 1.25f, OneOfMany = 0.35f;
 
     // It has plates down to each of these parts of its HP, and each plate is worth this much
     private const float First = 0.6f, Last = 0.3f, Plate = 0.1f;
@@ -70,7 +85,23 @@ internal static class BattleShell
            // there: if whatever had to come then didn't, the next one goes through, so nobody is ever stuck here
            "const left = mon.hp - Math.ceil(mon.maxhp * shell.part); " +
            "if (shell.part > 0 && damage > left) { if (left <= 0 && shell.held !== battle.turn) shell.part = 0; else { shell.held = battle.turn; damage = left; } } " +
-           "return damage > 0 ? hurt(damage, source, effect) : 0; }; })()";
+           "return damage > 0 ? hurt(damage, source, effect) : 0; }; " +
+           (stout.Force is { } force ? Strengthen(force) : string.Empty) + "})()";
+
+    // Its own blows. The damage is changed where Showdown works it out, before anything that has a say in it: a Focus Sash, an
+    // Endure and a Substitute go on as always
+    private static string Strengthen(Force force)
+        => $"mon.force = {{ times: {Number(force.Times)}, reach: {force.Reach}, most: {Number(force.Most)}, weak: {Number(force.MostWeak)}, blow: '', taken: 0 }}; " +
+           "if (!battle.actions.forced) { battle.actions.forced = true; const work = battle.actions.getDamage.bind(battle.actions); " +
+           "battle.actions.getDamage = (source, target, move, quiet) => { const force = source && source !== target && source.force; if (!force) return work(source, target, move, quiet); " +
+           "const own = source.level, level = Math.max(own, Math.min(target.level, own + force.reach)), stats = source.storedStats, atk = stats.atk, spa = stats.spa; " +
+           "const grown = stat => Math.floor((stat - 5) * level / own + 5); let damage; " +
+           "try { source.level = level; stats.atk = grown(atk); stats.spa = grown(spa); damage = work(source, target, move, quiet); } finally { source.level = own; stats.atk = atk; stats.spa = spa; } " +
+           "if (typeof damage !== 'number' || damage <= 0 || !move.id) return damage; " +
+           "const hit = target.getMoveHitData(move), blow = battle.turn + move.id; if (force.blow !== blow) { force.blow = blow; force.taken = 0; } " +
+           $"const most = Math.max(1, Math.round(target.maxhp * (hit.typeMod > 0 ? force.weak : force.most) * (hit.crit ? {Number(CriticalForce)} : 1))); " +
+           $"damage = Math.max(1, Math.min(Math.round(damage * force.times), move.multihit ? Math.ceil(most * {Number(OneOfMany)}) : most, most - force.taken)); " +
+           "force.taken += damage; return damage; }; } ";
 
     internal static string Number(float value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 

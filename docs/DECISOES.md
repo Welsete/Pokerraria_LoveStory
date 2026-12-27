@@ -182,6 +182,7 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - 2026-12-26 · Dois treinadores no ginásio antes do líder, como nos jogos. O visual e o jeito deles ficaram com o Claude.
 - 2026-12-26 · Não dá para lutar com eles antes do Olho de Cthulhu, e ninguém passa por eles sem vencer.
 - 2026-12-26 · Os Pokémon deles têm que ser parrudos, mas só na luta. "Não quero bater com um dugtrio bombado pela floresta."
+- 2026-12-26 · Depois de lutar com os dois: o ataque dos Pokémon deles também sobe, só na luta. Aguentar sem machucar vira a esponja de dano que ele não quer.
 - 2026-12-26 · O motivo de um pedaço de Kanto ter vindo parar aqui está decidido, com o final que vem dele. Está em `PLOT_TWIST.md` (é segredo do jogo).
 - 2026-12-26 · O Centro Pokémon também vai ser refeito nesse nível.
 
@@ -194,6 +195,7 @@ Escolhas do Claude. O Welsete jogou no mesmo dia e, fora os três pontos dos tre
 - O que fecha o caminho é do próprio lugar, em vez de uma parede invisível. A **catraca** é a que a Mica pulou: veio junto e parou na primeira caverna, e o Brock pôs ela para tomar conta. A **boca do gigante** em volta do salão é um fóssil que a mesma luz acordou, só um pouco: fecha na cara de quem vem de fora e abre quando o Xisto assobia. Quem está dentro sempre consegue sair. Quem perde do Xisto volta para o lado de fora da boca.
 - As duas olham o Olho de Cthulhu e a vitória naquele mundo, e cada jogador tem as suas (`Content/NPCs/Trainers/GymGates.cs`). Sem Pokémon de pé ninguém é chamado, e também não passa. Enquanto está fechado, o botão Batalhar não aparece. Para testar o Brock direto: F8, Ginásios, "Passar sem lutar".
 - Os quatro Pokémon têm 1,7 vez a vida de um igual (1,8 os do Xisto) e cada golpe tira de 24% a 40% dela, ou de 34% a 48% se for super eficaz. Em lutas simuladas isso dá de 6 a 9 turnos, contra 2 a 5 de antes, perto do que dura a luta do Brock. São um pouco maiores que os selvagens. Os números ficam em `Core/Battling/BattleShell.cs` (`Stoutness.Trained`), e nada disso vale fora da luta deles.
+- No ataque, cada um bate 10% mais forte e como se tivesse até 5 níveis a mais, quando o Pokémon da frente tem. Um golpe tira no máximo metade da vida de quem está na frente (62% se for super eficaz), para ninguém cair em um só. O Kabuto trocou Harden por Scratch: com a vida limitada por golpe, subir a defesa só gastava a vez dele. Um Ivysaur nível 21 sozinho termina com uns 49% da vida na Mica e 44% no Xisto, em 24 lutas dentro do mod; antes eram uns 66% e 73% (simulação), e na partida dele foram 89% e 82%.
 - Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto).
 
 ### O Centro Pokémon de Viridian (2026-12-26)

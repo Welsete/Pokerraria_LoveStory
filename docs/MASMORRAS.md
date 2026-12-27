@@ -35,10 +35,10 @@ Regras que valem para qualquer mudança:
 
 Os dois treinadores (`Content/NPCs/Trainers/GymTrainer.cs`) chamam o jogador assim que veem ele, uma vez por mundo. Quem
 perde precisa se afastar uns 40 blocos antes de ser chamado de novo, ou falar com eles. Antes do Olho de Cthulhu os dois só
-conversam. Os Pokémon deles aguentam mais do que os selvagens (`Stoutness.Trained`, em `Core/Battling/BattleShell.cs`), só
-nessas lutas. A dificuldade foi medida no motor da batalha, em centenas de lutas: de 6 a 9 turnos cada uma. Um time normal
-para essa altura vence quase sempre, um inicial sozinho vence o Xisto 2 em cada 3 vezes, e um time de nível 10 fica perto da
-metade.
+conversam. Os Pokémon deles aguentam mais e batem mais forte do que os selvagens (`Stoutness.Trained` e `Force`, em
+`Core/Battling/BattleShell.cs`), só nessas lutas. A dificuldade foi medida no motor da batalha, em centenas de lutas: de 6 a 9
+turnos cada uma, com a Mica mais fácil que o Xisto e o Xisto um pouco abaixo do Brock. Vencem a Mica e o Xisto: um time de 4 no
+nível 13, quase sempre e 8 em 10; um inicial sozinho no nível 16, 6 em 10 e metade; um time de 3 no nível 10, 6 em 10 e 1 em 4.
 
 A catraca e a boca (`Content/NPCs/Trainers/GymGates.cs`) não são blocos. Cada jogo segura só o próprio jogador, e só quem
 vem de fora: o mundo não muda, e ninguém fica preso lá dentro. Se mexer no desenho desses dois lugares, o teto ali tem que
