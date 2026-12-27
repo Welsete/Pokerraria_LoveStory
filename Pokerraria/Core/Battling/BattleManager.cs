@@ -811,10 +811,7 @@ public sealed class BattleManager
 
         if (root.TryGetProperty("teamPreview", out _))
         {
-            var spec = client.CachedTeamSpec;
-            Console.WriteLine(spec);
-            source.Stream.Write(spec);
-            client.CachedTeamSpec = null;
+            source.AskedForOrder(client);
             return;
         }
 

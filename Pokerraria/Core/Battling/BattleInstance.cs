@@ -189,6 +189,45 @@ public sealed class BattleInstance
         }
 
         ApplyRules(client);
+        lock (_orders)
+        {
+            _told |= plr;
+            SendOrders();
+        }
+    }
+
+    // The sides (as bits) that Showdown knows everything about, and those it asked for the order of their team
+    private int _told, _asked;
+    private readonly object _orders = new();
+
+    /// <summary>
+    ///     Showdown asks a side for the order of its team, and starts the battle once it has both. It does it from another
+    ///     thread, the moment it knows the second team, and that can be before it was told the HP and the PP of everyone. So
+    ///     the answer waits for that: the first ones would come in with the HP they'd have in Showdown, and seem to lose the
+    ///     rest of theirs right away.
+    /// </summary>
+    internal void AskedForOrder(BattleClient client)
+    {
+        lock (_orders)
+        {
+            _asked |= client == ClientA ? 1 : 2;
+            SendOrders();
+        }
+    }
+
+    private void SendOrders()
+    {
+        if (_told != 3 || Stream is null || Stream.IsDisposed)
+            return;
+        for (var side = 1; side <= 2; side++)
+        {
+            var client = this[side];
+            if ((_asked & side) == 0 || client.CachedTeamSpec is not { } order)
+                continue;
+            client.CachedTeamSpec = null;
+            Console.WriteLine(order);
+            Stream.Write(order);
+        }
     }
 
     // Which sides had to be told about a level limit (as bits)

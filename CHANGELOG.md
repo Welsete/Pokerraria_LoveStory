@@ -37,6 +37,7 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - Fixed: the player's Pokémon sometimes floated over the court, when the real ground behind it had bumps.
 - Fixed: the foe's move wasn't seen when switching Pokémon and clicking at the same time.
 - Fixed: the rope of the third cave in Brock's Gym had a piece missing. Worlds that were made like that get it back by themselves.
+- Fixed: a wild Pokémon that was already hurt could start a battle with all of its HP.
 - Test panel (F8): no item is used while it's open. "One from here" brings one of the Pokémon that live where you are, at its real odds. The search understands what you mean: accents, plurals and small mistakes don't matter, and "teleport" shows every way to go somewhere. "Walk past trainers" opens the way to Brock without a battle.
 
 ## 0.6.1
