@@ -244,6 +244,29 @@ public class PokemonData
     }
 
     /// <summary>
+    ///     The slot of the move that has been used the most: the one with the least PP left for what it can have, and of those
+    ///     that tie, the one that misses more. -1 if none is missing any.
+    /// </summary>
+    public int WornMove
+    {
+        get
+        {
+            var worn = -1;
+            for (var i = 0; i < 4 && !Moves.IsDefault; i++)
+            {
+                var (pp, max) = (Moves[i].PP, MaxPPOf(Moves[i]));
+                if (Moves[i].ID == MoveID.None || pp >= max)
+                    continue;
+                var (least, most) = worn < 0 ? (1, 0) : (Moves[worn].PP, MaxPPOf(Moves[worn]));
+                if (worn < 0 || pp * most < least * max || pp * most == least * max && max - pp > most - least)
+                    worn = i;
+            }
+
+            return worn;
+        }
+    }
+
+    /// <summary>
     ///     Gives every move all its PP back (Pokémon Center, beds, the Nurse...).
     /// </summary>
     public void RestorePP()

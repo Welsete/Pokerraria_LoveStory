@@ -35,15 +35,24 @@ public class PokemonDirectUseGlobalItem : GlobalItem
         return null;
     }
 
+    /// <summary>
+    ///     Whether an item has to wait because of a battle, and says so. The battle knows nothing of what's used from the hand
+    ///     or from the inventory: the HP a Potion gives like that is gone by the next hit. What can be used in one is in the Bag.
+    /// </summary>
+    internal static bool WaitsForBattle(Item item, Player player)
+    {
+        if (player.Pokerraria().BattleClient is not { BattleOngoing: true })
+            return false;
+        player.NewText(item.ModItem is RecoveryItem
+            ? Language.GetTextValue("Mods.Pokerraria.Misc.UseBagInBattle", item.Name)
+            : Language.GetTextValue("Mods.Pokerraria.Misc.NotInBattle"), TerramonCommand.ChatColorYellow);
+        return true;
+    }
+
     public override bool CanUseItem(Item item, Player player)
     {
-        // Mid-battle, Revives go through the Bag so the battle knows the Pokémon is back
-        if (item.ModItem is BaseReviveItem && player.Pokerraria().BattleClient is { BattleOngoing: true })
-        {
-            player.NewText(Language.GetTextValue("Mods.Pokerraria.Misc.UseBagInBattle"), TerramonCommand.ChatColorYellow);
+        if (WaitsForBattle(item, player))
             return false;
-        }
-
         if (Target(item, player) != null)
             return true;
 

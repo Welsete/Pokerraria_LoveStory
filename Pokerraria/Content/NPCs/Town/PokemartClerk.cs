@@ -255,6 +255,7 @@ public class PokemartClerk : ModNPC
             .Add<UltraBallItem>()
             // Recovery items unlock as the world progresses
             .Add<Potion>()
+            .Add<Ether>()
             .Add<SuperPotion>(Condition.DownedEyeOfCthulhu)
             .Add<Revive>(Condition.DownedSkeletron)
             .Add<HyperPotion>(Condition.Hardmode)

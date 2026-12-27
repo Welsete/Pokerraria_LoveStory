@@ -31,6 +31,7 @@ public class TerramonItemPass(string name, float loadWeight) : GenPass(name, loa
         ChestGen.AddChestLoot(ModContent.ItemType<IceStone>(), [ChestID.Frozen, ChestID.Ice], chance: 0.25f);
         ChestGen.AddChestLoot(ModContent.ItemType<DuskStone>(), [ChestID.Gold, ChestID.Shadow], chance: 0.05f);
         ChestGen.AddChestLoot(ModContent.ItemType<ExpCandyXS>(), chest => chest.y > Main.worldSurface, 1, 3, 0.3f);
+        ChestGen.AddChestLoot(ModContent.ItemType<Ether>(), chest => chest.y > Main.worldSurface, 1, 2, 0.2f);
     }
 
     private static void AddChestLoot_PokeBalls()

@@ -146,6 +146,16 @@ internal sealed class BattleFx
     }
 
     /// <summary>
+    ///     A move got PP back.
+    /// </summary>
+    public void Refill(Spot who, int gained)
+    {
+        var night = new Color(111, 214, 236);
+        Add(Kind.Healing, who.Middle, who.Radius, 60f, night);
+        Say(who, $"+{gained} PP", BattlePaint.Mix(night, Color.White, 0.3f));
+    }
+
+    /// <summary>
     ///     Something takes hold of it: a status, or a light of any color.
     /// </summary>
     public void Mark(Spot who, Color color)

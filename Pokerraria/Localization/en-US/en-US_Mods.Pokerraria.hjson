@@ -223,6 +223,7 @@ Battle: {
 			Frisk: "{0} has Frisk: its foe is holding {1}!"
 		}
 		Activate: {
+			Ether: "{0} got {2} PP of {1} back!"
 			Protect: "{0} protected itself!"
 			Feint: "{0}'s protection was broken!"
 			Safeguard: "Safeguard protected {0}!"
@@ -1759,6 +1760,7 @@ CommonTooltips: {
 	KeyItem: Key item
 	RecoveryItem: Pokémon recovery item
 	Potion: A spray-type medicine for wounds
+	Ether: A piece of the night in a bottle, with a star in it
 	Revive: A medicine that revives a fainted Pokémon
 	Vitamin: Vitamin
 	RightClickPlace: Can be placed using right click
@@ -1913,6 +1915,11 @@ Items: {
 	MaxPotion: {
 		DisplayName: Max Potion
 		Tooltip: Completely restores the HP of a single Pokémon
+	}
+
+	Ether: {
+		DisplayName: Ether
+		Tooltip: Gives 10 PP back to the move a Pokémon has used the most
 	}
 
 	Revive: {
@@ -2455,8 +2462,9 @@ NPCs: {
 			Greeting: I'm Brock, Pewter City's Gym Leader! My rock-hard willpower is evident in my Pokémon. Think you can take me on?
 			Locked: "Not yet. As long as the Eye of Cthulhu is open up there, Onix won't listen, not even to me. Close the Eye and come back. Then we'll have a real battle."
 			Rematch: Back for another round? My Pokémon are always ready to rock!
-			Defeated: I took you for granted. As proof of your victory, here's the Boulder Badge!
-			DefeatedChest: "I took you for granted. As proof of your victory, here's the Boulder Badge! And that chest behind me is yours. I think it always was."
+			Defeated: "I took you for granted. As proof of your victory, here's the Boulder Badge! Take the Gym's Exp. Share too, because nobody holds up a mountain alone."
+			ExpShareLater: "Good battle! And take this, I forgot it the other time: it's the Gym's Exp. Share. Nobody holds up a mountain alone."
+			DefeatedChest: "I took you for granted. As proof of your victory, here's the Boulder Badge! Take the Gym's Exp. Share too, because nobody holds up a mountain alone. And that chest behind me is yours. I think it always was."
 			Again: "Again? Good. Stone never breaks on the first hit. Nor on the second. But one day it breaks."
 			Stranger: "Wait. That badge is mine. I make each one with my own hands, and I remember everyone who earned one. I don't remember you."
 		}
@@ -2716,12 +2724,14 @@ Misc: {
 	NoActivePokemon: You need to have an active Pokémon to do that!
 	ItemNoEffect: It won't have any effect on {0}.
 	NoFaintedPokemon: None of your Pokémon has fainted.
-	UseBagInBattle: In battle, use Revives from the Bag.
+	UseBagInBattle: In battle, use {0} from the Bag.
+	NotInBattle: That has to wait until the battle is over.
 	PokemonEvolved: "{0} evolved into {1}!"
 	PokemonEvolutionReady: "{0} seems ready to evolve!"
 	RareCandyUse: "{0} grew to Lv. {1}!"
 	ExpCandyUse: Your Pokémon gained {0} Exp. Points!
 	PotionUse: "{0}'s HP was restored by {1} {^1:point;points}!"
+	EtherUse: "{0} got {1} PP of {2} back!"
 	ReviveUse: "{0} was revived with half its HP restored!"
 	MaxReviveUse: "{0} was revived with full HP restored!"
 	NoAttackingMove: No attacking move!
@@ -2787,7 +2797,7 @@ NPCs.LtSurge: {
 		Greeting: Hey, kid! I'm Lt. Surge, the Lightning American! Electric Pokémon saved me during the war, and they'll zap you just the same!
 		Locked: You won't live long in combat, kid! Come back after you've beaten Skeletron in the Dungeon, and show me Misty's Cascade Badge!
 		Rematch: Back for another shock? Your hair's still standing up from last time!
-		Defeated: Whoa! You're the real deal, kid! Take the Thunder Badge, and this Exp. Share so your whole squad gets stronger!
+		Defeated: Whoa! You're the real deal, kid! Take the Thunder Badge, and this Thunder Stone. Careful, it bites!
 	}
 }
 
@@ -3057,6 +3067,7 @@ Bag: {
 	Fainted: Fainted
 	Failed: That item couldn't be used right now.
 	MorePages: More items
+	FullPP: PP is full
 }
 
 Healing: {

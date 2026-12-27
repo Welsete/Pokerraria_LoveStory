@@ -266,6 +266,12 @@ public sealed class BattleStage : ModSystem
             Fx.Heal(spot, gained);
     }
 
+    public static void PPGained(BattleField field, PokemonData mon, int gained)
+    {
+        if (gained > 0 && SpotOf(field, mon) is { } spot)
+            Fx.Refill(spot, gained);
+    }
+
     public static void StatusChanged(BattleField field, PokemonData mon, NonVolatileStatus status)
     {
         if (StatusVisuals.ColorOf(status) is { } color && SpotOf(field, mon) is { } spot)

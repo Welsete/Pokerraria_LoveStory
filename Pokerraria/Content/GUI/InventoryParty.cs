@@ -365,6 +365,8 @@ internal sealed class CustomPartyItemSlot : UIImage
 
     private void UseItem(IPokemonDirectUse item, bool tryUseAll = false)
     {
+        if (PokemonDirectUseGlobalItem.WaitsForBattle(Main.mouseItem, Main.LocalPlayer))
+            return;
         if (!item.AffectedByPokemonDirectUse(Data))
         {
             Main.NewText(Language.GetTextValue("Mods.Pokerraria.Misc.ItemNoEffect", Data.DisplayName),

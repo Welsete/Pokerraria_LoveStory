@@ -622,6 +622,7 @@ public sealed partial class AdminPanelUI
         player.QuickSpawnItem(source, ModContent.ItemType<UltraBallItem>(), 5);
         player.QuickSpawnItem(source, ModContent.ItemType<MasterBallItem>());
         player.QuickSpawnItem(source, ModContent.ItemType<Potion>(), 5);
+        player.QuickSpawnItem(source, ModContent.ItemType<Ether>(), 5);
         player.QuickSpawnItem(source, ModContent.ItemType<Revive>(), 5);
         player.QuickSpawnItem(source, ModContent.ItemType<RareCandy>(), 10);
         Say("ItemsGiven");

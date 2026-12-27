@@ -709,6 +709,7 @@ public sealed class TestBattleUI : SmartUIState
         ModContent.ItemType<SuperPotion>(),
         ModContent.ItemType<HyperPotion>(),
         ModContent.ItemType<MaxPotion>(),
+        ModContent.ItemType<Ether>(),
         ModContent.ItemType<Revive>(),
         ModContent.ItemType<MaxRevive>()
     ];
@@ -779,6 +780,7 @@ public sealed class TestBattleUI : SmartUIState
             {
                 BasePkballItem => new Color(226, 62, 104),
                 BaseReviveItem => new Color(232, 156, 48),
+                Ether => new Color(74, 122, 222),
                 _ => new Color(58, 186, 144)
             };
             slot.Card = new BattleScreenPaint.CardInfo
@@ -859,9 +861,22 @@ public sealed class TestBattleUI : SmartUIState
             // Potions only work on hurt Pokémon still standing, Revives only on fainted ones
             slot.Off = !CanUseOn(_bagSelectedItem, team[i]);
             slot.Color = team[i].Schema.Types[0].GetColor();
-            slot.Card = CardOf(team[i]);
+            slot.Card = ModContent.GetModItem(_bagSelectedItem) is Ether ? PPCardOf(team[i]) : CardOf(team[i]);
         }
     }
+
+    // With an Ether in hand, what matters is the move it goes to
+    private static BattleScreenPaint.CardInfo PPCardOf(PokemonData mon)
+    {
+        var card = CardOf(mon);
+        if (mon.WornMove is not (>= 0 and var worn))
+            return card with { Note = Language.GetTextValue("Mods.Pokerraria.Bag.FullPP"), Status = null, HpPart = 1f };
+        var (move, max) = (mon.Moves[worn], PokemonData.MaxPPOf(mon.Moves[worn]));
+        return card with { Note = $"{MoveTooltip.Name(move.ID)} {move.PP}/{max}", Status = null, HpPart = move.PP / (float)max };
+    }
+
+    // The move the Ether being used goes to, and the PP it ends up with
+    private static (int Slot, int PP) _refill;
 
     private static void UseItemOn(int slot)
     {
@@ -875,6 +890,7 @@ public sealed class TestBattleUI : SmartUIState
             return;
         }
 
+        _refill = mon.WornMove is >= 0 and var worn ? (worn, mon.Moves[worn].PP + Ether.Amount) : (-1, 0);
         if (Main.netMode == NetmodeID.MultiplayerClient)
         {
             // The battle runs on the server; the item is only spent once it says the item was used
@@ -939,6 +955,16 @@ public sealed class TestBattleUI : SmartUIState
                     side[partySlot].Status = NonVolatileStatus.None;
                 data.Status = NonVolatileStatus.None;
                 SoundEngine.PlaySound(in SoundID.Item29);
+                break;
+            case Ether when data != null:
+                // Showdown only tells the PP of whoever is out, and only when it asks for the next move
+                if (_refill.Slot >= 0)
+                {
+                    BattleStage.PPGained(BattleClient.LocalClient.Battle, data, Math.Min(_refill.PP, PokemonData.MaxPPOf(data.Moves[_refill.Slot])) - (_refill.PP - Ether.Amount));
+                    data.SetMovePP(_refill.Slot, _refill.PP);
+                }
+
+                SoundEngine.PlaySound(SoundID.Item29 with { Pitch = 0.2f });
                 break;
         }
     }

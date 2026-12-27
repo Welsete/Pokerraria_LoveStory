@@ -153,9 +153,13 @@ internal static class BattleFxPaint
         var y = at.Y - jump - (age > 40f ? (age - 40f) * 0.4f : 0f);
         for (var i = 0; i < number.Length; i++)
         {
-            var cell = "0123456789-+".IndexOf(number[i]);
+            var cell = "0123456789-+P".IndexOf(number[i]);
             if (cell < 0)
+            {
+                x += 4f * size;
                 continue;
+            }
+
             var hop = age < 24f ? MathF.Sin(MathHelper.Clamp(age / 9f - i * 0.35f, 0f, 1f) * MathF.PI) * -5f : 0f;
             batch.Draw(Sheets.Digits, new Vector2(MathF.Round(x), MathF.Round(y + hop)), new Rectangle(cell * 9, 0, 9, 12), color * fade, 0f, Vector2.Zero, size, SpriteEffects.None, 0f);
             x += 7f * size;

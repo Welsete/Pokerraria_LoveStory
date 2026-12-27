@@ -223,6 +223,7 @@ Battle: {
 			Frisk: "{0} tem Frisk: o adversário está segurando {1}!"
 		}
 		Activate: {
+			Ether: "{0} recuperou {2} PP de {1}!"
 			Protect: "{0} se protegeu!"
 			Feint: "A proteção de {0} foi quebrada!"
 			Safeguard: "Safeguard protegeu {0}!"
@@ -1770,6 +1771,7 @@ CommonTooltips: {
 	KeyItem: Item-chave
 	RecoveryItem: Item de recuperação Pokémon
 	Potion: Um remédio em spray para ferimentos
+	Ether: Um pedaço da noite numa garrafa, com uma estrela dentro
 	Revive: Um remédio que reanima um Pokémon desmaiado
 	Vitamin: Vitamina
 	RightClickPlace: Pode ser colocado com o clique direito
@@ -1924,6 +1926,11 @@ Items: {
 	MaxPotion: {
 		DisplayName: Poção Máxima
 		Tooltip: Restaura totalmente os PS de um Pokémon
+	}
+
+	Ether: {
+		DisplayName: Éter
+		Tooltip: Devolve 10 PP ao golpe mais gasto de um Pokémon
 	}
 
 	Revive: {
@@ -2466,8 +2473,9 @@ NPCs: {
 			Greeting: Eu sou Brock, Líder do Ginásio de Pewter! Minha força de vontade é dura como pedra, assim como meus Pokémon. Acha que consegue me vencer?
 			Locked: "Ainda não. Enquanto o Olho de Cthulhu estiver aberto lá em cima, o Onix não escuta nem a mim. Feche o Olho e volte. Aí a gente luta de verdade."
 			Rematch: Voltou para mais uma rodada? Meus Pokémon estão sempre prontos!
-			Defeated: Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha!
-			DefeatedChest: "Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha! E aquele baú atrás de mim é seu. Acho que sempre foi."
+			Defeated: "Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha! Leve também o Compartilhador de Exp. do ginásio, porque ninguém segura uma montanha sem ajuda."
+			ExpShareLater: "Boa luta! E leve isto, que da outra vez eu esqueci: é o Compartilhador de Exp. do ginásio. Ninguém segura uma montanha sem ajuda."
+			DefeatedChest: "Eu te subestimei. Como prova da sua vitória, aqui está a Insígnia Rocha! Leve também o Compartilhador de Exp. do ginásio, porque ninguém segura uma montanha sem ajuda. E aquele baú atrás de mim é seu. Acho que sempre foi."
 			Again: "De novo? Ótimo. Pedra nunca quebra na primeira pancada. Nem na segunda. Mas uma hora quebra."
 			Stranger: "Espera. Essa insígnia é minha. Eu faço cada uma com as minhas mãos e lembro de todo mundo que levou. De você eu não lembro."
 		}
@@ -2727,12 +2735,14 @@ Misc: {
 	NoActivePokemon: Você precisa ter um Pokémon ativo para fazer isso!
 	ItemNoEffect: Não vai ter nenhum efeito em {0}.
 	NoFaintedPokemon: Nenhum dos seus Pokémon está desmaiado.
-	UseBagInBattle: Na batalha, use o Revive pela Mochila.
+	UseBagInBattle: Na batalha, use {0} pela Mochila.
+	NotInBattle: Isso tem que esperar a batalha acabar.
 	PokemonEvolved: "{0} evoluiu para {1}!"
 	PokemonEvolutionReady: "{0} parece pronto para evoluir!"
 	RareCandyUse: "{0} subiu para o Nv. {1}!"
 	ExpCandyUse: Seu Pokémon ganhou {0} Pontos de Exp.!
 	PotionUse: "{0} recuperou {1} {^1:PS;PS}!"
+	EtherUse: "{0} recuperou {1} PP de {2}!"
 	ReviveUse: "{0} foi reanimado com metade dos PS!"
 	MaxReviveUse: "{0} foi reanimado com todos os PS!"
 	NoAttackingMove: Sem golpe de ataque!
@@ -2798,7 +2808,7 @@ NPCs.LtSurge: {
 		Greeting: Ei, garoto! Eu sou o Lt. Surge, o Americano Relâmpago! Pokémon Elétricos salvaram minha vida na guerra, e vão te dar um choque do mesmo jeito!
 		Locked: Você não duraria nada em combate, garoto! Volte depois de derrotar o Esqueletron na Masmorra e me mostre a Insígnia Cascata da Misty!
 		Rematch: Voltou para mais um choque? Seu cabelo ainda está em pé desde a última vez!
-		Defeated: Uau! Você é dos bons, garoto! Pegue a Insígnia Trovão, e este Exp. Share para o seu time inteiro ficar mais forte!
+		Defeated: Uau! Você é dos bons, garoto! Pegue a Insígnia Trovão, e esta Pedra do Trovão. Cuidado, que ela morde!
 	}
 }
 
@@ -3068,6 +3078,7 @@ Bag: {
 	Fainted: Desmaiado
 	Failed: Não foi possível usar esse item agora.
 	MorePages: Mais itens
+	FullPP: PP completo
 }
 
 Healing: {

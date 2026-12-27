@@ -1097,6 +1097,13 @@ public sealed class BattleManager
                 $"{find} if (!p || !p.fainted) return false; p.fainted = false; p.faintQueued = false; p.switchFlag = false; " +
                 $"p.status = ''; p.hp = Math.max(1, Math.ceil(p.maxhp * {revive.BattleRestorationPercentage.ToString(inv)})); " +
                 $"s.pokemonLeft++; battle.add('-heal', p, p.getHealth, '[from] item: {item.Name}'); return true;",
+            // To the same move as PokemonData.WornMove. The Struggle that comes last with everyone isn't one
+            Content.Items.Ether =>
+                $"{find} if (!p || p.fainted || !p.hp) return false; " +
+                "const m = p.baseMoveSlots.filter(x => x.id !== 'struggle' && x.pp < x.maxpp)" +
+                ".sort((a, b) => a.pp * b.maxpp - b.pp * a.maxpp || (b.maxpp - b.pp) - (a.maxpp - a.pp))[0]; " +
+                $"if (!m) return false; const had = m.pp; m.pp = Math.min(m.maxpp, had + {Content.Items.Ether.Amount}); " +
+                "battle.add('-activate', p, 'item: Ether', m.move, String(m.pp - had)); return true;",
             _ => null
         };
         if (effect is null)

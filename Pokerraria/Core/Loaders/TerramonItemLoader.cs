@@ -69,6 +69,7 @@ internal sealed class TerramonItemRegistration : ModSystem
             .Add<SuperPotion>()
             .Add<HyperPotion>()
             .Add<MaxPotion>()
+            .Add<Ether>()
             .Add<Repel>()
             // Revives
             .Add<Revive>()
