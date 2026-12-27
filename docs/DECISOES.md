@@ -211,8 +211,21 @@ Escolhas do Claude, aprovadas no mesmo teste:
 - O prédio tem um andar só, no lugar dos dois de antes, e ocupa a mesma largura (96 blocos). Os mundos que já existem ficam com o antigo até alguém apertar "Reformar o Centro" no F8.
 - A marca do lugar é um coração com uma linha de batimento, desenho nosso. A música do Centro continua a mesma.
 
+### Rodada de simulação (2026-12-27)
+
+- 2026-12-26 · O Welsete pediu para o Claude jogar as lutas sozinho, arrumar o que estiver quebrado e trazer sugestões de features.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- O que estava quebrado foi consertado direto. O que muda a dificuldade ou acrescenta algo ficou como sugestão no `ROADMAP.md`, esperando ele escolher.
+- Pokémon de nove treinadores ganharam golpes escolhidos, porque antes eram sorteados a cada luta ou não tinham ataque: Starmie da Misty (Brine, Rapid Spin, Confuse Ray, Recover), Raichu do Surge (Thunderbolt, Quick Attack, Iron Tail, Thunder Wave), Vileplume da Erika (Giga Drain, Moonblast, Sleep Powder, Grassy Terrain), Mr. Mime da Sabrina (Psybeam, Encore, Light Screen, Reflect), Arcanine do Blaine e do Blue (Flare Blitz, Crunch, Play Rough, Extreme Speed), Nidoqueen e Nidoking do Giovanni, Dewgong, Cloyster e Slowbro da Lorelei, Arbok e o último Gengar da Agatha. Ficam em `MovesOf`, no arquivo de cada um. A força foi escolhida para a luta ficar no meio do que o sorteio dava.
+- Abra selvagem some da luta com Teleport, a não ser que algo segure ele. Roar e Whirlwind espantam o selvagem, se ele não estiver num nível maior. Shiny nunca vai embora.
+- Pay Day dá o que daria nos jogos, na mesma taxa das lojas do mod: 4 pratas e 50 cobres por acerto no nível 15.
+- O Compartilhador de Exp. agora soma: quem lutou ganha tudo, e os outros dividem mais metade. Ligado ou desligado aparece nele e fica salvo.
+
 ## Em aberto
 
+- Curva dos líderes, Compartilhador de Exp. mais cedo, Éter, os dez tesouros sem lugar, os cinco lendários e o botão de luta sozinha: sugestões da simulação, no fim da 0.6.2 no `ROADMAP.md`.
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?
 - Capítulo 1: que time a Aurora usa nas batalhas?
 - Capítulo 1: qual é o gancho no fim (depois da Misty)?

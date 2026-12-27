@@ -25,7 +25,12 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - A ball that misses the catch may break: half of the Poké Balls and Premier Balls, 40% of the Great Balls and 30% of the Ultra and Cherish Balls. The ones that don't break stay on the ground to be picked up. Until now most of them vanished without a word.
 - Focus Energy has a show of its own: light runs to the Pokémon, everything goes quiet, its eyes shine and a sight closes on the foe. While it lasts, a sight turns under its feet.
 - When Onix falls, Brock calls it back to its ball: he takes it out, Onix turns into light and runs back along it, and he has a few words for it.
-- Battles say what they kept to themselves: "But it failed!" when a move fails, and who got confused, focused, seeded, taunted or put in a substitute.
+- Battles say what they kept to themselves. Abilities say when they kick in and what they do. What traps, blocks, protects, wears off, or takes and gives HP at the end of the turn has its line: Protect, Wrap, Curse, Stealth Rock, Aqua Ring, Reflect ending, the first turn of Dig, and about a hundred others. When a move fails, the battle says why: "is already asleep!", "its HP is already full!".
+- A move with no PP left is grayed out, and a Pokémon with nothing left to use struggles. Until now the battle got stuck there, and against a Gym Leader there was no way out of it.
+- A transformed Pokémon, like Ditto, picks from all the moves it copied. It only had the first of them until now.
+- A wild Abra teleports out of the battle, unless something holds it there. Roar and Whirlwind drive a wild Pokémon off, if it isn't at a higher level than yours. Shiny ones always stay. The coins of Pay Day are yours to pick up when you win.
+- The Exp. Share does what it says: whoever fought gets all of the EXP, and the rest of the team shares half as much on top of it. Until now having it with you cut the EXP of the battle by half. It says whether it's on, and stays the way you left it.
+- Eight of the Leaders' best Pokémon came with moves drawn at random each time, so the same battle could be a walk or a wall: Misty's Starmie, Lt. Surge's Raichu, Erika's Vileplume, Blaine's and Blue's Arcanine, Giovanni's Nidoqueen and Nidoking and Lorelei's Cloyster. They have moves of their own now, and so do Sabrina's Mr. Mime and Agatha's Arbok, that had nothing to attack with.
 - The camera stays much further back in battles, and the Pokémon stand further apart, so the big ones have room too. New setting: Battle Camera (Close, Normal, Far).
 - Whoever uses a move that touches the other one runs up to it, hits and jumps back to its place. Fury Attack and others like it stay there until the last blow.
 - Onix is a real wall now: it has twice the HP, and plates of rock turn around it. Every blow, strong or weak, breaks some of them and takes a good part of its HP, so nobody brings it down in one and nobody spends the day on it. The marks on its HP bar show where each scene of the battle comes.
@@ -38,6 +43,12 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - Fixed: the foe's move wasn't seen when switching Pokémon and clicking at the same time.
 - Fixed: the rope of the third cave in Brock's Gym had a piece missing. Worlds that were made like that get it back by themselves.
 - Fixed: a wild Pokémon that was already hurt could start a battle with all of its HP.
+- Fixed: a Mr. Mime at level 42 or more turned into a Pokémon that isn't in the mod, and was lost.
+- Fixed: the battle said that a stat rose when it was already as high as it goes, or fell when it couldn't go any lower.
+- Fixed: the HP that Wrap, Curse and others like them take at the end of a turn looked like one more blow of the foe's last move.
+- Fixed: Weepinbell, Mr. Mime and a few others had no attack at all at some levels in the wild.
+- Fixed: the Exp. Charm kept working after it left the inventory.
+- Fixed: a few texts were only in English, like the EXP that monsters give, and the rock of Brock's Gym had no name in the message of who it crushed.
 - Test panel (F8): no item is used while it's open. "One from here" brings one of the Pokémon that live where you are, at its real odds. The search understands what you mean: accents, plurals and small mistakes don't matter, and "teleport" shows every way to go somewhere. "Walk past trainers" opens the way to Brock without a battle.
 
 ## 0.6.1

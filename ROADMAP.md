@@ -1,6 +1,6 @@
 # Roadmap · Pokerraria: LoveStory
 
-Atualizado em 2026-12-26. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
+Atualizado em 2026-12-27. Cada versão é pequena o bastante para ser testada de uma vez pelo Welsete. A ordem dentro
 de uma versão é a ordem de ataque. Quem cuida de cada item está entre colchetes (agentes em `.claude/agents/`).
 
 Legenda: `[x]` pronto · `[ ]` a fazer · `(?)` depende de decisão do Welsete (ver `docs/DECISOES.md` ou rodar o
@@ -116,8 +116,34 @@ Pronta no `main`, falta publicar.
       Pokémon deles são parrudos, só na luta deles [programador-batalha + construtor-mundo]
 - [x] Centro Pokémon refeito no nível do ginásio: o Centro de Viridian que caiu do céu, com salão em 3D, janelas que
       ainda dão para Kanto, os Pokémon do PC passeando lá dentro, cura nova e nove conversas da Joy [construtor-mundo]
+- [x] Rodada de simulação (2026-12-27): os 396 golpes que se aprende usados em luta, os 151 subindo do nível 2 ao 66, e
+      milhares de lutas de Brock até Blue. Consertado: luta que travava quando acabava o PP, Ditto que só usava o
+      primeiro golpe copiado, Compartilhador de Exp. que cortava o EXP pela metade, líderes com golpes sorteados ou sem
+      ataque, Mr. Mime que virava um Pokémon que não existe no nível 42, Abra, Roar, Whirlwind e Pay Day fazendo o que o
+      texto deles promete, e aviso para tudo que acontece na luta [programador-batalha]
 - [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas, o ginásio inteiro
       e o Centro novo [qa-release]
+
+### Sugestões que saíram da simulação (esperando o Welsete escolher)
+
+De cada 100 lutas, quantas o jogador vence com 4 Pokémon no limite de insígnias, sem poção nem troca: Brock 96, Misty 79,
+Surge 94, Erika 95, Koga 72, Sabrina 76, Blaine 94, Giovanni 90, Lorelei 43, Bruno 88, Agatha 23, Lance 13, Blue 1.
+
+- [ ] **Curva dos líderes** (?): depois da Misty, metade deles vira passeio. Com o time encostado no limite e golpes
+      escolhidos: Surge 77, Erika 84, Blaine 80 (com o Arcanine um pouco mais resistente), Giovanni 73, Bruno 62
+      [programador-batalha]
+- [ ] **Compartilhador de Exp. mais cedo** (?): do limite do Brock ao da Misty, um time de 4 pede uns 21.700 de EXP. Uma
+      luta com selvagem da superfície dá uns 100, um zumbi uns 10, e um chefe uns 2.400 em doces: só com lutas seriam 215.
+      Com o compartilhador, 140. Ideia: o Brock entrega ele no lugar das 5 Great Balls, e o Surge passa a dar a Pedra do
+      Trovão, como a Misty, a Erika e o Blaine já dão a pedra deles [programador-batalha]
+- [ ] **Éter** (?): PP volta no Centro, dormindo numa cama ou com a Enfermeira do Terraria, mas nenhum item da mochila
+      devolve PP. Um para levar na masmorra [programador-batalha]
+- [ ] **Dez tesouros sem lugar** (?): já existem com desenho e preço, e nada no jogo entrega: Pérola, Pérola Grande,
+      Pepita Grande, Cogumelo Pequeno, Cogumelo Grande, Folha de Ouro, Folha de Prata, Peixe-Doce Raro, Cobre Antigo e
+      Ouro Antigo [construtor-mundo]
+- [ ] **Os cinco lendários** (?): são os únicos dos 151 que ninguém consegue achar. Cada um com o seu encontro, e um
+      deles com a quebra de realidade [construtor-mundo + programador-batalha]
+- [ ] **Luta sozinha no F8** (?): um botão que joga a luta por ele, para olhar enquanto acontece [programador-batalha]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
