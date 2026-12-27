@@ -124,6 +124,10 @@ Pronta no `main`, falta publicar.
 - [x] Compartilhador de Exp. já no Brock (o Surge passa a dar a Pedra do Trovão), e bem menos coisas nos baús e nos
       prêmios do ginásio [programador-batalha + construtor-mundo]
 - [x] Éter, que devolve 10 PP ao golpe mais gasto, com a mão ou pela Mochila na luta [programador-batalha]
+- [x] Tela nova para trocar um golpe por outro quando o Pokémon sobe de nível, com o "1, 2 e... Puf!" acontecendo nela
+      [programador-batalha + animador-vfx]
+- [x] Doces de EXP bem mais fracos e raros: de 25% a 35% do que um time precisa entre duas insígnias, em vez de mais do que
+      tudo [programador-batalha]
 - [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas, o ginásio inteiro
       e o Centro novo [qa-release]
 

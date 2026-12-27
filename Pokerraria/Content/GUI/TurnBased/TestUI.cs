@@ -571,7 +571,7 @@ public sealed class TestBattleUI : SmartUIState
     }
 
     // "Power 55 · Acc. 95", without what doesn't apply
-    private static string StatsOf(DatabaseV2.MoveSchema schema)
+    internal static string StatsOf(DatabaseV2.MoveSchema schema)
     {
         const string prefix = "Mods.Pokerraria.Battle.MoveInfo.";
         var attacks = schema.Category != MoveCategory.Status;

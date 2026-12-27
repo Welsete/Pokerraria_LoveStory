@@ -265,8 +265,27 @@ def jaw_open():
     return np.tanh(x * 0.9), 0.7
 
 
+def learn_count():
+    """1, 2, and...: a small wooden step. The game plays it higher each time."""
+    t = time(0.3)
+    x = np.sin(glide([(0, 760), (0.02, 587.3), (0.3, 587.3)], t)) * pluck(t, 0, 0.002, 0.055)
+    x += np.sin(2 * np.pi * 587.3 * 2.76 * t) * pluck(t, 0, 0.001, 0.018) * 0.4 + np.sin(2 * np.pi * 1174.7 * t) * pluck(t, 0, 0.002, 0.09) * 0.22
+    x += sweep(noise(t, 151), [(0, 2600), (0.3, 1500)], 0.9) * pluck(t, 0, 0.001, 0.008) * 1.2
+    return x, 0.16
+
+
+def learn_poof():
+    """A move is gone: a cork, a breath of smoke and what's left of it, falling as small stars."""
+    t = time(0.95)
+    x = np.sin(glide([(0, 210), (0.045, 620), (0.13, 180), (0.95, 120)], t)) * pluck(t, 0, 0.003, 0.05) * 1.1
+    x += sweep(noise(t, 161), [(0, 1500), (0.08, 3400), (0.45, 900), (0.95, 500)], 1.0) * np.interp(t, [0, 0.03, 0.1, 0.4, 0.8], [0, 1, 0.7, 0.16, 0]) * 1.1
+    for i, f in enumerate((2349, 1975, 2637, 1760, 1568)):
+        x += np.sin(2 * np.pi * f * np.maximum(0, t - 0.1 - i * 0.075)) * pluck(t, 0.1 + i * 0.075, 0.002, 0.06) * (0.2 - i * 0.025)
+    return x, 0.24
+
+
 SOUNDS = dict(gate_clank=gate_clank, gate_turn=gate_turn, gate_open=gate_open, jaw_shut=jaw_shut, jaw_open=jaw_open, battle_stat_up=stat_up, battle_stat_down=stat_down, battle_wall=wall, battle_ground=ground, battle_weather=weather, battle_focus=focus,
-              cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees, center_door=door)
+              cave_growl=growl, cave_breath=breath, cave_steps=steps, trainer_sees=sees, center_door=door, learn_count=learn_count, learn_poof=learn_poof)
 
 if __name__ == '__main__':
     to = sys.argv[1] if len(sys.argv) > 1 else OUT

@@ -515,7 +515,24 @@ def victory_leader():
     return s
 
 
+def learned():
+    """A Pokémon knows a new move: the first steps of the Victory, in a hurry, and a star at the end."""
+    s = Song('learn_move', 164, 0, 5, 'A new star', target=-15, hall=1.2, loops=False)
+    h = [(0, 1, band.Chord('C')), (1, 0.5, band.Chord('F')), (1.5, 0.5, band.Chord('G')), (2, 2.2, band.Chord('C'))]
+    tune = line('G4:.33 C5:.33 E5:.34 | F5:.5! D5:.25 E5:.25 | G5:2.2!', 0, 0, 104)
+    s.part('trumpets', 56, tune + moved(below(tune, h), 0, 0, -10), level=-19, pan=0.12, send=0.3, fx=bright)
+    s.part('violins', 48, moved(tune, 0, 12, -10), level=-22, pan=-0.3, send=0.32, fx=bright, font='muse')
+    s.part('glock', 9, moved(tune, 0, 12, -6) + line('r:2.5 C6:.25 E6:.25 G6:.25 C7:1', 0, 0, 88), level=-22.5, pan=0.3, send=0.4)
+    s.part('harp', 46, line('C4:.25 E4:.25 G4:.25 C5:.25 F4:.25 A4:.25 B4:.25 D5:.25 C5:.25 E5:.25 G5:.25 C6:.25 E6:1.2', 0, 0, 86), level=-23, pan=-0.25, send=0.34, font='muse')
+    s.part('strings', 49, pad(h, key('E3'), 3, 78), level=-24, pan=0.35, send=0.34, font='muse')
+    bass(s, [(0, 0.9, key('C2'), 104), (1, 0.45, key('F1'), 104), (1.5, 0.45, key('G1'), 104), (2, 2, key('C2'), 116)], level=-23, program=33)
+    s.part('timpani', 47, [(1.5, 0.25, key('G2'), 88), (1.75, 0.25, key('G2'), 98), (2, 1, key('C3'), 116)], level=-25, send=0.3)
+    return s
+
+
 SONGS = dict(BattleTrainer=trainer, LeaderRise=leader_rise, LeaderAwake=leader_awake, LeaderLast=leader_last, GymBrock=gym, GymCaves=caves, Victory=victory, VictoryLeader=victory_leader)
+# Short ones, that go with the sounds
+JINGLES = dict(learn_move=learned)
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
@@ -525,4 +542,7 @@ if __name__ == '__main__':
     o = p.parse_args()
     os.makedirs(o.to, exist_ok=True)
     for n in o.which or SONGS:
-        SONGS[n]().finish(o.to, stems=o.raw)
+        if n in JINGLES:
+            JINGLES[n]().finish(o.to if o.to != OUT else os.path.join(OUT, '..'), stems=o.raw)
+        else:
+            SONGS[n]().finish(o.to, stems=o.raw)

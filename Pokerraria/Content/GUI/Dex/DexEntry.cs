@@ -178,7 +178,10 @@ internal sealed class DexEntry
         When = string.Join("  ·  ", parts);
     }
 
-    private static ushort Before(ushort id)
+    /// <summary>
+    ///     What this Pokémon evolves from, or 0.
+    /// </summary>
+    internal static ushort Before(ushort id)
     {
         _ways ??= FindWays();
         return _ways.FirstOrDefault(one => one.Value.Any(way => way.Id == id)).Key;

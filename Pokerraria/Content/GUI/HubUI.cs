@@ -202,7 +202,7 @@ public class HubUI : SmartUIState
     /// <summary>
     ///     The same as <see cref="IngameFancyUI.Close" /> but does not play the <see cref="SoundID.MenuClose" /> sound.
     /// </summary>
-    private static void IngameFancyUIClose()
+    internal static void IngameFancyUIClose()
     {
         Main.inFancyUI = false;
         //SoundEngine.PlaySound(SoundID.MenuClose); // Commented out to prevent the sound from playing
@@ -824,33 +824,7 @@ public class HubUI : SmartUIState
         var place = _spot < _entry.Spots.Count ? _entry.Spots[_spot].Picture : _entry.Behind;
         var state = _entry.Poses.Count > 0 ? _entry.Poses[_pose % _entry.Poses.Count] : PokemonAnimState.Idle;
         DexPaint.Scene(c, w, h, DexPlaces.Of(place), _look, MathHelper.Clamp(_arrived / 16f, 0f, 1f), time, (inside, iw, ih) =>
-        {
-            var set = PokemonAnimations.Get(Pokerraria.DatabaseV2.GetPokemonName(_entry.Id));
-            var tone = _entry.Known ? Color.White : new Color(150, 158, 214);
-            Texture2D sheet;
-            Rectangle source;
-            Vector2 origin;
-            var floating = 0;
-            if (set != null)
-            {
-                if (!PokemonAnimations.TryGetMoment(set, state, _opened, false, _entry.Shiny, out sheet, out source, out origin))
-                    return;
-                floating = set.Float;
-            }
-            else
-            {
-                if (!PokemonAnimations.TryGetSheetFrame(_entry.Id, _entry.Shiny, out sheet, out source))
-                    return;
-                origin = new Vector2(source.Width / 2f, source.Height);
-            }
-
-            // As big as it can be in whole pixels, up to twice the size of the place's
-            var tall = Math.Min(origin.Y, Idle(set) ?? origin.Y);
-            var texel = Math.Clamp((int)((ih - DexPaint.Floor - 4) * inside.S / Math.Max(1f, tall)), 1, inside.S * 2);
-            if (set == null)
-                texel = Math.Max(1, texel / 2);
-            DexPaint.Actor(inside, iw, ih, sheet, source, origin, texel, iw / 2f, ih - DexPaint.Floor + 1, tone, floating > 0);
-        });
+            DexPictures.Stand(inside, iw, ih, _entry.Id, _entry.Shiny, state, _opened, false, 4, _entry.Known ? Color.White : new Color(150, 158, 214)));
 
         DexPaint.Tag(c.At(7, 6), _entry.Number, 5.6f, P.GoldLight);
         if (_entry.Rarity is { } rarity)
@@ -891,19 +865,6 @@ public class HubUI : SmartUIState
         S.Write(tag, Text($"AnimStates.{state}"), wide / 2f, 4.6f, 5.2f, P.Cream, 0.5f, wide - 34);
         DexPaint.DrawMark(tag, DexPaint.Mark.Arrow, 2 - (int)MathF.Round(back), 0, P.Mix(new Color(170, 176, 214), Color.White, back));
         DexPaint.DrawMark(tag, DexPaint.Mark.Arrow, wide - 15 + (int)MathF.Round(on), 0, P.Mix(new Color(170, 176, 214), Color.White, on), true);
-    }
-
-    // How tall it is standing, so it doesn't change size from one animation to another
-    private static float? Idle(PokemonAnimations.AnimSet set)
-    {
-        if (set == null || !set.Anims.TryGetValue(PokemonAnimState.Idle, out var anim))
-            return null;
-        if (set.Standing > 0f || !anim.Texture.IsLoaded)
-            return set.Standing > 0f ? set.Standing : null;
-        var pixels = new Color[anim.FrameWidth * anim.FrameHeight];
-        anim.Texture.Value.GetData(0, new Rectangle(0, 0, anim.FrameWidth, anim.FrameHeight), pixels, 0, pixels.Length);
-        var first = Array.FindIndex(pixels, pixel => pixel.A > 0);
-        return set.Standing = Math.Max(1f, anim.FrameHeight / 2f + (anim.Ground ?? set.Ground) - Math.Max(0, first) / anim.FrameWidth);
     }
 
     private void PaintAbout(Canvas c, int w, int h, float time)

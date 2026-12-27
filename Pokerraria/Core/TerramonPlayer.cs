@@ -881,6 +881,7 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
             return;
 
         var fastEvolution = Content.Configs.ClientConfig.Instance.FastEvolution;
+        (PokemonData Pokemon, MoveID Move)? question = null;
 
         for (var i = 0; i < Party.Length; i++)
         {
@@ -920,11 +921,14 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                     continue;
                 }
 
-                // All four slots are taken: ask the player, one move at a time
-                MoveLearnUI.Open(mon, move);
-                return;
+                // All four slots are taken: the player has to pick, one Pokémon at a time
+                question ??= (mon, move);
+                break;
             }
         }
+
+        if (question is { } asked && !EvolutionQueue.IsPlaying)
+            MoveLearnUI.Ask(asked.Pokemon, asked.Move);
     }
 
     /// <summary>

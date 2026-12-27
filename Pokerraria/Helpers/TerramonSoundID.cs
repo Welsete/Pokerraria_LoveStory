@@ -53,6 +53,11 @@ public static class TerramonSoundID
     public static readonly SoundStyle BattleCancel = new("Pokerraria/Sounds/battle_cancel") { Volume = 0.3f };
     public static readonly SoundStyle BattleRun = new("Pokerraria/Sounds/battle_run") { Volume = 0.3f };
 
+    // Learning a move over another one: 1, 2, and... poof! And the jingle once it knows it
+    public static readonly SoundStyle LearnCount = new("Pokerraria/Sounds/learn_count") { Volume = 0.4f, MaxInstances = 0 };
+    public static readonly SoundStyle LearnPoof = new("Pokerraria/Sounds/learn_poof") { Volume = 0.55f };
+    public static readonly SoundStyle LearnMove = new("Pokerraria/Sounds/learn_move") { Volume = 0.6f };
+
     // The mouse moving over one of the battle's buttons
     public static readonly SoundStyle BattleSelect = new("Pokerraria/Sounds/battle_select") { Volume = 0.16f, MaxInstances = 0 };
 

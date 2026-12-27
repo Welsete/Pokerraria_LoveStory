@@ -1,3 +1,5 @@
+using Pokerraria.Core;
+using Pokerraria.Content.GUI.TurnBased;
 using ReLogic.Content;
 
 namespace Pokerraria.Content.GUI.Dex;
@@ -41,6 +43,51 @@ internal static class DexPictures
         => ItemLoader.GetItem(type) is { } item && ModContent.RequestIfExists<Texture2D>(item.Texture, out var sheet) && sheet.IsLoaded
             ? new DexPaint.Picture(sheet.Value, sheet.Value.Bounds, s / 2f)
             : default;
+
+    /// <summary>
+    ///     A Pokémon standing in its place (see <see cref="DexPaint.Scene" />), at a moment of one of its animations. It's as
+    ///     big as it can be in whole pixels, up to twice the size of the place's.
+    /// </summary>
+    /// <param name="age">How long it has been at it, in ticks.</param>
+    /// <param name="once">Whether it stays on the last frame instead of starting over.</param>
+    /// <param name="above">How much room is left over it, in art pixels.</param>
+    public static void Stand(Canvas c, int w, int h, ushort id, bool shiny, PokemonAnimState state, float age, bool once, int above, Color color)
+    {
+        var set = PokemonAnimations.Get(Pokerraria.DatabaseV2.GetPokemonName(id));
+        Texture2D sheet;
+        Rectangle source;
+        Vector2 origin;
+        if (set != null)
+        {
+            if (!PokemonAnimations.TryGetMoment(set, state, age, once, shiny, out sheet, out source, out origin))
+                return;
+        }
+        else
+        {
+            if (!PokemonAnimations.TryGetSheetFrame(id, shiny, out sheet, out source))
+                return;
+            origin = new Vector2(source.Width / 2f, source.Height);
+        }
+
+        var tall = Math.Min(origin.Y, Idle(set) ?? origin.Y);
+        var texel = Math.Clamp((int)((h - DexPaint.Floor - above) * c.S / Math.Max(1f, tall)), 1, c.S * 2);
+        if (set == null)
+            texel = Math.Max(1, texel / 2);
+        DexPaint.Actor(c, w, h, sheet, source, origin, texel, w / 2f, h - DexPaint.Floor + 1, color, set is { Float: > 0 });
+    }
+
+    // How tall it is standing, so it doesn't change size from one animation to another
+    private static float? Idle(PokemonAnimations.AnimSet set)
+    {
+        if (set == null || !set.Anims.TryGetValue(PokemonAnimState.Idle, out var anim))
+            return null;
+        if (set.Standing > 0f || !anim.Texture.IsLoaded)
+            return set.Standing > 0f ? set.Standing : null;
+        var pixels = new Color[anim.FrameWidth * anim.FrameHeight];
+        anim.Texture.Value.GetData(0, new Rectangle(0, 0, anim.FrameWidth, anim.FrameHeight), pixels, 0, pixels.Length);
+        var first = Array.FindIndex(pixels, pixel => pixel.A > 0);
+        return set.Standing = Math.Max(1f, anim.FrameHeight / 2f + (anim.Ground ?? set.Ground) - Math.Max(0, first) / anim.FrameWidth);
+    }
 
     public static void Forget() => Cuts.Clear();
 

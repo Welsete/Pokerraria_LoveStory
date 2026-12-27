@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Input;
 using ReLogic.Content;
 using ReLogic.Graphics;
 using Pokerraria.Content.GUI.Common;
+using Pokerraria.Content.GUI.Dex;
 using Pokerraria.Core.Battling;
 using Pokerraria.Core.Loaders;
 using Pokerraria.Core.Loaders.UILoading;
@@ -228,7 +229,8 @@ public sealed class SummaryUI : SmartUIState
     /// <summary>
     ///     The level-up moves of the Pokémon's species up to its current level (including the ones learned on
     ///     evolving) that it doesn't know right now, lowest level first. These are the moves it could have learned
-    ///     already, e.g. ones the player declined when it leveled up.
+    ///     already, e.g. ones the player declined when it leveled up. The ones of what it evolved from count too: many
+    ///     that evolve with a stone would lose them for good.
     /// </summary>
     public static List<(byte Level, MoveID Move)> RelearnableMoves(PokemonData data)
     {
@@ -237,7 +239,11 @@ public sealed class SummaryUI : SmartUIState
         if (learnset == null || data.Moves.IsDefault)
             return moves;
 
-        foreach (var entry in learnset.OrderBy(e => e.AtLevel))
+        var all = learnset.ToList();
+        for (var before = DexEntry.Before(data.ID); before > 0; before = DexEntry.Before(before))
+            all.AddRange((Pokerraria.DatabaseV2.GetPokemon(before)?.LevelUpLearnset ?? []).Where(e => e.AtLevel > 0 && all.All(known => known.ID != e.ID)));
+
+        foreach (var entry in all.OrderBy(e => e.AtLevel))
         {
             var move = (MoveID)entry.ID;
             if (entry.AtLevel > data.Level || move == MoveID.None || !Enum.IsDefined(move) ||

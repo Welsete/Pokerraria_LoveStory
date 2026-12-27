@@ -158,6 +158,12 @@ All 151 Kanto Pokémon and Lucario use sprites from the **PMD SpriteCollab**, wi
 <img src=".github/assets/screens/evolution.png" width="900" alt="Bellsprout evolving into Weepinbell">
 </div>
 
+**New moves** fall from the sky as it levels up. A Pokémon that already knows four has to let one of them go: point at each one to see what would change, and count with it. 1, 2, and... poof!
+
+<div align="center">
+<img src=".github/assets/screens/learn-move.png" width="900" alt="Charizard wants to learn Flamethrower: its four moves are four stars in the night, and the new one shows what would change if it forgot Ember">
+</div>
+
 ## 📖 Know your team
 
 <table>

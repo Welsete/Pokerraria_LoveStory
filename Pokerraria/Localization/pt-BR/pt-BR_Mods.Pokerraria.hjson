@@ -3050,10 +3050,25 @@ Items.LeagueInvitation: {
 }
 
 MoveLearn: {
-	Wants: "{0} quer aprender {1}!"
-	Prompt: "{0} quer aprender {1}. Esquecer um golpe?"
-	ForgetWhich: Escolha um golpe para esquecer (passe o mouse para ler):
+	Title: Golpe novo
+	New: NOVO
+	Of: "{0} de {1}"
+	SameType: "Mesmo tipo: +50%"
+	Power: Poder
+	Accuracy: Precisão
+	NoDamage: Não causa dano
+	Varies: Varia
+	NeverMisses: Nunca erra
+	ForgetWhich: "Qual golpe {0} esquece?"
+	ForgetThis: "Esquecer {0}?"
+	KeepThem: Ficar com os quatro golpes de antes?
 	DontLearn: Não aprender
+	CanRelearn: "Nada se perde: no Resumo dele, dá para trocar os golpes de novo."
+	Later: "{0} quer aprender {1}! Quando o perigo passar, você escolhe. (Ou abra o inventário para escolher já.)"
+	One: 1...
+	Two: 2...
+	And: e...
+	Poof: Puf!
 	Learned: "{0} aprendeu {1}!"
 	Forgot: "1, 2 e... Puf! {0} esqueceu {1} e aprendeu {2}!"
 	DidNotLearn: "{0} não aprendeu {1}."
