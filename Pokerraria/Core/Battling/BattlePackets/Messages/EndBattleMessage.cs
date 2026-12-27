@@ -1,4 +1,6 @@
-﻿namespace Pokerraria.Core.Battling.BattlePackets.Messages;
+﻿using Pokerraria.ID;
+
+namespace Pokerraria.Core.Battling.BattlePackets.Messages;
 
 public sealed class WinStatement : BattleMessage
 {
@@ -23,6 +25,30 @@ public sealed class ForfeitStatement : BattleMessage
     public override void Write(BinaryWriter w) => w.Write(Forfeiter);
     public override void Read(BinaryReader r) => Forfeiter = r.ReadParticipant();
 }
+
+/// <summary>
+///     A wild Pokémon left its battle with a move: it teleported away, or was driven off (see <see cref="Fleeing.WildLeavesBy" />).
+/// </summary>
+public sealed class WildLeftStatement : BattleMessage
+{
+    public IBattleProvider Wild;
+    public MoveID Move;
+    public WildLeftStatement() { }
+    public WildLeftStatement(IBattleProvider wild, MoveID move) => (Wild, Move) = (wild, move);
+
+    public override void Write(BinaryWriter w)
+    {
+        w.Write(Wild);
+        w.Write((ushort)Move);
+    }
+
+    public override void Read(BinaryReader r)
+    {
+        Wild = r.ReadParticipant();
+        Move = (MoveID)r.ReadUInt16();
+    }
+}
+
 public sealed class TieQuestion : BattleMessage;
 public sealed class TieTakeback : BattleMessage;
 public sealed class TieStatement : BattleMessage

@@ -64,7 +64,8 @@ public abstract class ExpCandy : Vitamin, IPokemonDirectUse
         {
             Main.NewText(
                 Language.GetTextValue("Mods.Pokerraria.Misc.RareCandyUse", data.DisplayName, data.Level));
-            CombatText.NewText(player.getRect(), Color.White, $"Lv. {oldLevel} > {data.Level}");
+            CombatText.NewText(player.getRect(), Color.White,
+                $"{Language.GetTextValue("Mods.Pokerraria.Battle.LevelLabel")} {oldLevel} > {data.Level}");
             SoundEngine.PlaySound(in SoundID.Item20);
             var queuedEvolution = data.GetQueuedEvolution(EvolutionTrigger.LevelUp);
             if (queuedEvolution != 0)

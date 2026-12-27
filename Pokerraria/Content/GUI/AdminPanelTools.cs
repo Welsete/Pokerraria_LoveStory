@@ -360,16 +360,16 @@ public sealed partial class AdminPanelUI
         var data = GetActiveOrWarn();
         if (data == null)
             return;
-        var evolution = data.Schema.Evolution;
-        if (evolution == null || evolution.ID == data.ID)
+        var evolution = Pokerraria.DatabaseV2.GetEvolutionAtLevel(data.ID, byte.MaxValue);
+        if (evolution == 0)
         {
             Say("NoEvolution", data.DisplayName);
             return;
         }
 
         // The evolution sequence says what it evolved into once the new form is revealed
-        data.EvolveInto(evolution.ID);
-        TerramonPlayer.LocalPlayer.UpdatePokedex(evolution.ID, PokedexEntryStatus.Registered, shiny: data.IsShiny);
+        data.EvolveInto(evolution);
+        TerramonPlayer.LocalPlayer.UpdatePokedex(evolution, PokedexEntryStatus.Registered, shiny: data.IsShiny);
         SoundEngine.PlaySound(SoundID.Item4);
     }
 

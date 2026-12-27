@@ -394,8 +394,8 @@ public sealed class TestBattleUI : SmartUIState
                 var chance = Fleeing.Chance(client);
                 return !Fleeing.Allowed(client) ? Language.GetTextValue("Mods.Pokerraria.Battle.NoFleeing", rival.BattleName)
                     : chance >= 1f ? null : Language.GetTextValue("Mods.Pokerraria.Battle.FleeChance", (int)MathF.Round(chance * 100f));
-            case Menu.Moves when TerramonPlayer.LocalPlayer.GetActivePokemon() is { } mon:
-                return MoveTooltip.Description(mon.Moves[slot].ID);
+            case Menu.Moves:
+                return MoveTooltip.Description(MoveAt(slot).ID);
             case Menu.Team or Menu.Targets when TerramonPlayer.LocalPlayer.Party[slot] is { } mon:
                 return HintOf(mon);
             case Menu.Bag when BagShown[slot] > 0:
@@ -462,6 +462,10 @@ public sealed class TestBattleUI : SmartUIState
         var client = BattleClient.LocalClient;
         switch (command)
         {
+            // With nothing left to use there's nothing to pick from: it struggles
+            case Fight when NothingToUse && client.MakeChoice(BattleChoice.Default):
+                Turn(Menu.Message);
+                break;
             case Fight when client.CanMakeChoice(BattleChoice.Move):
                 Turn(Menu.Moves);
                 break;
@@ -502,35 +506,63 @@ public sealed class TestBattleUI : SmartUIState
 
     #region Moves
 
+    /// <summary>
+    ///     One of the moves to pick from, as the battle has them (a transformed Pokémon has those it copied), or its own while
+    ///     that isn't known.
+    /// </summary>
+    private static OfferedMove MoveAt(int slot)
+    {
+        var offered = BattleClient.LocalClient.Offered;
+        if (offered.Length > 0)
+            return slot < offered.Length ? offered[slot] : default;
+        if (slot > 3 || TerramonPlayer.LocalPlayer.GetActivePokemon()?.Moves[slot] is not { Schema: { } schema } own)
+            return default;
+        return new OfferedMove(own.ID, own.PP, (byte)(schema.PP + schema.PP * own.PPUp / 5), own.PP == 0);
+    }
+
+    private static bool NothingToUse
+    {
+        get
+        {
+            var known = Enumerable.Range(0, 4).Select(MoveAt).Where(move => move.ID != MoveID.None).ToArray();
+            return known.Length > 0 && known.All(move => move.Blocked);
+        }
+    }
+
+    /// <summary>
+    ///     Why a move can't be picked now, as the end of its key, or null if it can.
+    /// </summary>
+    private static string BlockOf(OfferedMove move)
+        => DisabledTurnsLeft(move.ID) > 0 ? "MoveDisabled" : move.PP == 0 ? "MoveNoPP" : move.Blocked ? "MoveBlocked" : null;
+
     private static void FillMoves()
     {
-        var mon = TerramonPlayer.LocalPlayer.GetActivePokemon();
-        for (var i = 0; mon != null && i < 4; i++)
+        for (var i = 0; i < 4; i++)
         {
-            var move = mon.Moves[i];
+            var move = MoveAt(i);
             var slot = Box.Slots[i];
-            slot.Used = move.ID != MoveID.None && move.Schema != null;
+            var schema = move.ID == MoveID.None ? null : Pokerraria.DatabaseV2.GetMove(move.ID);
+            slot.Used = schema != null;
             if (!slot.Used)
                 continue;
-            var schema = move.Schema;
-            var maxPP = schema.PP + schema.PP * move.PPUp / 5;
-            // Disabled: grayed out, saying for how many more turns
+            // Grayed out, saying why (and for how many more turns, if it was disabled)
             var disabledFor = DisabledTurnsLeft(move.ID);
+            var block = BlockOf(move);
             var effect = EffectivenessOf(schema.Type, schema.Category);
-            slot.Off = disabledFor > 0;
+            slot.Off = block != null;
             slot.Color = schema.Type.GetColor();
             slot.Move = new BattleScreenPaint.MoveInfo
             {
                 Name = MoveTooltip.Name(move.ID),
-                Kind = disabledFor > 0
-                    ? Language.GetTextValue("Mods.Pokerraria.Battle.MoveDisabled")
+                Kind = block != null
+                    ? Language.GetTextValue("Mods.Pokerraria.Battle." + block)
                     : Language.GetTextValue($"Mods.Pokerraria.Types.{schema.Type}") + Dot +
                       Language.GetTextValue($"Mods.Pokerraria.Battle.MoveInfo.{schema.Category}"),
                 Stats = disabledFor > 0
                     ? Language.GetTextValue("Mods.Pokerraria.Battle.MoveDisabledTurns", disabledFor)
                     : StatsOf(schema),
-                PP = $"{move.PP}/{maxPP}",
-                PPLeft = maxPP == 0 ? 0f : move.PP / (float)maxPP,
+                PP = $"{move.PP}/{move.MaxPP}",
+                PPLeft = move.MaxPP == 0 ? 0f : move.PP / (float)move.MaxPP,
                 Emblem = ParticipantPanel.EmblemOf(schema.Type),
                 Effectiveness = effect,
                 Effect = effect.ToString("0.##", Language.ActiveCulture.CultureInfo) + "x"
@@ -582,19 +614,18 @@ public sealed class TestBattleUI : SmartUIState
 
     private static void UseMove(int slot)
     {
-        var mon = TerramonPlayer.LocalPlayer.GetActivePokemon();
-        if (mon == null)
+        var move = MoveAt(slot);
+        if (move.ID == MoveID.None)
             return;
-        var move = mon.Moves[slot].ID;
-        if (DisabledTurnsLeft(move) is > 0 and var turns)
+        if (!NothingToUse && BlockOf(move) is { } block)
         {
             SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);
-            Main.NewText(Language.GetTextValue("Mods.Pokerraria.Battle.MoveDisabledClick", MoveTooltip.Name(move), turns),
-                new Color(255, 120, 100));
+            Main.NewText(Language.GetTextValue($"Mods.Pokerraria.Battle.{block}Click", MoveTooltip.Name(move.ID),
+                DisabledTurnsLeft(move.ID)), new Color(255, 120, 100));
             return;
         }
 
-        if (BattleClient.LocalClient.MakeChoice(BattleChoice.Move, slot))
+        if (BattleClient.LocalClient.MakeChoice(NothingToUse ? BattleChoice.Default : BattleChoice.Move, slot))
             Turn(Menu.Message);
         else
             SoundEngine.PlaySound(in TerramonSoundID.ButtonLocked);

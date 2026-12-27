@@ -159,8 +159,8 @@ public static class BattleLog
             {
                 var lost = TrackHP(source, damage.Pokemon, damage.HP);
                 // Damage that isn't from a hit says where it came from first (recoil, poison, Life Orb...)
-                if (lost > 0 && DamageSource(damage.Tags) is { } from)
-                    Send("From." + from, Muted, Mon(source, damage.Pokemon));
+                if (lost > 0 && DamageSource(damage) is var (from, cause))
+                    Send("From." + from, Muted, Mon(source, damage.Pokemon), cause);
                 if (lost > 0)
                     Send("Damage", LogColor, Mon(source, damage.Pokemon), Highlight(lost, DamageHex),
                         HPLeft(source, damage.Pokemon));
@@ -169,8 +169,16 @@ public static class BattleLog
             case HealElement heal:
             {
                 var gained = -TrackHP(source, heal.Pokemon, heal.HP);
-                if (gained > 0 && BattleManager.SourceOf(heal) is { } healer && healer.StartsWith("item: "))
-                    Send("From.HeldItem", Good, Mon(source, heal.Pokemon), ItemName(healer["item: ".Length..]));
+                if (gained > 0 && BattleManager.SourceOf(heal) is { } healer)
+                {
+                    if (healer.StartsWith("item: "))
+                        Send("From.HeldItem", Good, Mon(source, heal.Pokemon), ItemName(healer["item: ".Length..]));
+                    else if (AbilityBehind(heal) is { } blessing)
+                        Send("Heal.Ability", Good, Mon(source, heal.Pokemon), blessing);
+                    else
+                        Send("Heal." + EffectKey(healer), Good, Mon(source, heal.Pokemon));
+                }
+
                 if (gained > 0)
                     Send("Healed", LogColor, Mon(source, heal.Pokemon), Highlight(gained, HealHex),
                         HPLeft(source, heal.Pokemon));
@@ -187,6 +195,9 @@ public static class BattleLog
             case ResistedElement:
                 Send("Resisted", Muted);
                 break;
+            case ImmuneElement immune when AbilityBehind(immune) is { } shield:
+                Send("ImmuneBy", Muted, Mon(source, immune.Pokemon), shield);
+                break;
             case ImmuneElement immune:
                 Send("Immune", Muted, Mon(source, immune.Pokemon));
                 break;
@@ -197,14 +208,33 @@ public static class BattleLog
                 Send("HitCount", LogColor, $"{hits.Num}");
                 break;
             // Survived a blow at 1 HP
-            case AbilityElement { Ability: "Sturdy" } sturdy:
+            case AbilityElement { Ability: "Sturdy" } sturdy when BattleManager.SourceOf(sturdy) == null:
                 Send("Endured", Notable, Mon(source, sturdy.Pokemon));
+                break;
+            // It has another one now (Trace, Role Play, Worry Seed...)
+            case AbilityElement ability when BattleManager.SourceOf(ability) != null:
+                Send("NewAbility", Notable, Mon(source, ability.Pokemon), Ability(ability.Ability));
+                break;
+            case AbilityElement ability when !IsSilent(ability):
+                AbilityLine(ability.Pokemon, ability.Ability);
+                break;
+            case EndAbilityElement gone when BattleManager.SourceOf(gone) == null:
+                Send("NoAbility", Bad, Mon(source, gone.Pokemon));
                 break;
             case ActivateElement activate when activate.Effect?.ToString() is "move: Endure" or "Endure":
                 Send("Endured", Notable, Mon(source, activate.Pokemon));
                 break;
             case ActivateElement activate when activate.Effect?.ToString() is "item: Quick Claw":
                 Send("MovedFirst", Notable, Mon(source, activate.Pokemon), ItemName("Quick Claw"));
+                break;
+            case ActivateElement activate when !IsSilent(activate) && EffectKey(activate.Effect) is { } what:
+                if (activate.Effect.StartsWith("ability: "))
+                    AbilityLine(activate.Pokemon, activate.Effect["ability: ".Length..], activate.Tags);
+                else if (TrapMoves.Contains(what))
+                    Send("TrappedIn", Bad, Mon(source, activate.Pokemon), Move(Unprefixed(activate.Effect)));
+                else
+                    Send("Activate." + (Guards.Contains(what) ? "Protect" : what), what is "trapped" ? Bad : Notable,
+                        [Mon(source, activate.Pokemon), ..Rest(source, activate.Tags)]);
                 break;
             case EndItemElement { Item: "Focus Sash" } sash when BattleManager.SourceOf(sash) == null:
                 Send("EnduredSash", Notable, Mon(source, sash.Pokemon));
@@ -216,21 +246,73 @@ public static class BattleLog
             case ItemElement got when BattleManager.SourceOf(got) is not (null or "ability: Frisk") && !IsSilent(got):
                 Send("GotItem", LogColor, Mon(source, got.Pokemon), ItemName(got.Item));
                 break;
+            case ItemElement seen when BattleManager.SourceOf(seen) is "ability: Frisk" && Whose(seen) is { } frisker:
+                Send("Abilities.Frisk", Notable, Mon(source, frisker), ItemName(seen.Item));
+                break;
             case MissElement miss:
                 Send("Missed", Muted, Mon(source, miss.Source));
                 break;
-            case FailElement:
-                Send("Failed", Muted);
+            case FailElement fail:
+                Send(WhyItFailed(fail, out var because), Muted, [Mon(source, fail.Pokemon), ..because]);
                 break;
+            // Showdown says the change even when there's nowhere left to go
             case BoostElement boost:
-                Send(boost.Amount > 1 ? "StatRoseSharply" : "StatRose", Good, Mon(source, boost.Pokemon),
+                Send(Rose(boost.Amount), boost.Amount == 0 ? Muted : Good, Mon(source, boost.Pokemon),
                     Stat(boost.Stat.ToString()));
                 break;
             case UnboostElement unboost:
-                Send(unboost.Amount > 1 ? "StatFellHarshly" : "StatFell", Bad, Mon(source, unboost.Pokemon),
+                Send(Fell(unboost.Amount), unboost.Amount == 0 ? Muted : Bad, Mon(source, unboost.Pokemon),
                     Stat(unboost.Stat.ToString()));
                 break;
+            // All the way up at once (Belly Drum, Anger Point)
+            case SetBoostElement { Amount: >= 6 } most:
+                if (AbilityBehind(most) is { } anger)
+                    Send("Ability", Notable, Mon(source, most.Pokemon), anger);
+                Send("StatMaxed", Good, Mon(source, most.Pokemon), Stat(most.Stat.ToString()));
+                break;
+            case CopyBoostElement copy:
+                Send("StatsCopied", Notable, Mon(source, copy.Source), Mon(source, copy.Target));
+                break;
+            case SwapBoostElement swap:
+                Send("StatsSwapped", Notable, Mon(source, swap.Source), Mon(source, swap.Target));
+                break;
+            case InvertBoostElement invert when !IsSilent(invert):
+                Send("StatsInverted", Notable, Mon(source, invert.Pokemon));
+                break;
+            case ClearBoostElement clear when !IsSilent(clear):
+                Send("StatsCleared", Notable, Mon(source, clear.Pokemon));
+                break;
+            case ClearAllBoostElement:
+                Send("AllStatsCleared", Notable);
+                break;
+            // The first turn of those that take two
+            case PrepareElement prepare when EffectKey(prepare.Move) is { } prepared:
+                Send(Language.Exists(Prefix + "Prepare." + prepared) ? "Prepare." + prepared : "Prepare.Any", LogColor,
+                    Mon(source, prepare.Attacker));
+                break;
+            case SingleTurnElement focus when EffectKey(focus.Move) is { } forNow:
+                Send("Readies." + forNow, Notable, Mon(source, focus.Pokemon));
+                break;
+            case SingleMoveElement vow when EffectKey(vow.Move) is { } forNow:
+                Send("Readies." + forNow, Notable, Mon(source, vow.Pokemon));
+                break;
+            case SetHPElement shared:
+                TrackHP(source, shared.Pokemon, shared.HP);
+                if (!IsSilent(shared) && EffectKey(BattleManager.SourceOf(shared)) is { } sharing)
+                    Send("Activate." + sharing, Notable, Mon(source, shared.Pokemon));
+                break;
+            case NothingElement:
+                Send("Nothing", Muted);
+                break;
+            case UnknownElement { Content: "|-ohko" }:
+                Send("OneHitKO", Notable);
+                break;
+            case UnknownElement { Content: { } raw } when raw.StartsWith("|-fieldactivate|"):
+                Send("Activate." + EffectKey(raw.Split('|')[2]), Notable);
+                break;
             case StatusElement status:
+                if (AbilityBehind(status) is { } touch)
+                    Send("Ability", Notable, Mon(source, Whose(status) ?? status.Pokemon), touch);
                 Send("Status." + status.Status, StatusVisuals.ColorOf(status.Status.ToString()) ?? StatusColor,
                     Mon(source, status.Pokemon));
                 break;
@@ -245,7 +327,12 @@ public static class BattleLog
             }
             // What a field, weather or team effect does, in a short line (the move's full description is in the history)
             case FieldStartElement field when EffectKey(field.Condition) is { } fieldKey:
+                if (AbilityBehind(field) is { } surge && Whose(field) is { } surging)
+                    Send("Ability", Notable, Mon(source, surging), surge);
                 Send("Field." + fieldKey, Notable);
+                break;
+            case FieldEndElement field when EffectKey(field.Condition) is { } fieldKey:
+                Send("FieldEnd." + fieldKey, Muted);
                 break;
             case WeatherElement { Upkeep: false } weather when EffectKey(weather.Weather) is { } weatherKey:
                 // The world's own weather was already there: "It's raining!" instead of "It started to rain!"
@@ -256,20 +343,127 @@ public static class BattleLog
                 Send("Side." + sideKey, Notable,
                     LogArg.Mon(side.Side.Player, source[side.Side.Player]?.Provider?.BattleName ?? "?"));
                 break;
+            case SideEndElement side when !IsSilent(side) && EffectKey(side.Condition) is { } sideKey:
+                Send(Hazards.Contains(sideKey) ? "HazardGone" : "SideEnded", Muted,
+                    LogArg.Mon(side.Side.Player, source[side.Side.Player]?.Provider?.BattleName ?? "?"),
+                    Move(Unprefixed(side.Condition)));
+                break;
+            case StartVolatileElement { Effect: "typechange", Tags: [var into, ..] } changed:
+            {
+                var types = into.Split('/');
+                Send(types.Length > 1 ? "TypesChanged" : "TypeChanged", Notable,
+                    [Mon(source, changed.Pokemon), ..types.Select(type => (object)TypeName(type))]);
+                break;
+            }
+            // "perish3" is what the song itself just said
+            case StartVolatileElement { Effect: "perish1" or "perish2" or "perish0" } perish:
+                Send(perish.Effect == "perish0" ? "PerishOver" : "Perish", Bad, Mon(source, perish.Pokemon), perish.Effect[^1]);
+                break;
+            case StartVolatileElement { Effect: "stockpile1" or "stockpile2" or "stockpile3" } stock:
+                Send("Volatile.Stockpile", Good, Mon(source, stock.Pokemon), stock.Effect[^1]);
+                break;
+            // Let go by Wrap, Fire Spin...
+            case EndVolatileElement freed when freed.Tags?.Contains("[partiallytrapped]") == true:
+                if (!IsSilent(freed))
+                    Send("Freed", Good, Mon(source, freed.Pokemon), Move(Unprefixed(freed.Effect)));
+                break;
             // What a Pokémon carries for a while: confused, focused, seeded... Those without a line of their own say nothing
             case StartVolatileElement start when !IsSilent(start) && EffectKey(start.Effect?.ToString()) is { } started:
-                Send("Volatile." + started, started == "FocusEnergy" ? Notable : StatusColor, Mon(source, start.Pokemon));
+                // Said once, not again at the end of each turn it goes on
+                if (start.Tags?.Contains("[upkeep]") == true)
+                    break;
+                if (AbilityBehind(start) is { } charm)
+                    Send("Ability", Notable, Mon(source, Whose(start) ?? start.Pokemon), charm);
+                Send("Volatile." + started, started == "FocusEnergy" ? Notable : StatusColor,
+                    [Mon(source, start.Pokemon), ..Rest(source, start.Tags)]);
                 break;
             case EndVolatileElement end when !IsSilent(end) && EffectKey(end.Effect?.ToString()) is { } ended:
                 Send("VolatileEnd." + ended, Good, Mon(source, end.Pokemon));
                 break;
-            case CureStatusElement cure:
-                Send("Cured", Good, Mon(source, cure.Pokemon));
+            case CureStatusElement cure when !IsSilent(cure):
+                Send("CuredOf." + cure.Status, Good, Mon(source, cure.Pokemon));
                 break;
             case CantElement cant:
-                Send("Cant." + cant.Reason, StatusVisuals.ColorOf(cant.Reason.ToString()) ?? StatusColor,
-                    Mon(source, cant.Pokemon));
+                Send("Cant." + EffectKey(cant.Reason), StatusVisuals.ColorOf(cant.Reason) ?? StatusColor,
+                    Mon(source, cant.Pokemon), Move(cant.Move ?? string.Empty));
                 break;
+        }
+
+        // Some abilities say what they do, the others just that they did it
+        void AbilityLine(string mon, string ability, string[] tags = null)
+        {
+            var key = "Abilities." + EffectKey(ability);
+            // Everyone carries Struggle hidden behind their moves (see PokemonMoves), and that isn't something to be warned of
+            if (Language.Exists(Prefix + key) && tags?.Contains("Struggle") != true)
+                Send(key, Notable, [Mon(source, mon), ..Rest(source, tags)]);
+            else
+                Send("Ability", Notable, Mon(source, mon), Ability(ability));
+        }
+    }
+
+    // They all block a move the same way
+    private static readonly HashSet<string> Guards = ["Protect", "Detect", "WideGuard", "QuickGuard", "MatBlock", "CraftyShield"];
+
+    // They hold on to it for some turns, hurting it at the end of each one
+    private static readonly HashSet<string> TrapMoves =
+        ["Bind", "Wrap", "FireSpin", "Clamp", "Whirlpool", "SandTomb", "MagmaStorm", "Infestation"];
+
+    /// <summary>
+    ///     Whether that is someone being caught in a way that doesn't let it leave (Mean Look, Wrap, Fire Spin...).
+    /// </summary>
+    internal static bool Traps(ActivateElement activate)
+        => activate.Effect is "trapped" || EffectKey(activate.Effect) is { } move && TrapMoves.Contains(move);
+
+    // Left around a team by the other one, which doesn't end by itself
+    private static readonly HashSet<string> Hazards = ["Spikes", "ToxicSpikes", "StealthRock", "StickyWeb"];
+
+    private static string Rose(int stages) => stages switch { 0 => "StatAtTop", 1 => "StatRose", _ => "StatRoseSharply" };
+
+    private static string Fell(int stages) => stages switch { 0 => "StatAtBottom", 1 => "StatFell", _ => "StatFellHarshly" };
+
+    /// <summary>
+    ///     What a move that failed says, and what comes in that line after the Pokémon it's about.
+    /// </summary>
+    private static string WhyItFailed(FailElement fail, out object[] because)
+    {
+        because = [];
+        var ability = AbilityBehind(fail) ?? (fail.Action?.StartsWith("[from] ability: ") == true
+            ? Ability(fail.Action["[from] ability: ".Length..])
+            : null);
+        switch (fail.Action)
+        {
+            case "slp" when BattleManager.SourceOf(fail) == "Uproar":
+                return "Fail.Uproar";
+            // It already has that status, or all of its HP
+            case "slp" or "par" or "psn" or "tox" or "brn" or "frz" or "heal":
+                return "Fail." + fail.Action;
+            case "unboost" when ability != null:
+                if (fail.Tags is not [{ } stat, ..] || stat.StartsWith('['))
+                {
+                    because = [ability];
+                    return "Fail.StatsKept";
+                }
+
+                because = [ability, Stat(stat switch { "Attack" => "Atk", "Defense" => "Def", "evasion" => "Evasion", _ => "Accuracy" })];
+                return "Fail.StatKept";
+            // Rest, for someone who can't sleep
+            case { } action when action.StartsWith('[') && ability != null:
+                because = [ability];
+                return "Fail.Awake";
+            default:
+                return "Failed";
+        }
+    }
+
+    // What else a line tells: a move, a number, someone
+    private static IEnumerable<object> Rest(BattleInstance source, string[] tags)
+    {
+        foreach (var tag in tags ?? [])
+        {
+            if (tag.StartsWith("[of]"))
+                yield return Mon(source, tag["[of]".Length..].Trim());
+            else if (!tag.StartsWith('['))
+                yield return int.TryParse(tag, out _) ? tag : Move(tag);
         }
     }
 
@@ -288,42 +482,40 @@ public static class BattleLog
             return;
         stat = stat == "accuracy" ? "Accuracy" : "Evasion";
         if (kind == "-boost")
-            Send(w, amount > 1 ? "StatRoseSharply" : "StatRose", Good, Mon(source, showdownMon), Stat(stat));
+            Send(w, Rose(amount), amount == 0 ? Muted : Good, Mon(source, showdownMon), Stat(stat));
         else
-            Send(w, amount > 1 ? "StatFellHarshly" : "StatFell", Bad, Mon(source, showdownMon), Stat(stat));
+            Send(w, Fell(amount), amount == 0 ? Muted : Bad, Mon(source, showdownMon), Stat(stat));
     }
 
     /// <summary>
-    ///     Where damage that isn't from a hit came from, as a <c>Log.From.*</c> key, from its "[from] ..." tag.
+    ///     Where damage that isn't from a hit came from, as a <c>Log.From.*</c> key, and the move, ability or item that did
+    ///     it, if that line names it. Null for a hit.
     /// </summary>
-    private static string DamageSource(string[] tags)
+    private static (string From, object Cause)? DamageSource(DamageElement damage)
     {
-        if (tags == null)
+        if (BattleManager.SourceOf(damage) is not { } from)
             return null;
-        foreach (var tag in tags)
+        if (damage.Tags.Contains("[partiallytrapped]"))
+            return ("Trap", Move(Unprefixed(from)));
+        if (AbilityBehind(damage) is { } ability)
+            return ("Ability", ability);
+        if (from is not "item: Life Orb" && from.StartsWith("item: "))
+            return ("Ability", ItemName(from["item: ".Length..]));
+        return (from switch
         {
-            if (!tag.StartsWith("[from]"))
-                continue;
-            var from = tag["[from]".Length..].Trim();
-            return from switch
-            {
-                "Recoil" or "recoil" => "Recoil",
-                "psn" or "tox" => "Poison",
-                "brn" => "Burn",
-                "confusion" => "Confusion",
-                "Sandstorm" => "Sandstorm",
-                "Hail" => "Hail",
-                "Leech Seed" or "move: Leech Seed" => "LeechSeed",
-                "item: Life Orb" => "LifeOrb",
-                "Struggle" or "move: Struggle" => "Recoil",
-                _ => null
-            };
-        }
-
-        return null;
+            "Recoil" or "recoil" or "Struggle" or "move: Struggle" => "Recoil",
+            "psn" or "tox" => "Poison",
+            "brn" => "Burn",
+            "confusion" => "Confusion",
+            "item: Life Orb" => "LifeOrb",
+            "highjumpkick" or "jumpkick" or "axekick" or "supercellslam" => "Crash",
+            _ => EffectKey(from) is { } key && Language.Exists(Prefix + "From." + key) ? key : "Other"
+        }, null);
     }
 
     // "move: Grassy Terrain" → "GrassyTerrain"; "RainDance" stays. Lines without a translation are skipped by Send
+    private static string Unprefixed(string effect) => effect[(effect.IndexOf(':') + 1)..].Trim();
+
     private static string EffectKey(string condition)
     {
         if (string.IsNullOrEmpty(condition))
@@ -393,6 +585,27 @@ public static class BattleLog
             ? LogArg.Key(key, MoveHex)
             : LogArg.Literal(showdownMove, MoveHex);
     }
+
+    private static LogArg TypeName(string showdownType)
+    {
+        var key = "Mods.Pokerraria.Types." + showdownType;
+        return Language.Exists(key) ? LogArg.Key(key, MoveHex) : LogArg.Literal(showdownType, MoveHex);
+    }
+
+    // Ability names stay in English, like move names
+    private static LogArg Ability(string showdownAbility) => LogArg.Literal(showdownAbility, MoveHex);
+
+    /// <summary>
+    ///     The ability that did it, from its "[from] ability: ..." tag, if it was one.
+    /// </summary>
+    private static LogArg? AbilityBehind(ProtocolElement element)
+        => BattleManager.SourceOf(element) is { } from && from.StartsWith("ability: ")
+            ? Ability(from["ability: ".Length..])
+            : null;
+
+    // Whoever did it, from its "[of] ..." tag
+    private static string Whose(ProtocolElement element)
+        => element.Tags?.FirstOrDefault(tag => tag.StartsWith("[of]"))?["[of]".Length..].Trim();
 
     private static bool IsSilent(ProtocolElement element) => element.Tags?.Contains("[silent]") == true;
 

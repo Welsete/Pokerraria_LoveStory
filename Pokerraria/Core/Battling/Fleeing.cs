@@ -1,6 +1,9 @@
 using Pokerraria.Content.NPCs;
 using Pokerraria.Content.NPCs.Trainers;
+using Pokerraria.Core.Battling.BattlePackets;
+using Pokerraria.Core.Battling.BattlePackets.Messages;
 using Pokerraria.ID;
+using Showdown.NET.Protocol;
 
 namespace Pokerraria.Core.Battling;
 
@@ -36,6 +39,34 @@ internal static class Fleeing
         var ratio = MathF.Log2(SpeedOf(own) / SpeedOf(foe));
         return Math.Min(Most, MathHelper.Clamp(Even + BySpeed * ratio, Least, Most) + ByTry * runner.FleeAttempts);
     }
+
+    /// <summary>
+    ///     A wild Pokémon leaving the battle with the move that just failed, which only did because there was nobody to take
+    ///     its place: its own Teleport, or a Roar or a Whirlwind from someone at least as strong. Null if it stays. A shiny one
+    ///     always does.
+    /// </summary>
+    internal static WildLeftStatement WildLeavesBy(BattleInstance battle, MoveElement tried)
+    {
+        var user = new SimpleMon(tried.Pokemon);
+        var move = BattleManager.MoveOf(tried.Move);
+        if (move is not (MoveID.Teleport or MoveID.Roar or MoveID.Whirlwind))
+            return null;
+        var goes = move == MoveID.Teleport ? user.Side : 3 - user.Side;
+        if (battle[goes]?.Provider is not PokemonNPC { Data: { IsShiny: false } mon } wild)
+            return null;
+        var stays = move == MoveID.Teleport
+            ? battle.WildTrapped || IsHeldBy(battle.Omniscient[3 - goes].ActivePokemon.Ability, mon)
+            : battle.Omniscient[user.Side][user.Slot].Level < mon.Level;
+        return stays ? null : new WildLeftStatement(wild, move);
+    }
+
+    private static bool IsHeldBy(AbilityID ability, PokemonData mon) => ability switch
+    {
+        AbilityID.ArenaTrap => !mon.Schema.Types.Contains(PokemonType.Flying) && mon.Ability != AbilityID.Levitate,
+        AbilityID.MagnetPull => mon.Schema.Types.Contains(PokemonType.Steel),
+        AbilityID.ShadowTag => mon.Ability != AbilityID.ShadowTag,
+        _ => false
+    };
 
     // How fast it is right now, with what happened to it in the battle
     private static float SpeedOf(PokemonData mon)

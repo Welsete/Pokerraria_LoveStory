@@ -1,10 +1,12 @@
 ﻿using EasyPacketsLib;
+using Pokerraria.ID;
 
 namespace Pokerraria.Core.Battling.BattlePackets;
 
 public struct ShowdownRequestRpc(
     ShowdownRequest request,
     int[] switchOrder = null,
+    OfferedMove[] offered = null,
     int ppSlot = -1,
     Dictionary<string, int> pp = null) : IEasyPacket
 {
@@ -12,6 +14,9 @@ public struct ShowdownRequestRpc(
 
     // Party slot of each Pokémon in Showdown's current team order (see BattleClient.SwitchOrder)
     private int[] _switchOrder = switchOrder;
+
+    // What its active Pokémon can pick from (see BattleClient.Offered)
+    private OfferedMove[] _offered = offered;
 
     // Party slot of the active Pokémon and the PP Showdown has left for its moves (by Showdown move id),
     // so the owner's party loses PP in battle too. -1 when the request doesn't say.
@@ -25,6 +30,15 @@ public struct ShowdownRequestRpc(
         writer.Write((byte)count);
         for (var i = 0; i < count; i++)
             writer.Write((sbyte)_switchOrder![i]);
+
+        writer.Write((byte)(_offered?.Length ?? 0));
+        foreach (var move in _offered ?? [])
+        {
+            writer.Write((ushort)move.ID);
+            writer.Write(move.PP);
+            writer.Write(move.MaxPP);
+            writer.Write(move.Blocked);
+        }
 
         writer.Write((sbyte)_ppSlot);
         if (_ppSlot < 0)
@@ -45,6 +59,10 @@ public struct ShowdownRequestRpc(
         for (var i = 0; i < count; i++)
             _switchOrder![i] = reader.ReadSByte();
 
+        _offered = new OfferedMove[reader.ReadByte()];
+        for (var i = 0; i < _offered.Length; i++)
+            _offered[i] = new OfferedMove((MoveID)reader.ReadUInt16(), reader.ReadByte(), reader.ReadByte(), reader.ReadBoolean());
+
         _ppSlot = reader.ReadSByte();
         _pp = null;
         if (_ppSlot < 0)
@@ -63,6 +81,7 @@ public struct ShowdownRequestRpc(
         // Sent from server to target client only
         handled = true;
         var client = BattleClient.LocalClient;
+        client.Offered = _offered ?? [];
         client.CurrentRequest = _request;
         if (_request != ShowdownRequest.Wait)
             client.LastRequest = _request;

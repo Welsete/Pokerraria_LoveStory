@@ -678,7 +678,7 @@ public sealed class PokemonPet(ushort id, DatabaseV2.PokemonSchema schema) : Mod
 
                 if (nonStatusMoves.Length == 0)
                 {
-                    CombatText.NewText(Projectile.Hitbox, Color.White, "No usable moves!", dot: true);
+                    CombatText.NewText(Projectile.Hitbox, Color.White, Language.GetTextValue("Mods.Pokerraria.Misc.NoAttackingMove"), dot: true);
                 }
                 else
                 {

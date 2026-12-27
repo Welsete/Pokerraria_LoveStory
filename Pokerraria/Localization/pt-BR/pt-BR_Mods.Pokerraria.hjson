@@ -25,7 +25,13 @@ Battle: {
 	TieForced: "A batalha entre {0} e {1} foi encerrada à força!"
 	Fainted: "{0} desmaiou!"
 	CanStillCatch: "Jogue uma Poké Bola em {0}!"
+	PayDay: "Você juntou as moedas que o Pay Day espalhou: {0}!"
 	WildFled: "{0} fugiu!"
+	WildLeft: {
+		Teleport: "{0} se teletransportou para longe!"
+		Roar: "{0} se assustou e fugiu!"
+		Whirlwind: "{0} foi levado pelo vento!"
+	}
 	WildAttacks: "{0} partiu para cima!"
 	MoveInfo: {
 		Physical: Físico
@@ -57,8 +63,12 @@ Battle: {
 	BallShaking: A Poké Bola está balançando...
 	MissPopup: Errou!
 	MoveDisabled: Desativado
-	MoveDisabledTurns: "Faltam {0} turno(s)"
-	MoveDisabledClick: "{0} está desativado e não pode ser usado por mais {1} turno(s)."
+	MoveDisabledTurns: "{^0:Falta;Faltam} {0} {^0:turno;turnos}"
+	MoveDisabledClick: "{0} está desativado e não pode ser usado por mais {1} {^1:turno;turnos}."
+	MoveNoPP: Sem PP
+	MoveNoPPClick: "{0} está sem PP!"
+	MoveBlocked: Não dá agora
+	MoveBlockedClick: "{0} não pode ser usado agora."
 	KnockedOutHint: "Jogue uma Poké Bola rápido para tentar capturar {0}!"
 	CantBattleFainted: "{0} está desmaiado e não pode batalhar!"
 	GainedExp: "{0} ganhou {1} pontos de Exp.!"
@@ -78,6 +88,7 @@ Battle: {
 		SuperEffective: É super eficaz!
 		Resisted: Não é muito eficaz...
 		Immune: "Não afeta {0}..."
+		ImmuneBy: "Não afeta {0}, por causa de {1}!"
 		Crit: Um golpe crítico!
 		Field: {
 			GrassyTerrain: "A grama cresceu e cobriu o campo de batalha!"
@@ -86,6 +97,18 @@ Battle: {
 			MistyTerrain: "Uma névoa cobriu o campo de batalha!"
 			TrickRoom: "As dimensões foram distorcidas!"
 			Gravity: "A gravidade se intensificou!"
+			WonderRoom: "A Defesa e a Defesa Especial de todos foram trocadas!"
+			MagicRoom: "Os itens seguros de todos pararam de funcionar!"
+		}
+		FieldEnd: {
+			GrassyTerrain: "A grama do campo de batalha sumiu."
+			ElectricTerrain: "A corrente elétrica do campo de batalha sumiu."
+			PsychicTerrain: "O campo de batalha voltou ao normal."
+			MistyTerrain: "A névoa do campo de batalha sumiu."
+			TrickRoom: "As dimensões voltaram ao normal."
+			Gravity: "A gravidade voltou ao normal."
+			WonderRoom: "A Defesa e a Defesa Especial de todos voltaram ao normal."
+			MagicRoom: "Os itens seguros de todos voltaram a funcionar."
 		}
 		Weather: {
 			RainDance: "Começou a chover!"
@@ -110,13 +133,17 @@ Battle: {
 			Spikes: "Espinhos foram espalhados em volta da equipe de {0}!"
 			StealthRock: "Pedras pontudas flutuam em volta da equipe de {0}!"
 			ToxicSpikes: "Espinhos venenosos foram espalhados em volta da equipe de {0}!"
+			AuroraVeil: "Aurora Veil protege a equipe de {0} contra golpes físicos e especiais!"
+			StickyWeb: "Uma teia grudenta foi armada em volta da equipe de {0}!"
 		}
+		SideEnded: "{1} da equipe de {0} acabou!"
+		HazardGone: "{1} em volta da equipe de {0} sumiu!"
 		Volatile: {
 			confusion: "{0} ficou confuso!"
 			FocusEnergy: "{0} se concentrou! Agora acerta mais golpes críticos."
 			LeechSeed: "{0} foi coberto de sementes!"
 			Substitute: "{0} deixou um substituto no lugar!"
-			Disable: "{0} não consegue mais usar o último golpe!"
+			Disable: "{0} não consegue mais usar {1}!"
 			Encore: "{0} vai ter que repetir o último golpe!"
 			Taunt: "{0} caiu na provocação!"
 			Yawn: "{0} ficou com sono!"
@@ -126,6 +153,14 @@ Battle: {
 			Attract: "{0} se apaixonou!"
 			Nightmare: "{0} começou a ter um pesadelo!"
 			Charge: "{0} está juntando energia!"
+			Uproar: "{0} está fazendo um alvoroço! Ninguém consegue dormir."
+			Stockpile: "{0} acumulou poder! ({1} de 3)"
+			Mimic: "{0} copiou {1}!"
+			Imprison: "{0} bloqueou os golpes que os dois conhecem!"
+			FutureSight: "{0} previu um ataque!"
+			FlashFire: "As chamas deixaram os golpes de Fogo de {0} mais fortes!"
+			MagnetRise: "{0} está flutuando com magnetismo!"
+			SmackDown: "{0} foi derrubado no chão!"
 		}
 		VolatileEnd: {
 			confusion: "{0} não está mais confuso!"
@@ -134,7 +169,19 @@ Battle: {
 			Encore: "{0} pode escolher o golpe de novo!"
 			Taunt: "{0} se acalmou da provocação!"
 			LeechSeed: "{0} se livrou das sementes!"
+			Uproar: "{0} se acalmou."
+			Stockpile: "O poder acumulado de {0} acabou!"
+			MagnetRise: "{0} parou de flutuar!"
+			FutureSight: "{0} recebeu o ataque previsto!"
+			Attract: "{0} não está mais apaixonado!"
+			NeutralizingGas: "O gás de {0} se dispersou! As Habilidades voltaram."
 		}
+		TypeChanged: "{0} agora é do tipo {1}!"
+		TypesChanged: "{0} agora é dos tipos {1} e {2}!"
+		TrappedIn: "{0} ficou preso em {1}!"
+		Freed: "{0} se soltou de {1}!"
+		Perish: "{0} vai desmaiar em {1} {^1:turno;turnos}!"
+		PerishOver: "O tempo de {0} acabou!"
 		From: {
 			Recoil: "{0} sofreu dano de recuo!"
 			Poison: "{0} sofreu dano do veneno!"
@@ -145,9 +192,77 @@ Battle: {
 			LeechSeed: "A Leech Seed drenou a energia de {0}!"
 			LifeOrb: "{0} perdeu PS por causa do Orbe da Vida!"
 			HeldItem: "{0} recuperou um pouco de PS com {1}!"
+			Trap: "{1} está ferindo {0}!"
+			Ability: "{1} feriu {0}!"
+			Curse: "A maldição feriu {0}!"
+			Nightmare: "O pesadelo feriu {0}!"
+			StealthRock: "As pedras pontudas acertaram {0}!"
+			Spikes: "{0} se feriu nos espinhos!"
+			Crash: "{0} errou o golpe e se machucou na queda!"
+			Other: "{0} se feriu!"
+		}
+		Heal: {
+			Ability: "{1} restaurou PS de {0}!"
+			GrassyTerrain: "{0} recuperou PS com a grama do campo!"
+			AquaRing: "O véu de água restaurou PS de {0}!"
+			Ingrain: "{0} recuperou PS pelas raízes!"
+			Wish: "O desejo se realizou para {0}!"
+			HealingWish: "O último desejo se realizou para {0}!"
+		}
+		Ability: "{0} ativou a Habilidade {1}!"
+		NewAbility: "A Habilidade de {0} agora é {1}!"
+		NoAbility: "A Habilidade de {0} parou de funcionar!"
+		Abilities: {
+			Pressure: "{0} tem Pressure: cada golpe contra ele gasta 1 PP a mais!"
+			Unnerve: "{0} tem Unnerve: o adversário fica nervoso demais para comer frutas!"
+			MoldBreaker: "{0} tem Mold Breaker: nenhuma Habilidade segura os golpes dele!"
+			CloudNine: "{0} tem Cloud Nine: o clima não tem efeito com ele em campo!"
+			NeutralizingGas: "{0} tem Neutralizing Gas: as Habilidades param de funcionar!"
+			Anticipation: "{0} sentiu um calafrio! O adversário tem um golpe perigoso."
+			Forewarn: "{0} tem Forewarn: o adversário conhece {1}!"
+			Frisk: "{0} tem Frisk: o adversário está segurando {1}!"
+		}
+		Activate: {
+			Protect: "{0} se protegeu!"
+			Feint: "A proteção de {0} foi quebrada!"
+			Safeguard: "Safeguard protegeu {0}!"
+			Mist: "A névoa protegeu {0}!"
+			ElectricTerrain: "A corrente elétrica não deixa {0} dormir!"
+			MistyTerrain: "A névoa do campo protegeu {0}!"
+			Substitute: "O substituto levou o golpe no lugar de {0}!"
+			trapped: "{0} não consegue mais fugir!"
+			Ingrain: "As raízes seguram {0} no lugar!"
+			Pursuit: "{0} foi pego tentando sair!"
+			LockOn: "{0} mirou em {1}! O próximo golpe não erra."
+			MindReader: "{0} leu a mente de {1}! O próximo golpe não erra."
+			Spite: "{0} perdeu {2} PP de {1}!"
+			Trick: "{0} trocou de item com {1}!"
+			Aromatherapy: "{0} curou os problemas de status da equipe!"
+			HealBell: "{0} curou os problemas de status da equipe!"
+			PerishSong: "Quem ouviu a canção vai desmaiar em 3 turnos!"
+			DestinyBond: "{0} levou o adversário junto!"
+			PainSplit: "Os dois dividiram a dor!"
+			Struggle: "{0} não tem mais PP em nenhum golpe!"
+		}
+		Readies: {
+			FocusPunch: "{0} está se concentrando para dar o soco!"
+			Instruct: "{0} vai repetir o último golpe!"
+			DestinyBond: "Se {0} cair agora, leva o adversário junto!"
+		}
+		Prepare: {
+			Dig: "{0} se enterrou no chão!"
+			Dive: "{0} mergulhou e sumiu debaixo d'água!"
+			Fly: "{0} voou bem alto!"
+			Bounce: "{0} saltou bem alto!"
+			SolarBeam: "{0} está reunindo luz!"
+			SolarBlade: "{0} está reunindo luz!"
+			SkyAttack: "Uma luz forte envolve {0}!"
+			PhantomForce: "{0} desapareceu!"
+			ShadowForce: "{0} desapareceu!"
+			Any: "{0} está se preparando!"
 		}
 		CouldntFlee: Não deu para fugir!
-		HitCount: "Acertou {0} vez(es)!"
+		HitCount: "Acertou {0} {^0:vez;vezes}!"
 		Endured: "{0} aguentou o golpe!"
 		EnduredSash: "{0} aguentou o golpe com a Faixa do Foco!"
 		MovedFirst: "{0} agiu primeiro com {1}!"
@@ -155,11 +270,41 @@ Battle: {
 		GotItem: "{0} ficou com {1}!"
 		Missed: "O ataque de {0} errou!"
 		Failed: Mas falhou!
+		Fail: {
+			slp: "{0} já está dormindo!"
+			par: "{0} já está paralisado!"
+			psn: "{0} já está envenenado!"
+			tox: "{0} já está envenenado!"
+			brn: "{0} já está queimado!"
+			frz: "{0} já está congelado!"
+			heal: "Os PS de {0} já estão cheios!"
+			Uproar: "O alvoroço não deixa {0} dormir!"
+			Awake: "{1} não deixa {0} dormir!"
+			StatsKept: "Os atributos de {0} não caem, por causa de {1}!"
+			StatKept: "{2} de {0} não cai, por causa de {1}!"
+		}
+		Nothing: "Mas nada aconteceu!"
+		OneHitKO: "Nocaute em um golpe só!"
 		StatRose: "{1} de {0} aumentou!"
 		StatRoseSharply: "{1} de {0} aumentou muito!"
 		StatFell: "{1} de {0} diminuiu!"
 		StatFellHarshly: "{1} de {0} diminuiu muito!"
-		Cured: "{0} se curou do seu problema de status!"
+		StatAtTop: "{1} de {0} não sobe mais!"
+		StatAtBottom: "{1} de {0} não desce mais!"
+		StatMaxed: "{1} de {0} foi ao máximo!"
+		StatsCopied: "{0} copiou as mudanças de atributos de {1}!"
+		StatsSwapped: "{0} trocou mudanças de atributos com {1}!"
+		StatsInverted: "As mudanças de atributos de {0} se inverteram!"
+		StatsCleared: "As mudanças de atributos de {0} sumiram!"
+		AllStatsCleared: "Todas as mudanças de atributos sumiram!"
+		CuredOf: {
+			Slp: "{0} acordou!"
+			Frz: "{0} descongelou!"
+			Par: "{0} não está mais paralisado!"
+			Psn: "{0} se curou do veneno!"
+			Tox: "{0} se curou do veneno!"
+			Brn: "{0} se curou da queimadura!"
+		}
 		Transformed: "{0} se transformou em {1}!"
 		Stats: {
 			Atk: O Ataque
@@ -189,6 +334,14 @@ Battle: {
 			loaf: "{0} está vadiando!"
 			nap: "{0} resolveu tirar um cochilo!"
 			disobeymove: "{0} ignorou a ordem e usou outro golpe!"
+			Disable: "{0} não pode usar {1} agora!"
+			Taunt: "{0} caiu na provocação e não pode usar {1}!"
+			Attract: "{0} está apaixonado e não consegue atacar!"
+			FocusPunch: "{0} perdeu a concentração e não conseguiu dar o soco!"
+			Damp: "{0} não pode usar {1} por causa de Damp!"
+			Gravity: "{0} não pode usar {1}, a gravidade está forte demais!"
+			Imprison: "{0} não pode usar {1}, o golpe foi bloqueado!"
+			nopp: "{0} não tem mais PP para usar {1}!"
 		}
 	}
 }
@@ -2104,6 +2257,8 @@ Items: {
 	ExpShare: {
 		DisplayName: Compartilhador de Exp.
 		Tooltip: Ligar este aparelho especial permite que todos os Pokémon da sua equipe recebam Pontos de Exp. das batalhas
+		On: "Ligado. Clique com o botão direito para desligar."
+		Off: "Desligado. Clique com o botão direito para ligar."
 	}
 
 	ExpCharm: {
@@ -2251,6 +2406,7 @@ MegaStoneNames: {
 	Gyarados: Gyaradosita
 	Aerodactyl: Aerodactylita
 	Dragonite: Dragoninita
+	Lucario: Lucarionita
 	MewtwoX: Mewtwonita X
 	MewtwoY: Mewtwonita Y
 }
@@ -2579,6 +2735,11 @@ Misc: {
 	PotionUse: "{0} recuperou {1} {^1:PS;PS}!"
 	ReviveUse: "{0} foi reanimado com metade dos PS!"
 	MaxReviveUse: "{0} foi reanimado com todos os PS!"
+	NoAttackingMove: Sem golpe de ataque!
+	ExpFromMonster: "+{0} de EXP"
+	LevelUp: "Subiu para o Nv. {0}!"
+	WarmingUpBattles: Preparando as lutas
+	ModConfig: Configurações do mod
 	Trainer: Treinador
 	MOTD:
 		'''
@@ -2593,6 +2754,7 @@ Projectiles: {
 	PokemonPetGenericAttackProjectile.DisplayName: Projétil de Ataque Genérico do Pokémon Companheiro
 	OnixRockSpikes.DisplayName: Espinhos de Pedra do Onix
 	EvolutionAnimation.DisplayName: Evolução
+	MountainBoulder.DisplayName: Pedregulho da montanha
 }
 
 // Liga Pokémon: Líderes de Ginásio, Elite dos Quatro, Campeão, insígnias e itens de desafio (league)

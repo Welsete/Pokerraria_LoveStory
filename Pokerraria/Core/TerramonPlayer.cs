@@ -57,6 +57,20 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
     public ExpShareSettings NonParticipantSettings = new(0.5f);
     public ExpShareSettings ParticipantSettings = new();
 
+    // What they were before being read from the inventory again. Battles are read on a thread of their own, which may look
+    // right in between
+    private bool _hadExpShare, _hadExpCharm;
+
+    /// <summary>
+    ///     Whether the whole team gets EXP (see <see cref="ExpShare" />).
+    /// </summary>
+    public bool ExpShareActive => ExpShareOn || _hadExpShare;
+
+    /// <summary>
+    ///     Whether the team gets more EXP (see <see cref="ExpCharm" />).
+    /// </summary>
+    public bool ExpCharmActive => HasExpCharm || _hadExpCharm;
+
     public int ActivePCTileEntityID
     {
         get => _activePCTileEntityID;
@@ -370,8 +384,8 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
 
     public override void ResetEffects()
     {
-        HasShinyCharm = false;
-        ExpShareOn = false;
+        (_hadExpShare, _hadExpCharm) = (ExpShareOn, HasExpCharm);
+        HasShinyCharm = HasExpCharm = ExpShareOn = false;
     }
 
     public override void PostUpdateBuffs()
@@ -786,7 +800,7 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
     public void DefeatedPokemon(PokemonData defeated, bool battleLogs,
         List<(string Text, Color Color)> deferredLogs = null)
     {
-        if (!ExpShareOn)
+        if (!ExpShareActive)
         {
             var active = GetActivePokemon();
             if (active is null || active.Status == NonVolatileStatus.Fnt)
@@ -1197,7 +1211,18 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                     ];
                 }
 
-                AfterLastTurn(forfeiter, winner, null, lines);
+                var found = winner == this && lines != null ? CoinsLeft(lines) : 0;
+                AfterLastTurn(forfeiter, winner, () => PickUp(found), lines);
+                break;
+            }
+            case WildLeftStatement w:
+            {
+                // Say how it left and do battle end effects (once that turn has been shown)
+                var stayed = w.Wild.Foe;
+                if (stayed == this && IsLocalProvider)
+                    SoundEngine.PlaySound(in TerramonSoundID.BattleRun);
+                AfterLastTurn(w.Wild, stayed, null,
+                    [(Language.GetTextValue("Mods.Pokerraria.Battle.WildLeft." + w.Move, w.Wild.BattleName), GoodNews)]);
                 break;
             }
             case WinStatement w:
@@ -1216,8 +1241,10 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
                 if (IsLocalProvider && (winner == this || loser == this))
                     BattlePlayback.QueueResult(_battleClient?.Battle, winner == this ? BattleStage.Outcome.Won : BattleStage.Outcome.Lost);
 
+                var coins = winner == this ? CoinsLeft(lines) : 0;
                 AfterLastTurn(winner, loser, () =>
                 {
+                    PickUp(coins);
                     // Reward the local player for beating a trainer
                     if (loser is TrainerNPC trainer && winner == this)
                         trainer.OnDefeatedBy(this);
@@ -1254,6 +1281,25 @@ public class TerramonPlayer : ModPlayer, IBattleProvider
 
     // The green of a battle that ended well
     private static readonly Color GoodNews = new(150, 240, 170);
+
+    // What their Pay Day left on the ground is for the local player to pick up if they won. In copper
+    private int CoinsLeft(List<(string, Color)> lines)
+    {
+        if (!IsLocalProvider || _battleClient?.Battle?.Coins is not (> 0 and var coins))
+            return 0;
+        lines.Add((Language.GetTextValue("Mods.Pokerraria.Battle.PayDay", Main.ValueToCoins(coins)), new Color(255, 215, 94)));
+        return coins;
+    }
+
+    private void PickUp(int coins)
+    {
+        var split = Utils.CoinsSplit(coins);
+        for (var i = 0; i < split.Length; i++)
+        {
+            if (split[i] > 0)
+                Player.QuickSpawnItem(Player.GetSource_Misc("PayDay"), ItemID.CopperCoin + i, split[i]);
+        }
+    }
 
     /// <summary>
     ///     Ends a battle for both participants after <paramref name="announce" />: right away, or once the battle's last

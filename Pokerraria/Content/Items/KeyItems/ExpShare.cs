@@ -1,5 +1,12 @@
-﻿namespace Pokerraria.Content.Items;
+﻿using Terraria.Audio;
+using Terraria.ModLoader.IO;
 
+namespace Pokerraria.Content.Items;
+
+/// <summary>
+///     While it's on, those of the team who stay out of a battle get half of its EXP between them, on top of what goes to
+///     whoever fought. A right click turns it on or off.
+/// </summary>
 public sealed class ExpShare : KeyItem
 {
     public bool Enabled;
@@ -13,9 +20,35 @@ public sealed class ExpShare : KeyItem
     public override void RightClick(Player player)
     {
         Enabled = !Enabled;
+        SoundEngine.PlaySound(SoundID.Unlock with { Pitch = Enabled ? 0.2f : -0.3f });
         // shift + right click to open exp share settings UI
         // (probably in client config if not its own UI)
     }
+
+    public override void ModifyTooltips(List<TooltipLine> tooltips)
+    {
+        base.ModifyTooltips(tooltips);
+        tooltips.Add(new TooltipLine(Mod, "ExpShareState", this.GetLocalizedValue(Enabled ? "On" : "Off"))
+        {
+            OverrideColor = Enabled ? new Color(110, 224, 110) : new Color(160, 160, 175)
+        });
+    }
+
+    // Turned off, it looks it
+    public override Color? GetAlpha(Color lightColor) => Enabled ? null : lightColor.MultiplyRGB(new Color(110, 110, 130));
+
+    public override void SaveData(TagCompound tag)
+    {
+        if (!Enabled)
+            tag["off"] = true;
+    }
+
+    public override void LoadData(TagCompound tag) => Enabled = !tag.GetBool("off");
+
+    public override void NetSend(BinaryWriter writer) => writer.Write(Enabled);
+
+    public override void NetReceive(BinaryReader reader) => Enabled = reader.ReadBoolean();
+
     public override void UpdateInventory(Player player)
     {
         if (Enabled)

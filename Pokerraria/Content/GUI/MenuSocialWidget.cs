@@ -2,6 +2,7 @@ using ReLogic.Graphics;
 using Pokerraria.Helpers;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.Localization;
 using Terraria.ModLoader.UI;
 
 namespace Pokerraria.Content.GUI;
@@ -33,7 +34,7 @@ internal static class MenuSocialWidget
             1.07f, SpriteEffects.None, 0f, alphaMult: 0.76f);
 
         // Draw Mod Config link text
-        const string configText = "Mod Config";
+        var configText = Language.GetTextValue("Mods.Pokerraria.Misc.ModConfig");
         var configTextSize = FontAssets.MouseText.Value.MeasureString(configText);
         configTextSize.Y *= 0.9f;
         drawPos.Y += 30;

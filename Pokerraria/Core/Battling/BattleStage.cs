@@ -220,6 +220,9 @@ public sealed class BattleStage : ModSystem
                 "Hail" => new Color(170, 230, 255),
                 "LeechSeed" => new Color(130, 224, 110),
                 "Confusion" => new Color(255, 214, 110),
+                "Curse" or "Nightmare" => new Color(160, 120, 224),
+                "StealthRock" or "Spikes" => new Color(206, 176, 132),
+                "Trap" => new Color(255, 190, 130),
                 _ => new Color(226, 226, 240)
             }, lost);
             SoundEngine.PlaySound(TerramonSoundID.BattleHitWeak);

@@ -44,6 +44,7 @@ public partial class PokemonNPC
     private int _brokenOut; // Balls that didn't hold it
     private int _leavesIn; // Ticks until it leaves on its own, 0 if it won't
     private byte _leavesFrom;
+    private bool _leavesScared;
 
     // How it's drawn while it leaves: how wide and tall, how much of it is under the ground, and where it just was
     private Vector2 _shape = Vector2.One;
@@ -111,7 +112,16 @@ public partial class PokemonNPC
     public void LeaveVictorious(int loser)
     {
         if (Data is { IsShiny: false, HP: > 0 })
-            (_leavesIn, _leavesFrom) = (Main.dedServ ? LastTurnTicks : 1, (byte)loser);
+            (_leavesIn, _leavesFrom, _leavesScared) = (Main.dedServ ? LastTurnTicks : 1, (byte)loser, false);
+    }
+
+    /// <summary>
+    ///     It left its battle, on its own or scared off. Runs on the server or in singleplayer.
+    /// </summary>
+    public void LeaveBattle(int foe, bool scared)
+    {
+        if (Data is { HP: > 0 })
+            (_leavesIn, _leavesFrom, _leavesScared) = (Main.dedServ ? LastTurnTicks : 1, (byte)foe, scared);
     }
 
     private void React(Reaction reaction, int thrower)
@@ -131,7 +141,7 @@ public partial class PokemonNPC
     public override void PostAI()
     {
         if (_leavesIn > 0 && BattleClient?.Foe == null && !BattleGround.Holds(NPC) && --_leavesIn == 0 && !PlasmaState && Main.netMode != NetmodeID.MultiplayerClient)
-            React(Reaction.Leaves, _leavesFrom);
+            React(_leavesScared ? Reaction.Flees : Reaction.Leaves, _leavesFrom);
         if (_reaction == Reaction.None)
             return;
         if (PlasmaState || Data is not { HP: > 0 } || BattleClient?.Foe != null)

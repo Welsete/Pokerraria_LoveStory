@@ -135,6 +135,7 @@ public static class BattleAI
         public int ErrorRetries;
         public readonly Dictionary<MoveID, int> UsesSinceSwitchIn = [];
         public readonly HashSet<(int, MoveID)> UsedThisBattle = [];
+        public readonly Dictionary<MoveID, int> LastTurnOf = [];
     }
 
     private static readonly ConditionalWeakTable<BattleInstance, SideState[]> States = new();
@@ -151,6 +152,7 @@ public static class BattleAI
             return;
         state.UsesSinceSwitchIn[id] = state.UsesSinceSwitchIn.GetValueOrDefault(id) + 1;
         state.UsedThisBattle.Add((partySlot, id));
+        state.LastTurnOf[id] = state.Turn;
     }
 
     #endregion
@@ -546,6 +548,10 @@ public static class BattleAI
             if (Is(m.ID, "Snore") && me.Status != NonVolatileStatus.Slp)
                 return 0f;
             if ((Is(m.ID, "FakeOut") || Is(m.ID, "FirstImpression")) && state.TurnsSinceSwitchIn > 0)
+                return 0f;
+            // One at a time: it only lands at the end of the second turn after it's used
+            if ((Is(m.ID, "FutureSight") || Is(m.ID, "DoomDesire")) &&
+                state.Turn - state.LastTurnOf.GetValueOrDefault(m.ID, -100) <= 2)
                 return 0f;
             if (Is(m.ID, "FocusPunch"))
                 score *= 0.4f;

@@ -24,7 +24,6 @@ public struct BattlePokemon()
         }
     }
     public readonly BattleSide OppositeSide => Side.Opposite;
-    public bool Participated;
     public PokemonData Data;
     public readonly string DisplayName => Data?.DisplayName ?? Pokerraria.DatabaseV2.GetPokemon(_species).Identifier;
     public readonly string OwnerName
@@ -230,7 +229,8 @@ public struct BattlePokemon()
     public void SetAsActive()
     {
         Side.SetActivePokemon(Slot);
-        Participated = true;
+        if (Data != null)
+            Data.Participated = true;
     }
     public void Faint()
     {
@@ -262,6 +262,12 @@ public struct BattlePokemon()
             BattlePlayback.HoldExp(field, expHolders);
             yields = [];
             local.DefeatedPokemon(Data, true, yields);
+            // Whoever faced this one and left has no part in the next
+            foreach (var mon in expHolders)
+            {
+                if (mon != null)
+                    mon.Participated = mon == Side.Opposite?.ActivePokemon.Data;
+            }
         }
 
         // Only the players in this battle get its messages

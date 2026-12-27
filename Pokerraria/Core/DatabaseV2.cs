@@ -123,6 +123,8 @@ public class DatabaseV2
     {
         var pokemon = GetPokemon(id);
         if (pokemon?.Evolution == null) return 0;
+        // Mr. Mime's evolution isn't in the mod: becoming one the mod knows nothing about would ruin it
+        if (!Pokemon.ContainsKey(pokemon.Evolution.ID)) return 0;
         return pokemon.Evolution.AtLevel <= level && id != pokemon.Evolution.ID ? pokemon.Evolution.ID : (ushort)0;
     }
 

@@ -7,6 +7,7 @@ using Showdown.NET.Protocol;
 using Showdown.NET.Simulator;
 using Pokerraria.Content.GUI.TurnBased;
 using Pokerraria.Core.Battling;
+using Terraria.Localization;
 using Terraria.ModLoader.UI;
 
 namespace Pokerraria.Core.Systems;
@@ -82,7 +83,7 @@ public sealed class TurnBasedBattleSystem : ModSystem
     /// </summary>
     private static void WarmUpBattleEngine()
     {
-        Interface.loadMods.SubProgressText = "Warming Up Battle Engine";
+        Interface.loadMods.SubProgressText = Language.GetTextValue("Mods.Pokerraria.Misc.WarmingUpBattles");
         using BattleStream stream = new();
         stream.Write(ProtocolCodec.EncodeStartCommand(FormatID.Gen9CustomGame));
     }

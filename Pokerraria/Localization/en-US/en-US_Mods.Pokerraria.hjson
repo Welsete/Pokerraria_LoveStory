@@ -25,7 +25,13 @@ Battle: {
 	TieForced: "{0} and {1}'s battle was forcibly ended!"
 	Fainted: "{0} fainted!"
 	CanStillCatch: "Throw a Poké Ball at {0}!"
+	PayDay: "You picked up the coins Pay Day scattered: {0}!"
 	WildFled: "{0} fled!"
+	WildLeft: {
+		Teleport: "{0} teleported away!"
+		Roar: "{0} got scared and ran away!"
+		Whirlwind: "{0} was blown away!"
+	}
 	WildAttacks: "{0} is charging at you!"
 	MoveInfo: {
 		Physical: Physical
@@ -57,8 +63,12 @@ Battle: {
 	BallShaking: The Poké Ball is shaking...
 	MissPopup: Miss!
 	MoveDisabled: Disabled
-	MoveDisabledTurns: "{0} turn(s) left"
-	MoveDisabledClick: "{0} is disabled and can't be used for {1} more turn(s)."
+	MoveDisabledTurns: "{0} {^0:turn;turns} left"
+	MoveDisabledClick: "{0} is disabled and can't be used for {1} more {^1:turn;turns}."
+	MoveNoPP: No PP left
+	MoveNoPPClick: "{0} has no PP left!"
+	MoveBlocked: Can't use it now
+	MoveBlockedClick: "{0} can't be used right now."
 	KnockedOutHint: "Throw a Poké Ball quickly to try to catch {0}!"
 	CantBattleFainted: "{0} has fainted and can't battle!"
 	GainedExp: "{0} gained {1} Exp. Points!"
@@ -78,6 +88,7 @@ Battle: {
 		SuperEffective: It's super effective!
 		Resisted: It's not very effective...
 		Immune: "It doesn't affect {0}..."
+		ImmuneBy: "It doesn't affect {0} because of {1}!"
 		Crit: A critical hit!
 		Field: {
 			GrassyTerrain: "Grass grew to cover the battlefield!"
@@ -86,6 +97,18 @@ Battle: {
 			MistyTerrain: "Mist swirled around the battlefield!"
 			TrickRoom: "The dimensions were twisted!"
 			Gravity: "Gravity intensified!"
+			WonderRoom: "Everyone's Defense and Sp. Def were swapped!"
+			MagicRoom: "Everyone's held items stopped working!"
+		}
+		FieldEnd: {
+			GrassyTerrain: "The grass on the battlefield is gone."
+			ElectricTerrain: "The electric current on the battlefield is gone."
+			PsychicTerrain: "The battlefield went back to normal."
+			MistyTerrain: "The mist on the battlefield is gone."
+			TrickRoom: "The dimensions went back to normal."
+			Gravity: "Gravity went back to normal."
+			WonderRoom: "Everyone's Defense and Sp. Def went back to normal."
+			MagicRoom: "Everyone's held items work again."
 		}
 		Weather: {
 			RainDance: "It started to rain!"
@@ -110,13 +133,17 @@ Battle: {
 			Spikes: "Spikes were scattered around {0}'s team!"
 			StealthRock: "Pointed stones float in the air around {0}'s team!"
 			ToxicSpikes: "Poison spikes were scattered around {0}'s team!"
+			AuroraVeil: "Aurora Veil made {0}'s team stronger against physical and special moves!"
+			StickyWeb: "A sticky web was laid around {0}'s team!"
 		}
+		SideEnded: "{0}'s team's {1} wore off!"
+		HazardGone: "Nothing is left of the {1} around {0}'s team!"
 		Volatile: {
 			confusion: "{0} became confused!"
 			FocusEnergy: "{0} is focused! Critical hits are more likely now."
 			LeechSeed: "{0} was seeded!"
 			Substitute: "{0} put in a substitute!"
-			Disable: "{0} can't use its last move anymore!"
+			Disable: "{0} can't use {1} anymore!"
 			Encore: "{0} has to repeat its last move!"
 			Taunt: "{0} fell for the taunt!"
 			Yawn: "{0} grew drowsy!"
@@ -126,6 +153,14 @@ Battle: {
 			Attract: "{0} fell in love!"
 			Nightmare: "{0} began having a nightmare!"
 			Charge: "{0} is gathering energy!"
+			Uproar: "{0} is making an uproar! Nobody can sleep."
+			Stockpile: "{0} stockpiled power! ({1} of 3)"
+			Mimic: "{0} copied {1}!"
+			Imprison: "{0} sealed the moves they both know!"
+			FutureSight: "{0} foresaw an attack!"
+			FlashFire: "The flames made {0}'s Fire moves stronger!"
+			MagnetRise: "{0} is floating on magnetism!"
+			SmackDown: "{0} was knocked to the ground!"
 		}
 		VolatileEnd: {
 			confusion: "{0} is no longer confused!"
@@ -134,7 +169,19 @@ Battle: {
 			Encore: "{0} can choose its move again!"
 			Taunt: "{0} shook off the taunt!"
 			LeechSeed: "{0} got rid of the seeds!"
+			Uproar: "{0} calmed down."
+			Stockpile: "{0}'s stockpiled power wore off!"
+			MagnetRise: "{0} stopped floating!"
+			FutureSight: "{0} took the attack that was foreseen!"
+			Attract: "{0} is no longer in love!"
+			NeutralizingGas: "{0}'s gas cleared! Abilities work again."
 		}
+		TypeChanged: "{0} is now {1} type!"
+		TypesChanged: "{0} is now {1} and {2} type!"
+		TrappedIn: "{0} got trapped in {1}!"
+		Freed: "{0} broke free of {1}!"
+		Perish: "{0} will faint in {1} {^1:turn;turns}!"
+		PerishOver: "{0}'s time is up!"
 		From: {
 			Recoil: "{0} is damaged by recoil!"
 			Poison: "{0} is hurt by poison!"
@@ -145,9 +192,77 @@ Battle: {
 			LeechSeed: "{0}'s health is sapped by Leech Seed!"
 			LifeOrb: "{0} lost some of its HP!"
 			HeldItem: "{0} restored a little HP using its {1}!"
+			Trap: "{1} is hurting {0}!"
+			Ability: "{1} hurt {0}!"
+			Curse: "The curse hurt {0}!"
+			Nightmare: "The nightmare hurt {0}!"
+			StealthRock: "Pointed stones hit {0}!"
+			Spikes: "{0} was hurt by the spikes!"
+			Crash: "{0} missed and crashed to the ground!"
+			Other: "{0} got hurt!"
+		}
+		Heal: {
+			Ability: "{1} restored {0}'s HP!"
+			GrassyTerrain: "The grass on the battlefield restored {0}'s HP!"
+			AquaRing: "The veil of water restored {0}'s HP!"
+			Ingrain: "{0} restored HP through its roots!"
+			Wish: "The wish came true for {0}!"
+			HealingWish: "The last wish came true for {0}!"
+		}
+		Ability: "{0}'s Ability {1} kicked in!"
+		NewAbility: "{0}'s Ability is now {1}!"
+		NoAbility: "{0}'s Ability stopped working!"
+		Abilities: {
+			Pressure: "{0} has Pressure: each move against it uses 1 more PP!"
+			Unnerve: "{0} has Unnerve: its foe is too nervous to eat Berries!"
+			MoldBreaker: "{0} has Mold Breaker: no Ability can hold back its moves!"
+			CloudNine: "{0} has Cloud Nine: the weather has no effect while it's here!"
+			NeutralizingGas: "{0} has Neutralizing Gas: Abilities stop working!"
+			Anticipation: "{0} shuddered! Its foe has a dangerous move."
+			Forewarn: "{0} has Forewarn: its foe knows {1}!"
+			Frisk: "{0} has Frisk: its foe is holding {1}!"
+		}
+		Activate: {
+			Protect: "{0} protected itself!"
+			Feint: "{0}'s protection was broken!"
+			Safeguard: "Safeguard protected {0}!"
+			Mist: "The mist protected {0}!"
+			ElectricTerrain: "The electric current keeps {0} awake!"
+			MistyTerrain: "The mist on the battlefield protected {0}!"
+			Substitute: "The substitute took the hit for {0}!"
+			trapped: "{0} can no longer escape!"
+			Ingrain: "{0}'s roots hold it in place!"
+			Pursuit: "{0} was caught trying to leave!"
+			LockOn: "{0} took aim at {1}! Its next move won't miss."
+			MindReader: "{0} read {1}'s mind! Its next move won't miss."
+			Spite: "{0}'s {1} lost {2} PP!"
+			Trick: "{0} swapped items with {1}!"
+			Aromatherapy: "{0} cured its team's status conditions!"
+			HealBell: "{0} cured its team's status conditions!"
+			PerishSong: "All who heard the song will faint in 3 turns!"
+			DestinyBond: "{0} took its foe down with it!"
+			PainSplit: "They shared their pain!"
+			Struggle: "{0} has no PP left in any move!"
+		}
+		Readies: {
+			FocusPunch: "{0} is focusing on its punch!"
+			Instruct: "{0} will use its last move again!"
+			DestinyBond: "If {0} falls now, its foe goes down with it!"
+		}
+		Prepare: {
+			Dig: "{0} burrowed under the ground!"
+			Dive: "{0} dived out of sight!"
+			Fly: "{0} flew up high!"
+			Bounce: "{0} jumped up high!"
+			SolarBeam: "{0} is taking in sunlight!"
+			SolarBlade: "{0} is taking in sunlight!"
+			SkyAttack: "A harsh light surrounds {0}!"
+			PhantomForce: "{0} vanished!"
+			ShadowForce: "{0} vanished!"
+			Any: "{0} is getting ready!"
 		}
 		CouldntFlee: "Couldn't get away!"
-		HitCount: "Hit {0} time(s)!"
+		HitCount: "Hit {0} {^0:time;times}!"
 		Endured: "{0} endured the hit!"
 		EnduredSash: "{0} hung on using its Focus Sash!"
 		MovedFirst: "{0} can act faster than normal, thanks to its {1}!"
@@ -155,11 +270,41 @@ Battle: {
 		GotItem: "{0} obtained {1}!"
 		Missed: "{0}'s attack missed!"
 		Failed: But it failed!
+		Fail: {
+			slp: "{0} is already asleep!"
+			par: "{0} is already paralyzed!"
+			psn: "{0} is already poisoned!"
+			tox: "{0} is already poisoned!"
+			brn: "{0} is already burned!"
+			frz: "{0} is already frozen!"
+			heal: "{0}'s HP is already full!"
+			Uproar: "The uproar keeps {0} awake!"
+			Awake: "{1} keeps {0} awake!"
+			StatsKept: "{0}'s stats can't be lowered because of {1}!"
+			StatKept: "{0}'s {2} can't be lowered because of {1}!"
+		}
+		Nothing: "But nothing happened!"
+		OneHitKO: "It's a one-hit KO!"
 		StatRose: "{0}'s {1} rose!"
 		StatRoseSharply: "{0}'s {1} rose sharply!"
 		StatFell: "{0}'s {1} fell!"
 		StatFellHarshly: "{0}'s {1} harshly fell!"
-		Cured: "{0} was cured of its status condition!"
+		StatAtTop: "{0}'s {1} won't go any higher!"
+		StatAtBottom: "{0}'s {1} won't go any lower!"
+		StatMaxed: "{0}'s {1} was raised all the way!"
+		StatsCopied: "{0} copied {1}'s stat changes!"
+		StatsSwapped: "{0} swapped stat changes with {1}!"
+		StatsInverted: "{0}'s stat changes were turned around!"
+		StatsCleared: "{0}'s stat changes are gone!"
+		AllStatsCleared: "All stat changes are gone!"
+		CuredOf: {
+			Slp: "{0} woke up!"
+			Frz: "{0} thawed out!"
+			Par: "{0} is no longer paralyzed!"
+			Psn: "{0} was cured of its poison!"
+			Tox: "{0} was cured of its poison!"
+			Brn: "{0}'s burn was healed!"
+		}
 		Transformed: "{0} transformed into {1}!"
 		Stats: {
 			Atk: Attack
@@ -189,6 +334,14 @@ Battle: {
 			loaf: "{0} is loafing around!"
 			nap: "{0} took a nap instead!"
 			disobeymove: "{0} ignored orders and used another move!"
+			Disable: "{0} can't use {1} right now!"
+			Taunt: "{0} fell for the taunt and can't use {1}!"
+			Attract: "{0} is in love and can't attack!"
+			FocusPunch: "{0} lost its focus and couldn't punch!"
+			Damp: "{0} can't use {1} because of Damp!"
+			Gravity: "{0} can't use {1}, the gravity is too strong!"
+			Imprison: "{0} can't use {1}, the move is sealed!"
+			nopp: "{0} has no PP left for {1}!"
 		}
 	}
 }
@@ -2093,6 +2246,8 @@ Items: {
 	ExpShare: {
 		DisplayName: Exp. Share
 		Tooltip: Turning on this special device will allow all the Pokémon on your team to receive Exp. Points from battles
+		On: "On. Right click to turn it off."
+		Off: "Off. Right click to turn it on."
 	}
 
 	ExpCharm: {
@@ -2240,6 +2395,7 @@ MegaStoneNames: {
 	Gyarados: Gyaradosite
 	Aerodactyl: Aerodactylite
 	Dragonite: Dragoninite
+	Lucario: Lucarionite
 	MewtwoX: Mewtwonite X
 	MewtwoY: Mewtwonite Y
 }
@@ -2568,6 +2724,11 @@ Misc: {
 	PotionUse: "{0}'s HP was restored by {1} {^1:point;points}!"
 	ReviveUse: "{0} was revived with half its HP restored!"
 	MaxReviveUse: "{0} was revived with full HP restored!"
+	NoAttackingMove: No attacking move!
+	ExpFromMonster: "+{0} EXP"
+	LevelUp: "Grew to Lv. {0}!"
+	WarmingUpBattles: Getting battles ready
+	ModConfig: Mod Config
 	Trainer: Trainer
 	MOTD:
 		'''
@@ -2582,6 +2743,7 @@ Projectiles: {
 	PokemonPetGenericAttackProjectile.DisplayName: Pokémon Companion Generic Attack Projectile
 	OnixRockSpikes.DisplayName: Onix Rock Spikes
 	EvolutionAnimation.DisplayName: Evolution
+	MountainBoulder.DisplayName: Mountain Boulder
 }
 
 // Pokémon League: Gym Leaders, Elite Four, Champion, badges and challenge items (league)

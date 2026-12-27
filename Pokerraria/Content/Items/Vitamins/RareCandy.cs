@@ -69,7 +69,8 @@ public class RareCandy : Vitamin, IPokemonDirectUse
             Language.GetTextValue("Mods.Pokerraria.Misc.RareCandyUse", data.DisplayName, data.Level));
 
         // Visual feedback effects
-        CombatText.NewText(player.getRect(), Color.White, $"Lv. {oldLevel} > {data.Level}");
+        CombatText.NewText(player.getRect(), Color.White,
+            $"{Language.GetTextValue("Mods.Pokerraria.Battle.LevelLabel")} {oldLevel} > {data.Level}");
         SoundEngine.PlaySound(in SoundID.Item20);
         for (var j = 0; j < 40; j++)
         {

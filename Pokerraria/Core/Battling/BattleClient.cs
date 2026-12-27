@@ -1,5 +1,6 @@
 ﻿using EasyPacketsLib;
 using Pokerraria.Core.Battling.BattlePackets;
+using Pokerraria.ID;
 
 namespace Pokerraria.Core.Battling;
 
@@ -53,6 +54,12 @@ public sealed class BattleClient(IBattleProvider provider)
     ///     Null when unknown (multiplayer clients).
     /// </summary>
     public int[] SwitchOrder;
+
+    /// <summary>
+    ///     The moves its active Pokémon can pick from this turn, as the battle has them: a transformed one has those it copied.
+    ///     Empty while it isn't known.
+    /// </summary>
+    public OfferedMove[] Offered = [];
 
     //public string Name => Provider.BattleName;
     //public Entity Entity => Provider.SyncedEntity;
@@ -149,7 +156,7 @@ public sealed class BattleClient(IBattleProvider provider)
     public void BattleStopped()
     {
         // Sleep, freeze and stat stages only last during battle, so nobody stays asleep in the world afterwards. So does losing
-        // an item to someone
+        // an item to someone, and having taken part in it
         var team = Provider is TerramonPlayer or Content.NPCs.PokemonNPC ? Provider.GetBattleTeam() : null;
         foreach (var mon in team ?? [])
         {
@@ -158,6 +165,7 @@ public sealed class BattleClient(IBattleProvider provider)
             if (mon == null)
                 continue;
             mon.StatStages = default;
+            mon.Participated = false;
             mon.GiveItemBack();
         }
 
@@ -170,6 +178,7 @@ public sealed class BattleClient(IBattleProvider provider)
         CurrentRequest = ShowdownRequest.None;
         LastRequest = ShowdownRequest.None;
         SwitchOrder = null;
+        Offered = [];
     }
 }
 
@@ -183,3 +192,9 @@ public enum ClientBattleState : byte
     SetTeam,
     Ongoing,
 }
+
+/// <summary>
+///     A move to pick from in a battle.
+/// </summary>
+/// <param name="Blocked">Whether it can't be used this turn: no PP left, Disable, Taunt, Encore...</param>
+public readonly record struct OfferedMove(MoveID ID, byte PP, byte MaxPP, bool Blocked);

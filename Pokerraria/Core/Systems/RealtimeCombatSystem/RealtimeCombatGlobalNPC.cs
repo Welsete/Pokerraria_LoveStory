@@ -1,5 +1,6 @@
 using Pokerraria.Helpers;
 using Terraria.Audio;
+using Terraria.Localization;
 
 namespace Pokerraria.Core.Systems.RealtimeCombatSystem;
 
@@ -26,7 +27,8 @@ public class RealtimeCombatGlobalNPC : GlobalNPC
         activeData.GainExperience(expAmount, out var levelsGained, out _);
 
         // Show combat text above the Pokémon
-        CombatText.NewText(activePet.Projectile.getRect(), expGainColor, $"+{expAmount} EXP. Point{(expAmount > 1 ? "s" : "")}");
+        CombatText.NewText(activePet.Projectile.getRect(), expGainColor,
+            Language.GetTextValue("Mods.Pokerraria.Misc.ExpFromMonster", expAmount));
 
         // Particle effect
         for (var j = 0; j < 16; j++)
@@ -42,7 +44,8 @@ public class RealtimeCombatGlobalNPC : GlobalNPC
         if (levelsGained > 0)
         {
             SoundEngine.PlaySound(in SoundID.Item20);
-            CombatText.NewText(activePet.Projectile.getRect(), Color.White, "Level Up!", true);
+            CombatText.NewText(activePet.Projectile.getRect(), Color.White,
+                Language.GetTextValue("Mods.Pokerraria.Misc.LevelUp", activeData.Level), true);
         }
     }
     

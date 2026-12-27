@@ -38,7 +38,13 @@ public class PokemonData
     public PokemonMoves Moves;
     public NatureID Nature;
     public string Nickname;
+
+    /// <summary>
+    ///     Whether it has been on the field against the foe of its battle, for its part of the EXP (see
+    ///     <see cref="TerramonPlayer.DefeatedPokemon" />).
+    /// </summary>
     public bool Participated;
+
     public StatStages StatStages;
     public NonVolatileStatus Status;
     public string Variant;
@@ -327,7 +333,7 @@ public class PokemonData
         var f = Happiness >= 220 ? smallBonus : 1f;
         var L = defeated.Level;
         var Lp = Level;
-        var p = myOwner.HasExpCharm ? 1.5f : 1f;
+        var p = myOwner.ExpCharmActive ? 1.5f : 1f;
         var s = shareMultiplier;
         var t = string.IsNullOrEmpty(_ot) || _ot == myOwner.Player.name ? 1f : 1.5f;
         var v = (Schema.Evolution is not null && Level >= Schema.Evolution.AtLevel) ? smallBonus : 1f;
@@ -589,6 +595,17 @@ public class PokemonData
         return useSecond ? schema.Abilities.Ability2 : schema.Abilities.Ability1;
     }
 
+    // Attacks that need something else first (a foe asleep, a Berry eaten, a blow taken...) don't count as one by themselves
+    private static readonly HashSet<MoveID> UnreliableAttacks =
+    [
+        MoveID.Belch, MoveID.DreamEater, MoveID.Snore, MoveID.LastResort, MoveID.SpitUp, MoveID.Counter, MoveID.MirrorCoat,
+        MoveID.Bide, MoveID.FocusPunch
+    ];
+
+    private static bool IsAttack(DatabaseV2.LevelEntrySchema moveEntry)
+        => !UnreliableAttacks.Contains((MoveID)moveEntry.ID) &&
+           Pokerraria.DatabaseV2.GetMove((MoveID)moveEntry.ID) is { Category: not MoveCategory.Status };
+
     private PokemonMoves GetInitialMoves(int maxMoves = 4)
     {
         if (Schema == null)
@@ -626,6 +643,18 @@ public class PokemonData
 
         // Add higher-level moves last
         learnset.AddRange(movesAboveLevelOne);
+
+        // Some reach levels where none of the last moves they learned hurts anyone (Weepinbell, Mr. Mime...): the last
+        // attack they learned takes the place of the oldest move
+        if (!learnset.Any(IsAttack) && Schema.LevelUpLearnset
+                .Where(moveEntry => moveEntry.AtLevel >= 1 && moveEntry.AtLevel <= Level && IsAttack(moveEntry))
+                .OrderByDescending(moveEntry => moveEntry.AtLevel)
+                .FirstOrDefault() is { } attack)
+        {
+            if (learnset.Count >= maxMoves)
+                learnset.RemoveAt(learnset.IndexOf(learnset.MinBy(moveEntry => moveEntry.AtLevel)));
+            learnset.Add(attack);
+        }
 
         // Finally we sort moves in ascending order of level
         return new PokemonMoves(learnset.OrderBy(moveEntry => moveEntry.AtLevel).Select(e => (MoveID)e.ID).ToArray());

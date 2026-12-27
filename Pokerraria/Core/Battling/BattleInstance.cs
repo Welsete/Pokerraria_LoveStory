@@ -4,6 +4,7 @@ using Showdown.NET.Simulator;
 using System.Runtime.InteropServices;
 using System.Text;
 using EasyPacketsLib;
+using Pokerraria.Content.NPCs;
 using Pokerraria.Core.Battling.BattlePackets;
 using Pokerraria.Core.Battling.BattlePackets.Messages;
 using Pokerraria.Core.Systems;
@@ -320,6 +321,29 @@ public sealed class BattleInstance
     // Set once the battle was ended on purpose (win, tie, forfeit), so the stream closing isn't treated as a crash
     private volatile bool _stopped;
 
+    /// <summary>
+    ///     Whether a move keeps the wild Pokémon of this battle from leaving it. Showdown doesn't tell, as there's nobody it
+    ///     could be switched with anyway.
+    /// </summary>
+    internal bool WildTrapped { get; private set; }
+
+    private void TrackWildTrap(ProtocolElement element)
+    {
+        bool IsWild(string mon) => this[new SimpleMon(mon).Side]?.Provider is PokemonNPC;
+
+        switch (element)
+        {
+            case ActivateElement caught when BattleLog.Traps(caught) && IsWild(caught.Pokemon):
+                WildTrapped = true;
+                break;
+            case EndVolatileElement freed when freed.Tags?.Contains("[partiallytrapped]") == true && IsWild(freed.Pokemon):
+            // Whoever held it left
+            case SwitchElement or DragElement:
+                WildTrapped = false;
+                break;
+        }
+    }
+
     public void Stop()
     {
         _stopped = true;
@@ -352,6 +376,8 @@ public sealed class BattleInstance
             // Or come up with a better solution than EasyPacketsLib but I digress
 
             var inMainFrame = false;
+
+            MoveElement lastMove = null;
 
             // Kept per-round
             BinaryWriter pWriter = new(new MemoryStream());
@@ -404,6 +430,18 @@ public sealed class BattleInstance
                         if (parts.Length == 4 && int.TryParse(parts[3], out var amount))
                             LogStageSafely(pWriter, parts[0], parts[1], parts[2], amount);
                         continue;
+                    }
+
+                    TrackWildTrap(element is ISplitElement { Secret: { } hidden } ? hidden : element);
+                    // A wild Pokémon may leave right there, whatever was still to come in that turn
+                    if (element is MoveElement used)
+                        lastMove = used;
+                    else if (inMainFrame && element is FailElement failed && lastMove is { } tried && tried.Pokemon == failed.Pokemon &&
+                             Fleeing.WildLeavesBy(this, tried) is { } leaves)
+                    {
+                        Observe(ref pWriter, ref sWriter);
+                        leaves.Send();
+                        return;
                     }
 
                     // No side update follows the end of a battle, so apply the final hits (and faints) before it ends
@@ -480,6 +518,9 @@ public sealed class BattleInstance
             // Heart Swap doesn't say which stats it swaps, because it's all of them
             else if (parts.Length >= 4 && parts[1] is "-swapboost" && (parts.Length == 4 || parts[4].StartsWith('[')))
                 lines[i] = string.Join('|', [..parts[..4], "atk, def, spa, spd, spe", ..parts[4..]]);
+            // The weather is read without whoever brought it, so its ability goes in a line of its own
+            else if (parts.Length >= 5 && parts[1] is "-weather" && parts[3].StartsWith("[from] ability: ") && parts[4].StartsWith("[of] "))
+                lines[i] = $"|-ability|{parts[4]["[of] ".Length..].Trim()}|{parts[3]["[from] ability: ".Length..].Trim()}\n{lines[i]}";
             // Most of the time a move that fails doesn't say what failed, and it isn't read without it
             else if (parts.Length == 3 && parts[1] is "-fail")
                 lines[i] += "|move";

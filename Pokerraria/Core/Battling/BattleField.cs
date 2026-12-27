@@ -24,6 +24,14 @@ public sealed class BattleField
     }
 
     /// <summary>
+    ///     What the local player's Pay Day has left on the ground in this battle, in copper.
+    /// </summary>
+    public int Coins { get; private set; }
+
+    // What the Pay Day being used is worth, if it hits
+    private int _payDay;
+
+    /// <summary>
     ///     The side (1 or 2) of the local player in this battle, or 0 if they're only watching it.
     /// </summary>
     public int LocalSideIndex
@@ -71,6 +79,8 @@ public sealed class BattleField
                 // The HP bar goes down (and the Hurt animation plays) when the hit is shown, not right now
                 if (show)
                     BattlePlayback.QueueHP(this, hurt.Side, hurt.Data, hp.HP, hp.MaxHP);
+                if (show && _payDay != 0 && hurt.Side?.Provider != TerramonPlayer.LocalPlayer)
+                    (Coins, _payDay) = (Coins + _payDay, 0);
                 hurt.HPData = hp;
                 if (refine)
                     BattlePlayback.RefineHP(this, hurt.Data, hp.HP, hp.MaxHP);
@@ -84,8 +94,11 @@ public sealed class BattleField
                     BattlePlayback.QueueMove(this, user.Side, moveId, a.Flags[0], a.Flags[1]);
                 // The owner's game takes the PP right away. Showdown's next request sets the exact amount, but no
                 // request comes after the move that ends the battle
-                if (!Main.dedServ && user.Side?.Provider is TerramonPlayer { Player.whoAmI: var who } && who == Main.myPlayer)
+                var mine = !Main.dedServ && user.Side?.Provider is TerramonPlayer { Player.whoAmI: var who } && who == Main.myPlayer;
+                if (mine)
                     user.Data?.UseMovePP((MoveID)moveId);
+                // As much as in the main games, at the rate the Poké Mart goes by (see BasePkballItem)
+                _payDay = mine && (MoveID)moveId == MoveID.PayDay ? user.Level * 5 * 6 : 0;
                 break;
             case BattleActionID.SwitchPokemon:
                 var switchedID = r.ReadPokemonID();

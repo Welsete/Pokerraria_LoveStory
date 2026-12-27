@@ -46,6 +46,23 @@ public sealed class BattleManager
                 // Reset client fields
                 BattleInstance.Destroy(inst);
                 break;
+            case WildLeftStatement w:
+                // Remove from active battle list
+                inst = _activeBattles[w.Wild.ID];
+                _activeBattles.Remove(inst.ClientA.ID);
+                _activeBattles.Remove(inst.ClientB.ID);
+                var from = w.Wild.Foe as TerramonPlayer;
+
+                // Reset client fields
+                BattleInstance.Destroy(inst);
+
+                // It goes on its way in the world too, once that has been seen
+                if (w.Wild is not PokemonNPC gone || from == null)
+                    break;
+                void Leave() => gone.LeaveBattle(from.Player.whoAmI, w.Move != MoveID.Teleport);
+                if (!BattlePlayback.Defer(inst.Omniscient, Leave))
+                    Leave();
+                break;
             case WinStatement w:
                 // Remove from active battle list
                 inst = _activeBattles[w.Winner.ID];
@@ -840,6 +857,9 @@ public sealed class BattleManager
         if (ppSlot >= 0 && client.Side is { } battleSide && ppSlot < battleSide.Team.Length)
             ApplyPP(battleSide.Team[ppSlot].Data, pp);
 
+        if (!locked && ReadOffered(root) is { } offered)
+            client.Offered = offered;
+
         // Kept on the server too, so server-side code (e.g. skipping a turn) knows what's being asked
         client.CurrentRequest = sr;
         if (sr != ShowdownRequest.Wait)
@@ -850,7 +870,7 @@ public sealed class BattleManager
 
         if (Main.dedServ && client.Provider.SyncedEntity is Player plr)
         {
-            var sendReq = new ShowdownRequestRpc(sr, client.SwitchOrder, ppSlot, pp);
+            var sendReq = new ShowdownRequestRpc(sr, client.SwitchOrder, client.Offered, ppSlot, pp);
             Mod.SendPacket(sendReq, toClient: plr.whoAmI);
         }
         else
@@ -863,7 +883,7 @@ public sealed class BattleManager
     
     /// <summary>
     ///     Whether the active Pokémon can only go on with the move it's locked into: Showdown then offers a single move
-    ///     without PP numbers.
+    ///     without PP numbers. Struggling comes like that too, but whoever has nothing else left can still be switched or helped.
     /// </summary>
     private static bool IsLockedIntoMove(JsonElement root)
     {
@@ -872,7 +892,30 @@ public sealed class BattleManager
             moves.ValueKind != JsonValueKind.Array || moves.GetArrayLength() != 1)
             return false;
         var move = moves[0];
-        return !move.TryGetProperty("pp", out _) && !move.TryGetProperty("maxpp", out _);
+        return !move.TryGetProperty("pp", out _) && !move.TryGetProperty("maxpp", out _) &&
+               !(move.TryGetProperty("id", out var id) && id.ValueEquals("struggle"));
+    }
+
+    /// <summary>
+    ///     The moves a request lets the active Pokémon pick from, or null if it doesn't ask for one. The Struggle that comes
+    ///     last with everyone (see <see cref="PokemonMoves.PackedString" />) isn't one of them.
+    /// </summary>
+    private static OfferedMove[] ReadOffered(JsonElement root)
+    {
+        if (!root.TryGetProperty("active", out var active) || active.ValueKind != JsonValueKind.Array ||
+            active.GetArrayLength() == 0 || !active[0].TryGetProperty("moves", out var moves) ||
+            moves.ValueKind != JsonValueKind.Array)
+            return null;
+
+        static byte Number(JsonElement move, string name)
+            => move.TryGetProperty(name, out var value) && value.TryGetInt32(out var number) ? (byte)Math.Clamp(number, 0, byte.MaxValue) : (byte)0;
+
+        return moves.EnumerateArray()
+            .Select(move => new OfferedMove(MoveOf(move.TryGetProperty("id", out var id) ? id.GetString() : null),
+                Number(move, "pp"), Number(move, "maxpp"),
+                move.TryGetProperty("disabled", out var off) && off.ValueKind is not (JsonValueKind.False or JsonValueKind.Null)))
+            .Where(move => move.ID != MoveID.Struggle)
+            .ToArray();
     }
 
     /// <summary>
@@ -949,7 +992,8 @@ public sealed class BattleManager
     /// <summary>
     ///     The id Showdown uses for a move ("ThunderPunch" -> "thunderpunch").
     /// </summary>
-    public static string ShowdownID(MoveID move) => move.ToString().ToLowerInvariant();
+    // The name of this one was changed in the later games (see MoveOf)
+    public static string ShowdownID(MoveID move) => move == MoveID.ViceGrip ? "visegrip" : move.ToString().ToLowerInvariant();
 
     /// <summary>
     ///     Lets an NPC answer a request with <see cref="BattleAI"/>, falling back to the default choice if anything goes wrong.
