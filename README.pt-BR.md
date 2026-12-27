@@ -75,7 +75,7 @@ Existe uma história esperando por você no caminho até a Liga, contada pelo qu
 - **Um palco para cada luta:** o dia vira uma noite de aurora, a câmera chega mais perto, e uma quadra larga feita do chão do bioma se abre debaixo dos seus Pokémon. Treinadores e Líderes têm **música original**, que acompanha a luta.
 - **Golpes que dão gosto de ver:** mais de 370 têm animação desenhada só para eles, uns 100 sacodem o lugar inteiro com feixes, tornados, raios e explosões, e todos os outros têm um efeito pelo tipo. Chegam mais a cada versão.
 - **Treinadores espertos** que pensam em vantagem de tipo, STAB, golpes de preparo e de cura, e trocam de Pokémon quando vale a pena.
-- **Mochila na batalha:** Poções, Reanimar e Poké Bolas no seu turno.
+- **Mochila na batalha:** Poções, Éteres, Reviver e Poké Bolas no seu turno.
 - **22 itens para segurar** desenhados para o mod: Leftovers, Oran e Sitrus Berry, itens de tipo, Focus Sash, Life Orb, King's Rock, Shell Bell e mais.
 - **Jogue junto:** desafie amigos para batalhas PvP que curam as duas equipes no final, com os Pokémon de todos sincronizados no multiplayer.
 

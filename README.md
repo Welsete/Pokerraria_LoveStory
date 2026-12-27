@@ -75,7 +75,7 @@ There is a story waiting for you along the road to the League, told through what
 - **A stage for every battle:** the day turns into a night of aurora, the camera comes closer, and a wide court made of the ground of the biome opens under your Pokémon. Trainers and Gym Leaders have **original music**, which follows the battle.
 - **Moves worth watching:** more than 370 have their own drawn animation, about 100 shake the whole place with beams, tornadoes, lightning and explosions, and every other move gets an effect by type. More arrive with each version.
 - **Smart trainers** that play type matchups, STAB, setup and healing moves, and switch out when it pays off.
-- **Bag in battle:** Potions, Revives and Poké Balls on your turn.
+- **Bag in battle:** Potions, Ethers, Revives and Poké Balls on your turn.
 - **22 held items** drawn for the mod: Leftovers, Oran and Sitrus Berries, type boosters, Focus Sash, Life Orb, King's Rock, Shell Bell and more.
 - **Play together:** challenge friends to PvP battles that heal both teams afterwards, with everyone's Pokémon synced in multiplayer.
 

@@ -196,7 +196,7 @@ Escolhas do Claude. O Welsete jogou no mesmo dia e, fora os três pontos dos tre
 - As duas olham o Olho de Cthulhu e a vitória naquele mundo, e cada jogador tem as suas (`Content/NPCs/Trainers/GymGates.cs`). Sem Pokémon de pé ninguém é chamado, e também não passa. Enquanto está fechado, o botão Batalhar não aparece. Para testar o Brock direto: F8, Ginásios, "Passar sem lutar".
 - Os quatro Pokémon têm 1,7 vez a vida de um igual (1,8 os do Xisto) e cada golpe tira de 24% a 40% dela, ou de 34% a 48% se for super eficaz. Em lutas simuladas isso dá de 6 a 9 turnos, contra 2 a 5 de antes, perto do que dura a luta do Brock. São um pouco maiores que os selvagens. Os números ficam em `Core/Battling/BattleShell.cs` (`Stoutness.Trained`), e nada disso vale fora da luta deles.
 - No ataque, cada um bate 10% mais forte e como se tivesse até 5 níveis a mais, quando o Pokémon da frente tem. Um golpe tira no máximo metade da vida de quem está na frente (62% se for super eficaz), para ninguém cair em um só. O Kabuto trocou Harden por Scratch: com a vida limitada por golpe, subir a defesa só gastava a vez dele. Um Ivysaur nível 21 sozinho termina com uns 49% da vida na Mica e 44% no Xisto, em 24 lutas dentro do mod; antes eram uns 66% e 73% (simulação), e na partida dele foram 89% e 82%.
-- Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto).
+- Dão um item que serve no ginásio e poções: Areia Macia (Mica) e Pedra Dura (Xisto). Mudou em 27/12, na lista de baixo.
 
 ### O Centro Pokémon de Viridian (2026-12-26)
 
@@ -223,14 +223,33 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - Pay Day dá o que daria nos jogos, na mesma taxa das lojas do mod: 4 pratas e 50 cobres por acerto no nível 15.
 - O Compartilhador de Exp. agora soma: quem lutou ganha tudo, e os outros dividem mais metade. Ligado ou desligado aparece nele e fica salvo.
 
+### Respostas às sugestões da simulação (2026-12-27, 01:15)
+
+- 2026-12-27 · Os outros treinadores são só o escopo: ainda não têm lugar, e só o Brock está praticamente fechado. Não mexer neles agora.
+- 2026-12-27 · Compartilhador de Exp. já no Brock: sim. Mas o ginásio tem que dar menos coisas, porque lá já dá muita.
+- 2026-12-27 · Éter: sim.
+- 2026-12-27 · Os dez tesouros com lugar no mundo: sim, para depois.
+- 2026-12-27 · Os lendários viram eventos completos no futuro, com começo, meio e fim, no espírito do "proteja o Pikachu".
+- 2026-12-27 · Botão no F8 que joga a luta sozinho: não precisa.
+- 2026-12-27 · Evento do Pikachu: como no anime, quem joga se sacrifica para proteger ele, e ele reage contra os Spearow e o Fearow. Pensar a forma e o escopo. O resto fica anotado para montar um roadmap das ideias.
+
+Escolhas do Claude, que valem se o Welsete gostar no teste:
+
+- O que o ginásio dá agora. **Brock:** insígnia e Compartilhador de Exp. (era 5 Great Balls). **Baú dele:** página do diário, uma pedra de evolução, Faixa do Foco, um Doce Raro e uma Prata Antiga (eram 15 coisas). **Porão secreto:** Garra Rápida, 2 Éteres e uma Pepita (eram 8). **Mica:** 2 Éteres (eram Areia Macia e 3 Poções). **Xisto:** Pedra Dura (era também 2 Super Poções). O que saiu dá para fazer ou comprar em outro lugar.
+- Os doces dos dois baús davam uns 23 mil de EXP. Um time de 4 precisa de uns 21.700 para ir do limite do Brock ao da Misty: o baú já resolvia tudo, e o Compartilhador não faria diferença. Ficou só um Doce Raro.
+- Quem venceu o Brock antes disso recebe o Compartilhador dele na revanche. O Surge passa a dar a Pedra do Trovão, como a Misty, a Erika e o Blaine já dão a deles.
+- Éter: 10 PP, sempre no golpe mais gasto, para não precisar de mais uma tela de escolha. Custa 50 de prata no vendedor, desde o começo. Receita: 1 Estrela Caída, 1 Raiz Brilhante e 2 Águas Engarrafadas fazem 2. Nos mundos novos, um em cada cinco baús embaixo da terra tem 1 ou 2. O frasco é desenho nosso (`tools/art/draw_ether.py`).
+- O evento do Pikachu inteiro está em `docs/EVENTOS.md`, com o molde para os próximos. Nada dele está no jogo.
+
 ## Em aberto
 
-- Curva dos líderes, Compartilhador de Exp. mais cedo, Éter, os dez tesouros sem lugar, os cinco lendários e o botão de luta sozinha: sugestões da simulação, no fim da 0.6.2 no `ROADMAP.md`.
+- Evento do Pikachu (`docs/EVENTOS.md`): começa por um erro com um Spearow ou por uma tempestade qualquer? No fim ele vira parceiro sem bola ou fica livre? Em que versão entra?
+- A ordem do roadmap das ideias (fim do `ROADMAP.md`).
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?
 - Capítulo 1: que time a Aurora usa nas batalhas?
 - Capítulo 1: qual é o gancho no fim (depois da Misty)?
 - Capítulo 1: o texto de cada página do diário. Rascunhos do Claude no jogo (Prólogo, "Pedra por pedra", "Rachadura no céu"), reescritos como pista falsa da Aurora; esperando o Welsete aprovar. Ficam em Localization, chave LoveStory.Pages.
 - Em que bioma fica cada Ginásio que ainda não tem prédio próprio?
-- Eventos (Equipe Rocket, invasão dos Spearow, Torre de Lavender): em que versão entram e se fazem parte da história do capítulo 1?
+- Eventos (Equipe Rocket, Torre de Lavender): em que versão entram e se fazem parte da história do capítulo 1?
 - Chefes Pokémon no estilo Terraria (Gengar da Torre de Lavender, Mewtwo final em duas batalhas): ataques, fases e em que versão entram.
 - Multiplayer é prioridade em alguma versão antes da 1.0?

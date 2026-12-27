@@ -5,7 +5,8 @@ Dono: **Welsete**. Ele é iniciante em programação: fale em português do Bras
 **nunca use o caractere travessão longo** em nada que ele vá ler (textos, docs, commits, comentários).
 
 Leia também: [VFX.md](VFX.md) (quais golpes são feitos por código e quais vão para o gerador de imagem), [ROADMAP.md](ROADMAP.md) (o que fazer e em que ordem), [docs/DECISOES.md](docs/DECISOES.md) (decisões
-de design já tomadas, alimentadas pelo grill-me) e [CHANGELOG.md](CHANGELOG.md).
+de design já tomadas, alimentadas pelo grill-me), [docs/EVENTOS.md](docs/EVENTOS.md) (o molde dos eventos do mundo e o
+primeiro deles, ainda só no papel) e [CHANGELOG.md](CHANGELOG.md).
 
 ## Mapa do código (`Pokerraria/`)
 
@@ -44,6 +45,7 @@ Outros projetos: `TmonRuntimes/` (mod dependência com o runtime do Showdown), `
 
 - `tools/music/compose.py`: a música das lutas (precisa de `fluidsynth` e dos dois bancos de instrumentos citados em `band.py`).
 - `tools/gui/draw_dex.py`: os lugares e os desenhos pequenos da Pokédex.
+- `tools/art/draw_ether.py`: o frasco do Éter. `tools/eventos/quadros.py`: os seis momentos do evento do Pikachu (`docs/EVENTOS.md`), pintados antes de existir no jogo; serve de molde para o quadro de outro evento.
 - `tools/gym/`: a arte do Ginásio do Brock. Rode da raiz do repo com `PYTHONPATH=tools/gym`. `plan_depths.py` faz o desenho das cavernas; depois dele, sempre `draw_depths.py` e `check_depths.c`, que confere se dá para chegar ao fim sem equipamento e se ninguém fica preso.
 - `tools/center/`: a arte do Centro Pokémon, rodada da raiz do repo: `draw_stuff.py` (materiais do salão), `draw_city.py` (Viridian e o céu), `draw_front.py` (o prédio por fora e o desenho dos blocos), `draw_counter.py` (balcão e máquina) e `cut_inside.py` (a foto do salão para as paredes).
 - `tools/vfx/draw_charge_moves.py`: turno de carga dos golpes de dois turnos (`Assets/Moves/Charge/<MoveID>.png`, toca no usuário quando o Showdown manda o golpe "parado").

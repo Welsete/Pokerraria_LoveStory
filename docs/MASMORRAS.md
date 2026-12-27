@@ -24,7 +24,7 @@ nos mundos feitos até a 0.6.1 até alguém usar "Reformar o ginásio" (painel F
 | 6. A corrida | O chão cai atrás de quem corre, com alguém passando por baixo. Quem cai acha uma corda no começo. |
 | 7. A boca do salão | A última placa, e a galeria de entrada do salão, que é a boca de um gigante. Quem toma conta é o **Xisto** (Kabuto 13, Omanyte 14): ela fecha quando alguém chega perto e só abre para quem vence ele. |
 | A arena | A luta com o Xisto é na metade de cá. Depois dela, o Brock. |
-| O baú | Atrás do Brock, em dois degraus de pedra. Só abre para quem venceu ele naquele mundo. |
+| O baú | Atrás do Brock, em dois degraus de pedra. Só abre para quem venceu ele naquele mundo. Poucas coisas, cada uma valendo a viagem: página do diário, uma pedra de evolução, Faixa do Foco, um Doce Raro e uma Prata Antiga (`BrockDungeon.FillLoot`). |
 
 Regras que valem para qualquer mudança:
 

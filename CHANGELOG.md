@@ -30,6 +30,9 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - A transformed Pokémon, like Ditto, picks from all the moves it copied. It only had the first of them until now.
 - A wild Abra teleports out of the battle, unless something holds it there. Roar and Whirlwind drive a wild Pokémon off, if it isn't at a higher level than yours. Shiny ones always stay. The coins of Pay Day are yours to pick up when you win.
 - The Exp. Share does what it says: whoever fought gets all of the EXP, and the rest of the team shares half as much on top of it. Until now having it with you cut the EXP of the battle by half. It says whether it's on, and stays the way you left it.
+- Brock gives the Exp. Share now, so the whole team grows from the first badge on. If you beat him before this, he gives it to you in a rematch. Lt. Surge gives a Thunder Stone in its place.
+- Brock's Gym gives fewer things, each of them worth the trip. His chest has the page of the diary, an evolution stone, a Focus Sash, a Rare Candy and an old silver coin to sell. The candies it had before were more EXP than a whole team needs to get to Misty.
+- New item: the Ether gives 10 PP back to the move that a Pokémon has used the most. It works from the hand, over a Pokémon of the team in the inventory, and from the Bag in a battle, where each Pokémon shows the move it would go to. The Poké Mart Clerk sells it, a Fallen Star makes two of them, Mica has some for you, and chests under the ground of new worlds may have it.
 - Eight of the Leaders' best Pokémon came with moves drawn at random each time, so the same battle could be a walk or a wall: Misty's Starmie, Lt. Surge's Raichu, Erika's Vileplume, Blaine's and Blue's Arcanine, Giovanni's Nidoqueen and Nidoking and Lorelei's Cloyster. They have moves of their own now, and so do Sabrina's Mr. Mime and Agatha's Arbok, that had nothing to attack with.
 - The camera stays much further back in battles, and the Pokémon stand further apart, so the big ones have room too. New setting: Battle Camera (Close, Normal, Far).
 - Whoever uses a move that touches the other one runs up to it, hits and jumps back to its place. Fury Attack and others like it stay there until the last blow.
@@ -43,6 +46,7 @@ Versions of **Pokerraria: LoveStory**, by Welsete. Based on [Terramon](https://g
 - Fixed: the foe's move wasn't seen when switching Pokémon and clicking at the same time.
 - Fixed: the rope of the third cave in Brock's Gym had a piece missing. Worlds that were made like that get it back by themselves.
 - Fixed: a wild Pokémon that was already hurt could start a battle with all of its HP.
+- Fixed: a Potion used from the hand in the middle of a battle was wasted, as the battle knew nothing of it. What can be used in one is in the Bag, and the rest waits until it's over.
 - Fixed: a Mr. Mime at level 42 or more turned into a Pokémon that isn't in the mod, and was lost.
 - Fixed: the battle said that a stat rose when it was already as high as it goes, or fell when it couldn't go any lower.
 - Fixed: the HP that Wrap, Curse and others like them take at the end of a turn looked like one more blow of the foe's last move.

@@ -121,30 +121,11 @@ Pronta no `main`, falta publicar.
       primeiro golpe copiado, Compartilhador de Exp. que cortava o EXP pela metade, líderes com golpes sorteados ou sem
       ataque, Mr. Mime que virava um Pokémon que não existe no nível 42, Abra, Roar, Whirlwind e Pay Day fazendo o que o
       texto deles promete, e aviso para tudo que acontece na luta [programador-batalha]
+- [x] Compartilhador de Exp. já no Brock (o Surge passa a dar a Pedra do Trovão), e bem menos coisas nos baús e nos
+      prêmios do ginásio [programador-batalha + construtor-mundo]
+- [x] Éter, que devolve 10 PP ao golpe mais gasto, com a mão ou pela Mochila na luta [programador-batalha]
 - [ ] Teste do Welsete: o Prólogo com som, os Pokémon de cada lugar, a página nova da Pokédex, as lutas, o ginásio inteiro
       e o Centro novo [qa-release]
-
-### Sugestões que saíram da simulação (esperando o Welsete escolher)
-
-De cada 100 lutas, quantas o jogador vence com 4 Pokémon no limite de insígnias, sem poção nem troca: Brock 96, Misty 79,
-Surge 94, Erika 95, Koga 72, Sabrina 76, Blaine 94, Giovanni 90, Lorelei 43, Bruno 88, Agatha 23, Lance 13, Blue 1.
-
-- [ ] **Curva dos líderes:** depois da Misty, metade deles vira passeio. Com o time encostado no limite e golpes escolhidos:
-      Surge 77, Erika 84, Blaine 80 (com o Arcanine um pouco mais resistente), Giovanni 73, Bruno 62 (?) se é essa a
-      dificuldade que ele quer [programador-batalha]
-- [ ] **Compartilhador de Exp. mais cedo:** do limite do Brock ao da Misty, um time de 4 pede uns 21.700 de EXP. Uma luta
-      com selvagem da superfície dá uns 100, um zumbi uns 10, e um chefe uns 2.400 em doces: só com lutas seriam 215. Com o
-      compartilhador, 140 (?) se o Brock entrega ele no lugar das 5 Great Balls, e o Surge passa a dar a Pedra do Trovão,
-      como a Misty, a Erika e o Blaine já dão a pedra deles [programador-batalha]
-- [ ] **Éter:** PP volta no Centro, dormindo numa cama ou com a Enfermeira do Terraria, mas nenhum item da mochila devolve
-      PP. Um para levar na masmorra (?) onde se acha [programador-batalha]
-- [ ] **Dez tesouros sem lugar:** já existem com desenho e preço, e nada no jogo entrega: Pérola, Pérola Grande, Pepita
-      Grande, Cogumelo Pequeno, Cogumelo Grande, Folha de Ouro, Folha de Prata, Peixe-Doce Raro, Cobre Antigo e Ouro Antigo
-      (?) onde se acha cada um [construtor-mundo]
-- [ ] **Os cinco lendários:** são os únicos dos 151 que ninguém consegue achar. Cada um com o seu encontro (?) qual vem
-      primeiro, e qual deles fica com a quebra de realidade [construtor-mundo + programador-batalha]
-- [ ] **Luta sozinha no F8:** um botão que joga a luta por ele, para olhar enquanto acontece (?) se ajuda
-      [programador-batalha]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
@@ -161,38 +142,6 @@ Decisões em `docs/DECISOES.md` (grill-me de 2026-11-03).
 - [ ] Cinemática "Aquela risada" (página do Brock); as da Aurora depois do visual dela
 - [ ] Gancho no fim do capítulo (?) qual [roteirista-lovestory]
 - [ ] Textos pt-BR e en-US: páginas, falas da Aurora, entradas do diário [roteirista-lovestory]
-
-## Eventos no mundo (ideias do Welsete, 2026-11-03; ainda sem versão)
-
-Eventos no estilo das invasões do Terraria (como o Exército Goblin): aparecem de vez em quando ou quando uma condição
-é cumprida, têm barra de progresso e uma recompensa no fim.
-
-- [ ] **Equipe Rocket pelo mapa:** grupos de recrutas da Rocket aparecem em pontos do mapa, roubam Pokémon ou itens
-      e fogem; vencer as batalhas devolve o que levaram. Pode crescer até uma invasão com Jessie, James e Meowth no
-      dirigível (?) quando começa e o que roubam [programador-batalha + npcs-e-sprites + construtor-mundo]
-- [ ] **Invasão dos Spearow:** um bando de Spearow ataca um Pikachu ferido; o jogador protege o Pikachu até a barra
-      do evento encher; no fim o Pikachu pode se juntar à equipe (?) gatilho e recompensa [programador-batalha]
-- [ ] **Torre Pokémon de Lavender:** estrutura gerada no mundo com andares de Pokémon Fantasma, névoa e um chefe no
-      topo (o espírito da Marowak); de noite fica mais perigosa (?) bioma e se precisa do Silph Scope
-      [construtor-mundo + roteirista-lovestory]
-
-- [ ] **Quebra de realidade (ideia de 2026-12-26):** a tela se parte como um espelho e cada caco mostra outro lugar ou
-      outro tempo. Para o final do jogo ou para o evento de algum lendário (?) qual dos dois. O final que o Welsete aprovou tem
-      um lugar para ela (`docs/PLOT_TWIST.md`, tem spoiler) [animador-vfx + roteirista-lovestory]
-
-## Chefes Pokémon no estilo Terraria (ideia do Welsete, 2026-11-03; ainda sem versão)
-
-Pokémon gigantes lutando como os chefes do Terraria (tipo o Olho de Cthulhu): luta em tempo real, barra de vida de
-chefe, padrões de ataque próprios, item para invocar e recompensas. Diferente da batalha por turno do Showdown.
-
-- [ ] **Base de chefes:** um molde de chefe Pokémon (fases por vida, ataques com animação dos golpes, música, barra
-      de chefe, item de invocação, recompensas) para os próximos reaproveitarem [programador-batalha + animador-vfx]
-- [ ] **Gengar gigante:** chefe final da Torre de Lavender. Some e reaparece pela sombra, solta Shadow Ball, chama
-      fantasmas menores, usa Hypnosis para deixar o jogador lento (?) ataques e fases [programador-batalha]
-- [ ] **Mewtwo, chefe final:** duas batalhas seguidas. Primeiro a batalha Pokémon por turno (Showdown); depois a luta
-      de ação estilo Terraria, com ataques próprios (Psystrike, barreiras, clones) (?) ordem das fases e onde
-      acontece [programador-batalha + roteirista-lovestory]
-- [ ] Chefes para outros eventos (Equipe Rocket, invasões) (?) quais [programador-batalha]
 
 ## 0.8.0 · Ginásios e treinadores vivos
 
@@ -226,3 +175,60 @@ chefe, padrões de ataque próprios, item para invocar e recompensas. Diferente 
 
 - [ ] Limpar branches antigas no GitHub (`tools/dump-ids` e as `feature/*` já incorporadas)
 - [x] Resolver os avisos RCS1242 do build (o build compila sem nenhum aviso)
+
+## Roadmap das ideias (ainda sem versão)
+
+Tudo que o Welsete já aprovou ou pediu para guardar, num lugar só. A ordem é ele quem escolhe; quando uma ideia entra numa
+versão, ela sai daqui.
+
+### Eventos completos, com começo, meio e fim
+
+O molde de todos, e o primeiro inteiro, estão em `docs/EVENTOS.md`.
+
+- [ ] **Proteja o Pikachu:** um bando de Spearow vem atrás de quem joga e pega um Pikachu no caminho. Levar ele no colo até
+      o Centro, ficar na frente do bando quando ele desce, e o Pikachu reage. Escopo pronto, em quatro partes (?) se começa
+      por um erro com um Spearow, e se ele vira parceiro sem bola [programador-batalha + animador-vfx]
+- [ ] **Lendários:** Articuno, Zapdos, Moltres, Mewtwo e Mew, cada um com o seu evento, no molde do Pikachu. São os únicos dos
+      151 que ninguém consegue achar (?) qual vem primeiro [construtor-mundo + programador-batalha]
+- [ ] **Equipe Rocket pelo mapa:** grupos de recrutas da Rocket aparecem em pontos do mapa, roubam Pokémon ou itens
+      e fogem; vencer as batalhas devolve o que levaram. Pode crescer até uma invasão com Jessie, James e Meowth no
+      dirigível (?) quando começa e o que roubam [programador-batalha + npcs-e-sprites + construtor-mundo]
+- [ ] **Torre Pokémon de Lavender:** estrutura gerada no mundo com andares de Pokémon Fantasma, névoa e um chefe no
+      topo (o espírito da Marowak); de noite fica mais perigosa (?) bioma e se precisa do Silph Scope
+      [construtor-mundo + roteirista-lovestory]
+- [ ] **Quebra de realidade:** a tela se parte como um espelho e cada caco mostra outro lugar ou outro tempo. Para o final do
+      jogo ou para o evento de algum lendário (?) qual dos dois. O final que o Welsete aprovou tem um lugar para ela
+      (`docs/PLOT_TWIST.md`, tem spoiler) [animador-vfx + roteirista-lovestory]
+
+### Chefes Pokémon no estilo Terraria
+
+Pokémon gigantes lutando como os chefes do Terraria (tipo o Olho de Cthulhu): luta em tempo real, barra de vida de
+chefe, padrões de ataque próprios, item para invocar e recompensas. Diferente da batalha por turno do Showdown.
+
+- [ ] **Base de chefes:** um molde de chefe Pokémon (fases por vida, ataques com animação dos golpes, música, barra
+      de chefe, item de invocação, recompensas) para os próximos reaproveitarem [programador-batalha + animador-vfx]
+- [ ] **Gengar gigante:** chefe final da Torre de Lavender. Some e reaparece pela sombra, solta Shadow Ball, chama
+      fantasmas menores, usa Hypnosis para deixar o jogador lento (?) ataques e fases [programador-batalha]
+- [ ] **Mewtwo, chefe final:** duas batalhas seguidas. Primeiro a batalha Pokémon por turno (Showdown); depois a luta
+      de ação estilo Terraria, com ataques próprios (Psystrike, barreiras, clones) (?) ordem das fases e onde
+      acontece [programador-batalha + roteirista-lovestory]
+- [ ] Chefes para outros eventos (Equipe Rocket, invasões) (?) quais [programador-batalha]
+
+### Mundo
+
+- [ ] **Dez tesouros com lugar** (aprovado em 2026-12-27): já existem com desenho e preço, e nada no jogo entrega. Pérola e
+      Pérola Grande na praia, Cogumelo Pequeno e Grande no bioma de cogumelo, Folha de Prata e de Ouro na selva, Cobre
+      Antigo e Ouro Antigo no deserto, Pepita Grande nas cavernas fundas e Peixe-Doce Raro pescando [construtor-mundo]
+
+### Rascunho: os outros líderes e a Liga
+
+Só o Brock está praticamente fechado (Welsete, 2026-12-27). Da Misty em diante, times, prêmios e lugares são só o escopo:
+ninguém mexe na dificuldade deles antes de cada um ter o seu ginásio. O que a simulação de 27/12 mediu fica guardado para
+esse dia. De cada 100 lutas, com 4 Pokémon no limite de insígnias, sem poção nem troca, quantas o jogador vence: Brock 96,
+Misty 79, Surge 94, Erika 95, Koga 72, Sabrina 76, Blaine 94, Giovanni 90, Lorelei 43, Bruno 88, Agatha 23, Lance 13, Blue 1.
+Com o time deles encostado no limite (de 3 a 5 níveis a mais) e golpes escolhidos: Surge 77, Erika 84, Blaine 80 (com 1,5
+vez a vida no Arcanine, só na luta), Giovanni 73, Bruno 62.
+
+### Descartado
+
+- Botão no F8 que joga a luta sozinho (2026-12-27: não precisa).
