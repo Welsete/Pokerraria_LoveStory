@@ -129,21 +129,22 @@ Pronta no `main`, falta publicar.
 De cada 100 lutas, quantas o jogador vence com 4 Pokémon no limite de insígnias, sem poção nem troca: Brock 96, Misty 79,
 Surge 94, Erika 95, Koga 72, Sabrina 76, Blaine 94, Giovanni 90, Lorelei 43, Bruno 88, Agatha 23, Lance 13, Blue 1.
 
-- [ ] **Curva dos líderes** (?): depois da Misty, metade deles vira passeio. Com o time encostado no limite e golpes
-      escolhidos: Surge 77, Erika 84, Blaine 80 (com o Arcanine um pouco mais resistente), Giovanni 73, Bruno 62
+- [ ] **Curva dos líderes:** depois da Misty, metade deles vira passeio. Com o time encostado no limite e golpes escolhidos:
+      Surge 77, Erika 84, Blaine 80 (com o Arcanine um pouco mais resistente), Giovanni 73, Bruno 62 (?) se é essa a
+      dificuldade que ele quer [programador-batalha]
+- [ ] **Compartilhador de Exp. mais cedo:** do limite do Brock ao da Misty, um time de 4 pede uns 21.700 de EXP. Uma luta
+      com selvagem da superfície dá uns 100, um zumbi uns 10, e um chefe uns 2.400 em doces: só com lutas seriam 215. Com o
+      compartilhador, 140 (?) se o Brock entrega ele no lugar das 5 Great Balls, e o Surge passa a dar a Pedra do Trovão,
+      como a Misty, a Erika e o Blaine já dão a pedra deles [programador-batalha]
+- [ ] **Éter:** PP volta no Centro, dormindo numa cama ou com a Enfermeira do Terraria, mas nenhum item da mochila devolve
+      PP. Um para levar na masmorra (?) onde se acha [programador-batalha]
+- [ ] **Dez tesouros sem lugar:** já existem com desenho e preço, e nada no jogo entrega: Pérola, Pérola Grande, Pepita
+      Grande, Cogumelo Pequeno, Cogumelo Grande, Folha de Ouro, Folha de Prata, Peixe-Doce Raro, Cobre Antigo e Ouro Antigo
+      (?) onde se acha cada um [construtor-mundo]
+- [ ] **Os cinco lendários:** são os únicos dos 151 que ninguém consegue achar. Cada um com o seu encontro (?) qual vem
+      primeiro, e qual deles fica com a quebra de realidade [construtor-mundo + programador-batalha]
+- [ ] **Luta sozinha no F8:** um botão que joga a luta por ele, para olhar enquanto acontece (?) se ajuda
       [programador-batalha]
-- [ ] **Compartilhador de Exp. mais cedo** (?): do limite do Brock ao da Misty, um time de 4 pede uns 21.700 de EXP. Uma
-      luta com selvagem da superfície dá uns 100, um zumbi uns 10, e um chefe uns 2.400 em doces: só com lutas seriam 215.
-      Com o compartilhador, 140. Ideia: o Brock entrega ele no lugar das 5 Great Balls, e o Surge passa a dar a Pedra do
-      Trovão, como a Misty, a Erika e o Blaine já dão a pedra deles [programador-batalha]
-- [ ] **Éter** (?): PP volta no Centro, dormindo numa cama ou com a Enfermeira do Terraria, mas nenhum item da mochila
-      devolve PP. Um para levar na masmorra [programador-batalha]
-- [ ] **Dez tesouros sem lugar** (?): já existem com desenho e preço, e nada no jogo entrega: Pérola, Pérola Grande,
-      Pepita Grande, Cogumelo Pequeno, Cogumelo Grande, Folha de Ouro, Folha de Prata, Peixe-Doce Raro, Cobre Antigo e
-      Ouro Antigo [construtor-mundo]
-- [ ] **Os cinco lendários** (?): são os únicos dos 151 que ninguém consegue achar. Cada um com o seu encontro, e um
-      deles com a quebra de realidade [construtor-mundo + programador-batalha]
-- [ ] **Luta sozinha no F8** (?): um botão que joga a luta por ele, para olhar enquanto acontece [programador-batalha]
 
 ## 0.7.0 · LoveStory capítulo 1 (até o Ginásio da Misty)
 
