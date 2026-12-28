@@ -241,6 +241,10 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 - Éter: 10 PP, sempre no golpe mais gasto, para não precisar de mais uma tela de escolha. Custa 50 de prata no vendedor, desde o começo. Receita: 1 Estrela Caída, 1 Raiz Brilhante e 2 Águas Engarrafadas fazem 2. Nos mundos novos, um em cada cinco baús embaixo da terra tem 1 ou 2. O frasco é desenho nosso (`tools/art/draw_ether.py`).
 - O evento do Pikachu inteiro está em `docs/EVENTOS.md`, com o molde para os próximos. Nada dele está no jogo.
 
+### Começo do evento do Pikachu (2026-12-28, 02:32)
+
+- 2026-12-28 · O evento começa porque o jogador mexeu com um Spearow, como no anime, e não com uma tempestade qualquer. A culpa é dele, e proteger o Pikachu pesa mais.
+
 ### Tela de golpe novo e doces de EXP (2026-12-27, 13:22)
 
 - 2026-12-27 · A tela de escolher o golpe que sai quando o Pokémon sobe de nível estava muito básica: trazer para a cara do projeto.
@@ -258,7 +262,7 @@ Escolhas do Claude, que valem se o Welsete gostar no teste:
 
 ## Em aberto
 
-- Evento do Pikachu (`docs/EVENTOS.md`): começa por um erro com um Spearow ou por uma tempestade qualquer? No fim ele vira parceiro sem bola ou fica livre? Em que versão entra?
+- Evento do Pikachu (`docs/EVENTOS.md`): no fim ele vira parceiro sem bola ou fica livre? Em que versão entra?
 - A ordem do roadmap das ideias (fim do `ROADMAP.md`).
 - Capítulo 1: onde e como acontece cada encontro com a Aurora?
 - Capítulo 1: que time a Aurora usa nas batalhas?

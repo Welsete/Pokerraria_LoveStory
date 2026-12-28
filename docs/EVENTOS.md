@@ -119,7 +119,6 @@ Cada parte dá para testar sozinha.
 
 ### Falta o Welsete dizer
 
-- Começar por um erro seu com um Spearow (sugestão acima) ou por uma tempestade qualquer?
 - Ele vira parceiro sem bola (sugestão) ou continua livre e aparece de vez em quando?
 - O nome do evento e as falas são rascunho.
 

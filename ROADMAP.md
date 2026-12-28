@@ -189,9 +189,9 @@ versão, ela sai daqui.
 
 O molde de todos, e o primeiro inteiro, estão em `docs/EVENTOS.md`.
 
-- [ ] **Proteja o Pikachu:** um bando de Spearow vem atrás de quem joga e pega um Pikachu no caminho. Levar ele no colo até
-      o Centro, ficar na frente do bando quando ele desce, e o Pikachu reage. Escopo pronto, em quatro partes (?) se começa
-      por um erro com um Spearow, e se ele vira parceiro sem bola [programador-batalha + animador-vfx]
+- [ ] **Proteja o Pikachu:** quem joga mexe com um Spearow, o bando vem atrás e pega um Pikachu no caminho. Levar ele no
+      colo até o Centro, ficar na frente do bando quando ele desce, e o Pikachu reage. Escopo pronto, em quatro partes (?) se
+      ele vira parceiro sem bola [programador-batalha + animador-vfx]
 - [ ] **Lendários:** Articuno, Zapdos, Moltres, Mewtwo e Mew, cada um com o seu evento, no molde do Pikachu. São os únicos dos
       151 que ninguém consegue achar (?) qual vem primeiro [construtor-mundo + programador-batalha]
 - [ ] **Equipe Rocket pelo mapa:** grupos de recrutas da Rocket aparecem em pontos do mapa, roubam Pokémon ou itens
